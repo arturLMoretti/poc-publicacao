@@ -5,7 +5,8 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import type { FastifyInstance } from 'fastify'
 import { PRAZOS_PADRAO } from '@poc/compartilhado/revistas.ts'
 import {
-  adminLogado, bancoDeTeste, bancoDono, comOrigem, criarPessoa, entrar, ligarSegundoFator, servidorDeTeste,
+  adminLogado, bancoDeTeste, bancoDono, criarPessoa, dadosRevista, entrar, pedidoDe,
+  pessoaLogada as pessoaLogadaComum, revistaDeTeste, servidorDeTeste, siglaNova as siglaNovaComum,
 } from './ajudantes.ts'
 
 const banco = bancoDeTeste()
@@ -25,27 +26,14 @@ afterAll(async () => {
   await dono.destroy()
 })
 
-const LETRAS = 'ABCDEFGHJKLMNPQRSTUVWXYZ'
-const siglaNova = () => `T${Array.from({ length: 7 }, () => LETRAS[randomInt(LETRAS.length)]).join('')}`
-
-async function pessoaLogada(segundoFator = true) {
-  const pessoa = await criarPessoa(banco)
-  const { cookie } = await entrar(app, pessoa.email)
-  return { ...pessoa, cookie: segundoFator ? (await ligarSegundoFator(app, cookie)).cookie : cookie }
-}
+const siglaNova = siglaNovaComum
+const pessoaLogada = (segundoFator = true) => pessoaLogadaComum(app, banco, segundoFator)
 
 type Pessoa = Awaited<ReturnType<typeof pessoaLogada>>
 
-const pedir = (cookie: string, method: 'GET' | 'POST' | 'PATCH' | 'PUT' | 'DELETE', url: string, payload?: object) =>
-  app.inject({ method, url, headers: { ...comOrigem, cookie }, ...(payload ? { payload } : {}) })
-
-const dados = (nome = 'Revista Fictícia de Testes') => ({ nome, descricao: '', area: 'Química', licencaPadrao: 'CC-BY-4.0', prazos: PRAZOS_PADRAO })
-
-async function criarRevista(editores: string[], sigla = siglaNova()) {
-  const r = await pedir(admin.cookie, 'POST', '/api/revistas', { ...dados(), sigla: sigla.toLowerCase(), editores })
-  expect(r.statusCode).toBe(201)
-  return r.json() as { id: string; sigla: string; nome: string }
-}
+const pedir: ReturnType<typeof pedidoDe> = (...args) => pedidoDe(app)(...args)
+const dados = dadosRevista
+const criarRevista = (editores: string[], sigla = siglaNova()) => revistaDeTeste(app, admin.cookie, editores, sigla)
 
 async function avisosDe(usuarioId: string, tipo: string) {
   return dono.selectFrom('avisos').select(['texto', 'link']).where('usuario_id', '=', usuarioId).where('tipo', '=', tipo).execute()

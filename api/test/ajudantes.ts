@@ -1,5 +1,5 @@
 // Ajudantes dos testes da API: servidor com banco de teste, logs capturados, contas fictícias e código do app autenticador.
-import { createHmac, randomUUID } from 'node:crypto'
+import { createHmac, randomInt, randomUUID } from 'node:crypto'
 import { Writable } from 'node:stream'
 import type { FastifyInstance } from 'fastify'
 import { inject } from 'vitest'
@@ -104,4 +104,33 @@ export async function adminLogado(app: FastifyInstance, banco: Banco) {
 // Conexão como dono do banco, só para os testes lerem o que req_api não lê (auditoria).
 export function bancoDono(): Banco {
   return criarBanco(inject('urlDono'))
+}
+
+const LETRAS = 'ABCDEFGHJKLMNPQRSTUVWXYZ'
+// Sigla única por teste: os arquivos dividem o mesmo banco.
+export const siglaNova = () => `T${Array.from({ length: 7 }, () => LETRAS[randomInt(LETRAS.length)]).join('')}`
+
+// Membro com conta, login e, por padrão, segundo fator ligado.
+export async function pessoaLogada(app: FastifyInstance, banco: Banco, segundoFator = true) {
+  const pessoa = await criarPessoa(banco)
+  const { cookie } = await entrar(app, pessoa.email)
+  return { ...pessoa, cookie: segundoFator ? (await ligarSegundoFator(app, cookie)).cookie : cookie }
+}
+
+export type Metodo = 'GET' | 'POST' | 'PATCH' | 'PUT' | 'DELETE'
+
+// Pedido com cookie e Origin, como o app faz.
+export function pedidoDe(app: FastifyInstance) {
+  return (cookie: string, method: Metodo, url: string, payload?: object) =>
+    app.inject({ method, url, headers: { ...comOrigem, cookie }, ...(payload ? { payload } : {}) })
+}
+
+export const dadosRevista = (nome = 'Revista Fictícia de Testes') =>
+  ({ nome, descricao: '', area: 'Química', licencaPadrao: 'CC-BY-4.0', prazos: { triagem: 7, aceite: 5, parecer: 21, respostaAutor: 30 } })
+
+// Revista criada pelo admin pela rota, com os editores dados.
+export async function revistaDeTeste(app: FastifyInstance, adminCookie: string, editores: string[], sigla = siglaNova()) {
+  const r = await pedidoDe(app)(adminCookie, 'POST', '/api/revistas', { ...dadosRevista(), sigla: sigla.toLowerCase(), editores })
+  if (r.statusCode !== 201) throw new Error(`revista não criada: ${r.statusCode}`)
+  return r.json() as { id: string; sigla: string; nome: string }
 }
