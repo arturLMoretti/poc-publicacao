@@ -7,6 +7,7 @@ import { MODELO_SECOES, tiposEvento } from '@poc/compartilhado/manuscritos.ts'
 import {
   adminLogado, bancoDeTeste, bancoDono, comOrigem, pedidoDe, pessoaLogada, revistaDeTeste, servidorDeTeste,
 } from './ajudantes.ts'
+import { manuscritoCompleto } from './manuscrito-de-teste.ts'
 
 const banco = bancoDeTeste()
 const dono = bancoDono()
@@ -30,19 +31,7 @@ afterAll(async () => {
 const membro = (segundoFator = true) => pessoaLogada(app, banco, segundoFator)
 type Pessoa = Awaited<ReturnType<typeof membro>>
 
-const completo = () => ({
-  titulo: 'Adsorção fictícia de H2S em zeólita NaY',
-  resumo: 'Resumo fictício do trabalho.',
-  palavrasChave: ['adsorção', 'zeólita', 'PSA'],
-  licenca: 'CC-BY-4.0',
-  declaracaoConflito: 'Os autores declaram não haver conflito de interesses.',
-  resumoSimples: 'Explicação fictícia em linguagem simples.',
-  secoes: MODELO_SECOES.map((s) => ({ chave: s.chave, texto: `Texto fictício de ${s.titulo}.` })),
-  autores: [
-    { nome: 'Ana Autora Fictícia', afiliacao: 'Universidade Fictícia', orcid: '0000-0002-1825-0097', eu: true },
-    { nome: 'Beto Coautor Fictício', afiliacao: 'Instituto Fictício', orcid: '', eu: false },
-  ],
-})
+const completo = manuscritoCompleto
 
 async function rascunhoNovo(autor: Pessoa, sigla: string, titulo = 'Título provisório fictício') {
   const r = await pedir(autor.cookie, 'POST', '/api/manuscritos', { sigla, titulo })

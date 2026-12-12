@@ -41,12 +41,16 @@ export async function listarMeus(banco: Banco, usuario: Usuario): Promise<Manusc
   return linhas.map(resumo)
 }
 
-async function eventosVisiveis(banco: Banco, manuscritoId: string, papel: PapelNoManuscrito) {
+type Papel = { papel: PapelNoManuscrito; numeroRevisor: number | null }
+
+// O revisor só vê dos outros revisores o que o editor e o autor fizeram, nunca o que outro revisor fez.
+async function eventosVisiveis(banco: Banco, manuscritoId: string, { papel, numeroRevisor }: Papel) {
   const linhas = await banco
     .selectFrom('eventos')
     .select(['id', 'tipo', 'papel_ator', 'numero_revisor', 'versao_numero', 'rodada_numero', 'motivo', 'created_at'])
     .where('manuscrito_id', '=', manuscritoId)
     .where(sql<boolean>`${papel} = ANY(visivel_para)`)
+    .$if(papel === 'revisor', (q) => q.where((eb) => eb.or([eb('papel_ator', '!=', 'revisor'), eb('numero_revisor', '=', numeroRevisor)])))
     .orderBy('created_at')
     .orderBy('id')
     .execute()
@@ -63,29 +67,42 @@ async function eventosVisiveis(banco: Banco, manuscritoId: string, papel: PapelN
   }))
 }
 
+// Versões que a pessoa pode abrir: todas para autor e editor; para o revisor, só as das rodadas que aceitou.
+function versoesVisiveis(banco: Banco, id: string, usuario: Usuario, papel: PapelNoManuscrito) {
+  return banco
+    .selectFrom('versoes as v')
+    .select(['v.numero', 'v.created_at'])
+    .where('v.manuscrito_id', '=', id)
+    .$if(papel === 'revisor', (q) =>
+      q.where('v.id', 'in', (eb) =>
+        eb
+          .selectFrom('rodadas as r')
+          .innerJoin('convites_revisao as c', 'c.rodada_id', 'r.id')
+          .select('r.versao_id')
+          .where('r.manuscrito_id', '=', id)
+          .where('c.revisor_id', '=', usuario.id)
+          .where('c.situacao', '=', 'aceito')))
+}
+
 export async function lerManuscrito(banco: Banco, usuario: Usuario, id: string): Promise<Manuscrito> {
-  const { manuscrito: m, papel } = await abrirManuscrito(banco, usuario, id)
-  const versoes = await banco
-    .selectFrom('versoes')
-    .select(['numero', 'created_at'])
-    .where('manuscrito_id', '=', id)
-    .orderBy('numero')
-    .execute()
+  const { manuscrito: m, papel, numeroRevisor } = await abrirManuscrito(banco, usuario, id)
+  const versoes = await versoesVisiveis(banco, id, usuario, papel).orderBy('v.numero').execute()
   return {
     ...resumo(m),
     meuPapel: papel,
     rascunho: papel === 'autor' ? await lerRascunho(banco, m) : null,
     cienciaDadosPublicosEm: m.ciencia_dados_publicos_em?.toISOString() ?? null,
     versoes: versoes.map((v) => ({ numero: v.numero, criadaEm: v.created_at.toISOString() })),
-    eventos: await eventosVisiveis(banco, id, papel),
+    eventos: await eventosVisiveis(banco, id, { papel, numeroRevisor }),
   }
 }
 
 const lista = (json: unknown): unknown[] => (Array.isArray(json) ? json : [])
 
 export async function lerVersao(banco: Banco, usuario: Usuario, id: string, numero: number): Promise<Versao> {
-  await abrirManuscrito(banco, usuario, id)
-  const v = await banco.selectFrom('versoes').selectAll().where('manuscrito_id', '=', id).where('numero', '=', numero).executeTakeFirst()
+  const { papel } = await abrirManuscrito(banco, usuario, id)
+  const visivel = await versoesVisiveis(banco, id, usuario, papel).where('v.numero', '=', numero).executeTakeFirst()
+  const v = visivel ? await banco.selectFrom('versoes').selectAll().where('manuscrito_id', '=', id).where('numero', '=', numero).executeTakeFirst() : undefined
   if (!v) throw new ErroApi('sem_acesso')
   return {
     numero: v.numero,
