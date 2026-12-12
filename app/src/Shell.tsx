@@ -1,16 +1,21 @@
 // Moldura das telas internas, adaptada do Shell do rede-social-eq: menu lateral no computador, barra de baixo no celular.
 // Os itens do menu entram com os lotes que criam cada tela (plano de implementação).
 import { NavLink, Outlet, useLocation } from 'react-router'
+import { useSessao } from './conta/sessao'
 import { ErrorBoundary } from './ErrorBoundary'
 import { FaixaSemConexao } from './estados'
 
 type Item = { to: string; label: string; icon: string }
 
 // Ícones de traço, 24×24
-const itens: Item[] = [{ to: '/', label: 'Início', icon: 'M3.5 10 12 3l8.5 7v10.5H15v-6H9v6H3.5z' }]
+const inicio: Item = { to: '/', label: 'Início', icon: 'M3.5 10 12 3l8.5 7v10.5H15v-6H9v6H3.5z' }
+const gestao: Item = { to: '/gestao', label: 'Gestão', icon: 'M4 6h16M4 12h16M4 18h16M8 4v4M16 10v4M10 16v4' }
+const conta: Item = { to: '/conta', label: 'Conta', icon: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4.5 20.5a7.5 7.5 0 0 1 15 0' }
 
 export default function Shell() {
   const { pathname } = useLocation()
+  const { eu } = useSessao()
+  const itens = eu?.papel === 'admin' ? [inicio, gestao, conta] : [inicio, conta]
   return (
     <div className="max-md:overflow-x-clip md:flex">
       <nav
@@ -36,7 +41,7 @@ function ItemDoMenu({ item }: { item: Item }) {
   return (
     <NavLink
       to={item.to}
-      end
+      end={item.to === '/'}
       className={({ isActive }) =>
         `group flex items-center gap-4 rounded-lg p-3 transition-colors duration-150 hover:bg-muted ${isActive ? 'font-semibold text-foreground' : 'text-muted-foreground'}`
       }

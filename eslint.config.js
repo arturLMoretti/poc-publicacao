@@ -53,8 +53,9 @@ export default tseslint.config(
   },
   {
     // Componentes copiados do rede-social-eq (shadcn): ficam como vieram, para poder comparar com a origem.
+    // O Label é genérico: quem usa passa o htmlFor, e a regra confere isso nas telas.
     files: ['app/src/components/ui/**'],
-    rules: { 'react/no-unknown-property': 'off' },
+    rules: { 'react/no-unknown-property': 'off', 'jsx-a11y/label-has-associated-control': 'off' },
   },
   {
     // As migrações e os testes de banco montam SQL de propósito; os testes têm funções longas de cenário.

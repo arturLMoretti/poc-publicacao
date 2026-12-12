@@ -4,15 +4,7 @@ import { MemoryRouter } from 'react-router'
 import { describe, expect, it, vi } from 'vitest'
 import { ErrorBoundary } from '@/ErrorBoundary'
 import { ErroInesperado, FaixaSemConexao, SemAcesso, textoSemConexao } from '@/estados'
-import { Rotas } from '@/rotas'
-
-function emRota(caminho: string) {
-  return render(
-    <MemoryRouter initialEntries={[caminho]}>
-      <Rotas />
-    </MemoryRouter>,
-  )
-}
+import { emRota, logado, membro, simularApi } from './api-falsa'
 
 describe('sem permissão ou inexistente', () => {
   it('mostra a mesma mensagem e o caminho de volta', () => {
@@ -21,17 +13,19 @@ describe('sem permissão ou inexistente', () => {
     expect(screen.getByRole('link', { name: 'Voltar ao início' })).toHaveAttribute('href', '/')
   })
 
-  it('endereço desconhecido cai nessa tela, dentro da moldura', () => {
+  it('endereço desconhecido cai nessa tela, dentro da moldura', async () => {
+    simularApi({ 'GET /api/eu': logado(membro) })
     emRota('/m/qualquer-coisa')
-    expect(screen.getByText('Você não tem acesso a esta página.')).toBeInTheDocument()
+    expect(await screen.findByText('Você não tem acesso a esta página.')).toBeInTheDocument()
     expect(screen.getByRole('navigation', { name: 'Principal' })).toBeInTheDocument()
   })
 })
 
 describe('tela inicial', () => {
-  it('mostra as publicações, vazias por enquanto', () => {
+  it('mostra as publicações, vazias por enquanto', async () => {
+    simularApi({ 'GET /api/eu': logado(membro) })
     emRota('/')
-    expect(screen.getByRole('heading', { name: 'Publicações' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'Publicações' })).toBeInTheDocument()
     expect(screen.getByText('Ainda não há publicações')).toBeInTheDocument()
   })
 })
