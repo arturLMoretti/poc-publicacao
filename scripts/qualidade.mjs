@@ -10,9 +10,6 @@ const cobertura = 'coverage/cobertura-coverage.xml'
 // Partes críticas: publicação, registro, permissões e retirada, com 95% das linhas alteradas.
 const criticas = ['api/src/**/publicacao*', 'api/src/**/registro*', 'api/src/**/permissoes*', 'api/src/**/retirada*']
 
-// Licenças permitidas pelo CLAUDE.md (seção Stack).
-const licencas = ['MIT', 'MIT-0', 'Apache-2.0', 'BSD-2-Clause', 'BSD-3-Clause', 'ISC', 'PostgreSQL'].join(';')
-
 const etapas = [
   ['Tipos', 'npm', ['run', 'tipos']],
   ['Lint, complexidade e segurança', 'npm', ['run', 'lint']],
@@ -22,7 +19,7 @@ const etapas = [
   ['Cobertura das linhas alteradas no app (80%)', 'diff-cover', [cobertura, `--compare-branch=${base}`, '--fail-under=80', '--include', 'app/src/**', 'compartilhado/src/**']],
   ['Cobertura das partes críticas (95%)', 'diff-cover', [cobertura, `--compare-branch=${base}`, '--fail-under=95', '--include', ...criticas]],
   ['Falhas altas nas dependências de produção', 'npm', ['audit', '--omit=dev', '--audit-level=high']],
-  ['Licenças das dependências de produção', 'npx', ['license-checker', '--production', '--excludePrivatePackages', '--summary', '--onlyAllow', licencas]],
+  ['Licenças das dependências de produção', 'node', ['scripts/licencas.mjs']],
 ]
 
 for (const [nome, comando, argumentos] of etapas) {

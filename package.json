@@ -43,7 +43,6 @@
     "globals": "17.15.0",
     "jscpd": "5.4.3",
     "kysely-codegen": "0.20.0",
-    "license-checker": "25.0.1",
     "tsx": "4.23.15",
     "typescript": "5.9.3",
     "typescript-eslint": "8.75.0",

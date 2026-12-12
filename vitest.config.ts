@@ -33,7 +33,11 @@ export default defineConfig({
         },
       },
       {
-        test: { name: 'compartilhado', include: ['compartilhado/test/**/*.test.ts'], environment: 'node' },
+        test: {
+          name: 'compartilhado',
+          include: ['compartilhado/test/**/*.test.ts', 'scripts/test/**/*.test.ts'],
+          environment: 'node',
+        },
       },
     ],
   },
