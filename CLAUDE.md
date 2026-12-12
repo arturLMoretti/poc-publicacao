@@ -75,7 +75,7 @@ Hoje existem `migrar`, `migrar:desfazer`, `migrar:zerar`, `testar:banco` e `tipo
 ## Banco
 
 - Só a API fala com o banco, conectada como `req_api`. O app nunca lê nem grava direto.
-- Toda transação da API começa com `SET LOCAL req.ator = '<id da pessoa>'`, para auditoria e `updated_by`.
+- Toda transação da API começa com `SELECT set_config('req.ator', $1, true)`, com o id da pessoa como parâmetro, para auditoria e `updated_by`. Nunca monte `SET LOCAL` com texto (AM-016).
 - Esquema muda só por migração nova em `db/migrations/`, com `up` e `down`, nunca editando uma migração que já subiu.
 - Listas fechadas: `text` com CHECK, nunca `enum`. Chaves: `uuidv7()`. E-mail e sigla: `citext`.
 - `registros`, `versoes`, `eventos`, `versoes_publicadas` e `textos_publicados` só aceitam inserção. Não escreva UPDATE nem DELETE nelas, nem para contornar um erro.

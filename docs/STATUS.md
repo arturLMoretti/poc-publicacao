@@ -10,7 +10,7 @@ Projeto próprio, sem cliente externo · Versão atual: 0.0.0
 | 3 TRD | aprovado | Artur Lemes Moretti | 11/12/2026 | "Aprovado" no tópico do TRD; ADR-001 a ADR-009 aceitos |
 | 4 Banco | aprovado | Artur Lemes Moretti | 12/12/2026 | esquema 1.0, seis decisões aprovadas |
 | 5 Regras IA | aprovado | Artur Lemes Moretti | 12/12/2026 | regras 1.0 aprovadas no chat; CLAUDE.md no commit inicial do repositório poc-publicacao |
-| 6 Segurança | aguardando aprovação | | | 06-seguranca.md v0.1, 35 ameaças, seis decisões em aberto (seção 7) |
+| 6 Segurança | aprovado | Artur Lemes Moretti | 12/12/2026 | 06-seguranca.md 1.0, 35 ameaças com controle e verificação; seis decisões aprovadas no chat ("Aprovo as seis") |
 | 7 Código | pendente | | | |
 | 8 Revisão/CI | pendente | | | |
 | 9 Entrega | pendente | | | |

@@ -1,10 +1,10 @@
 # Considerações de segurança · POC de publicação e divulgação científica
 
-Versão: 0.1 · Data: 2026-12-12 · Artur Lemes Moretti
+Versão: 1.0 · Data: 2026-12-12 · Artur Lemes Moretti
 
-Fase 6 da pipeline, aguardando sua revisão (Gate 6). Este documento lista as ameaças ao app, o controle de cada uma e como cada controle é verificado. Ele vira o checklist de quem revisa PR (fase 8). Base: PRD 0.2, fluxos 1.0, TRD 0.2 aprovado (Gate 3), esquema do banco 1.0 (Gate 4) e regras da IA 1.0 (Gate 5).
+Fase 6 da pipeline, aprovada por você em 12/12/2026 (Gate 6). Este documento lista as ameaças ao app, o controle de cada uma e como cada controle é verificado. Ele vira o checklist de quem revisa PR (fase 8). Base: PRD 0.2, fluxos 1.0, TRD 0.2 aprovado (Gate 3), esquema do banco 1.0 (Gate 4) e regras da IA 1.0 (Gate 5).
 
-As seis decisões da seção 7 são suas e estão com a minha sugestão. Até você decidir, o documento já segue as sugestões e marca o ponto com "(decisão N)".
+As seis decisões da seção 7 foram aprovadas como sugeri, em 12/12/2026. O texto marca com "(decisão N)" cada ponto que vem delas.
 
 ## 1. O que se protege
 
@@ -148,16 +148,18 @@ Para cada PR, quem revisa confere:
 
 Rotina mensal: restaurar a cópia na homologação, conferir bucket privado, portas abertas, alarmes, sessões do Bastion e a fatura da Oracle.
 
-## 7. Decisões para você
+## 7. Decisões tomadas
 
-1. **Acesso ssh às VMs.** Sugiro o OCI Bastion: é gratuito no plano da Oracle, deixa a porta 22 fechada para a internet e registra cada sessão, que dura no máximo 3 horas. A alternativa é abrir a porta 22 só para o IP da sua casa, que é mais simples mas para de funcionar quando seu IP muda.
-2. **Segundo fator no login.** Sugiro obrigatório para admin e para editores, com app autenticador no celular, e opcional para os demais membros. Esses dois papéis veem quem revisa cada manuscrito. A alternativa é deixar opcional para todos, mais simples para quem entra.
-3. **Links que o admin copia, enquanto não há e-mail.** Sugiro convite válido por 7 dias e troca de senha por 24 horas, e aceitar por enquanto que o admin pode gerar um link de troca de senha para qualquer membro, com aviso no sino da pessoa e registro na auditoria (AM-004). O risco some quando houver domínio e a troca de senha passar a ir por e-mail.
-4. **Cópias do banco criptografadas com chave sua.** Sugiro criptografar o `pg_dump` antes de enviar ao Object Storage, com uma chave cuja parte privada fica só com você, fora da Oracle. Assim, quem conseguir a credencial da nuvem não lê as cópias. O custo é que, se você perder essa chave, as cópias não abrem mais; vale guardar duas cópias dela em lugares diferentes.
-5. **Regra de senha.** Sugiro no mínimo 12 caracteres e recusar senha que já apareceu em vazamentos. A checagem usa o Have I Been Pwned e manda só os 5 primeiros caracteres do hash da senha para o serviço, nos Estados Unidos, sem e-mail nem nada que identifique a pessoa. A alternativa é só o mínimo de 12 caracteres, sem chamada externa.
-6. **Controlador e responsável por incidentes.** Sugiro que seja você enquanto a POC for um grupo fechado sem revista parceira. Quando a revista piloto (P5) for de outra instituição, esse papel pode passar a ser dela, e o plano da seção 5 muda junto.
+Você aprovou as seis como sugeri, em 12/12/2026.
+
+1. **Acesso ssh às VMs.** Decidido: OCI Bastion. Ele é gratuito no plano da Oracle, deixa a porta 22 fechada para a internet e registra cada sessão, que dura no máximo 3 horas. A alternativa descartada era abrir a porta 22 só para o IP da sua casa, mais simples mas que para de funcionar quando seu IP muda.
+2. **Segundo fator no login.** Decidido: obrigatório para admin e para editores, com app autenticador no celular, e opcional para os demais membros. Esses dois papéis veem quem revisa cada manuscrito. A alternativa descartada era deixar opcional para todos.
+3. **Links que o admin copia, enquanto não há e-mail.** Decidido: convite válido por 7 dias e troca de senha por 24 horas, e fica aceito por enquanto que o admin pode gerar um link de troca de senha para qualquer membro, com aviso no sino da pessoa e registro na auditoria (AM-004). O risco some quando houver domínio e a troca de senha passar a ir por e-mail.
+4. **Cópias do banco criptografadas com chave sua.** Decidido: criptografar o `pg_dump` antes de enviar ao Object Storage, com uma chave cuja parte privada fica só com você, fora da Oracle. Assim, quem conseguir a credencial da nuvem não lê as cópias. O custo é que, se você perder essa chave, as cópias não abrem mais; por isso, guarde duas cópias dela em lugares diferentes.
+5. **Regra de senha.** Decidido: no mínimo 12 caracteres e recusar senha que já apareceu em vazamentos. A checagem usa o Have I Been Pwned e manda só os 5 primeiros caracteres do hash da senha para o serviço, nos Estados Unidos, sem e-mail nem nada que identifique a pessoa. A alternativa descartada era só o mínimo de 12 caracteres, sem chamada externa.
+6. **Controlador e responsável por incidentes.** Decidido: você enquanto a POC for um grupo fechado sem revista parceira. Quando a revista piloto (P5) for de outra instituição, esse papel pode passar a ser dela, e o plano da seção 5 muda junto.
 
 ## 8. Ajustes em outros documentos
 
-- **CLAUDE.md, seção Banco:** trocar "Toda transação da API começa com `SET LOCAL req.ator = '<id da pessoa>'`" por "Toda transação da API começa com `SELECT set_config('req.ator', $1, true)`, com o id da pessoa como parâmetro". O `SET LOCAL` não aceita parâmetro, e montar o comando com texto abre espaço para injeção (AM-016). Aplico junto com a aprovação deste documento.
-- **docs/STATUS.md:** fase 6 passa a "aprovado" quando você aprovar.
+- **CLAUDE.md, seção Banco:** trocar "Toda transação da API começa com `SET LOCAL req.ator = '<id da pessoa>'`" por "Toda transação da API começa com `SELECT set_config('req.ator', $1, true)`, com o id da pessoa como parâmetro". O `SET LOCAL` não aceita parâmetro, e montar o comando com texto abre espaço para injeção (AM-016). Aplicado em 12/12/2026, com a aprovação deste documento.
+- **docs/STATUS.md:** fase 6 aprovada em 12/12/2026.
