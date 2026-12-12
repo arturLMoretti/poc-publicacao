@@ -1,7 +1,7 @@
 # Caddy com as telas do app já montadas (TRD §1, ADR-009). Contexto: a raiz do repositório.
 FROM node:24.24.0-slim@sha256:115c0283a4266dd3efe6c0cd3841738842d8fd66fb8b4fd2eebbaee2ff7d27b8 AS montagem
 WORKDIR /srv
-COPY package.json package-lock.json ./
+COPY package.json package-lock.json tsconfig.base.json ./
 COPY api/package.json api/
 COPY app/package.json app/
 COPY compartilhado/package.json compartilhado/
