@@ -1,0 +1,181 @@
+// Parecer do revisor (RF-010, RF-011; FL-008): o texto da versão em revisão ao lado do formulário. Selecionar um
+// trecho preenche o ponto com a seção e o trecho. O rascunho é guardado ao sair de cada campo; entregar pede
+// confirmação, porque depois disso o parecer não muda.
+import { useState } from 'react'
+import { Link, useParams } from 'react-router'
+import { versao as esquemaVersao, type Versao } from '@poc/compartilhado/manuscritos.ts'
+import { meuParecer, ponto as esquemaPonto, type MeuParecer, type Recomendacao } from '@poc/compartilhado/revisao.ts'
+import { mensagemDeErro, pedir } from '@/api'
+import { Button } from '@/components/ui/button'
+import { ErroForm, Formulario, texto } from '@/conta/Formulario'
+import { semCorpo } from '@/conta/sessao'
+import { dataCurta, EstadoDaLista, useLista } from '@/gestao/lista'
+import { CampoLongo, Escolha } from '@/revistas/campos'
+import { ListaPontos, ParecerLido } from './ParecerLido'
+import { horaCurta, opcoesRecomendacao, opcoesSecao, opcoesTipo } from './textos'
+
+export function EscreverParecer() {
+  const { id = '' } = useParams()
+  const { itens: p, erro, carregar } = useLista(meuParecer, `/api/manuscritos/${encodeURIComponent(id)}/parecer`)
+  if (!p) return <EstadoDaLista erro={erro} carregando />
+  return (
+    <section aria-labelledby="titulo-parecer" className="space-y-4">
+      <Link to={`/m/${id}`} className="text-sm underline">Voltar ao manuscrito</Link>
+      <h1 id="titulo-parecer" className="text-xl font-semibold">Parecer · {p.manuscrito.titulo}</h1>
+      <p className="text-sm text-muted-foreground">
+        Você é o Revisor {p.numeroRevisor} da V{p.versao}{p.prazoParecerEm ? ` · entrega até ${dataCurta(p.prazoParecerEm)}` : ''}
+      </p>
+      {p.situacao === 'entregue' ? <Entregue parecer={p} /> : <Escrita parecer={p} recarregar={carregar} />}
+    </section>
+  )
+}
+
+function Entregue({ parecer: p }: { parecer: MeuParecer }) {
+  return (
+    <div className="space-y-2">
+      <p role="status">Parecer entregue em {p.entregueEm ? dataCurta(p.entregueEm) : ''}. Ele não pode mais ser alterado.</p>
+      <ParecerLido parecer={p} nota={p.notaEditor} />
+    </div>
+  )
+}
+
+type Trecho = { secao: string; trecho: string }
+
+function Escrita({ parecer, recarregar }: { parecer: MeuParecer; recarregar: () => Promise<void> }) {
+  const { itens: v } = useLista(esquemaVersao, `/api/manuscritos/${parecer.manuscrito.id}/versoes/${parecer.versao}`)
+  const [trecho, setTrecho] = useState<Trecho>({ secao: 'introducao', trecho: '' })
+  return (
+    <div className="space-y-6">
+      {v && <TextoDaVersao versao={v} aoSelecionar={setTrecho} />}
+      <section aria-labelledby="titulo-pontos" className="space-y-3">
+        <h2 id="titulo-pontos" className="font-medium">Pontos no texto</h2>
+        <ListaPontos pontos={parecer.pontos} acao={(pt) => <TirarPonto id={parecer.manuscrito.id} numero={pt.numero} rotulo={pt.rotulo} aoTirar={recarregar} />} />
+        <FormPonto key={`${trecho.secao}-${trecho.trecho}`} id={parecer.manuscrito.id} inicial={trecho} aoCriar={recarregar} />
+      </section>
+      <CamposParecer parecer={parecer} aoEntregar={recarregar} />
+    </div>
+  )
+}
+
+// Seleção dentro de uma seção vira o trecho do próximo ponto.
+function TextoDaVersao({ versao, aoSelecionar }: { versao: Versao; aoSelecionar: (t: Trecho) => void }) {
+  return (
+    <article aria-label={`Texto da V${versao.numero}`} className="space-y-3 rounded-lg border border-border p-3">
+      <p className="text-sm text-muted-foreground">Selecione um trecho e use o botão da seção para comentar.</p>
+      {versao.secoes.map((s) => (
+        <section key={s.chave}>
+          <h2 className="font-medium">{s.titulo}</h2>
+          <p className="whitespace-pre-line">{s.texto}</p>
+          <Button
+            size="sm"
+            variant="outline"
+            // Sem tirar o foco do texto, a seleção continua lá quando o clique chega.
+            onMouseDown={(e) => e.preventDefault()}
+            onClick={() => aoSelecionar({ secao: s.chave, trecho: window.getSelection()?.toString().trim() ?? '' })}
+          >
+            Comentar o trecho selecionado em {s.titulo}
+          </Button>
+        </section>
+      ))}
+    </article>
+  )
+}
+
+function FormPonto({ id, inicial, aoCriar }: { id: string; inicial: Trecho; aoCriar: () => Promise<void> }) {
+  return (
+    <Formulario
+      botao="Adicionar ponto"
+      aoEnviar={async (dados) => {
+        await pedir(esquemaPonto, 'POST', `/api/manuscritos/${id}/pontos`, {
+          tipo: texto(dados, 'tipo'), secao: texto(dados, 'secao'), trecho: texto(dados, 'trecho'), texto: texto(dados, 'texto'),
+        })
+        await aoCriar()
+      }}
+    >
+      <Escolha label="Tipo do ponto" name="tipo" defaultValue="maior" opcoes={opcoesTipo} />
+      <Escolha label="Seção" name="secao" defaultValue={inicial.secao} opcoes={opcoesSecao} />
+      <CampoLongo label="Trecho" name="trecho" defaultValue={inicial.trecho} maxLength={2000} />
+      <CampoLongo label="Comentário" name="texto" maxLength={5000} />
+    </Formulario>
+  )
+}
+
+function TirarPonto({ id, numero, rotulo, aoTirar }: { id: string; numero: number; rotulo: string; aoTirar: () => Promise<void> }) {
+  return (
+    <Button size="sm" variant="outline" aria-label={`Tirar o ponto ${rotulo}`} onClick={() => void pedir(semCorpo, 'DELETE', `/api/manuscritos/${id}/pontos/${numero}`).then(aoTirar)}>
+      Tirar
+    </Button>
+  )
+}
+
+type Campos = Pick<MeuParecer, 'resumoTrabalho' | 'pontosMaiores' | 'pontosMenores' | 'pontosFortes' | 'recomendacao' | 'notaEditor'>
+type CampoTexto = Exclude<keyof Campos, 'recomendacao'>
+
+const CAMPOS_TEXTO: { campo: CampoTexto; rotulo: string; maximo: number }[] = [
+  { campo: 'resumoTrabalho', rotulo: 'Resumo do trabalho', maximo: 5000 },
+  { campo: 'pontosMaiores', rotulo: 'Pontos maiores', maximo: 10000 },
+  { campo: 'pontosMenores', rotulo: 'Pontos menores', maximo: 10000 },
+  { campo: 'pontosFortes', rotulo: 'Pontos fortes', maximo: 5000 },
+  { campo: 'notaEditor', rotulo: 'Nota confidencial ao editor (o autor não lê)', maximo: 5000 },
+]
+
+const SEM_RECOMENDACAO = [{ valor: '', nome: 'Escolha depois' }, ...opcoesRecomendacao]
+
+function CamposParecer({ parecer, aoEntregar }: { parecer: MeuParecer; aoEntregar: () => Promise<void> }) {
+  const [campos, setCampos] = useState<Campos>(() => ({ ...parecer }))
+  const [salvoEm, setSalvoEm] = useState(parecer.salvoEm)
+  const [erro, setErro] = useState<string[] | null>(null)
+  async function salvar(novos = campos) {
+    setErro(null)
+    try {
+      setSalvoEm((await pedir(meuParecer, 'PUT', `/api/manuscritos/${parecer.manuscrito.id}/parecer`, novos)).salvoEm)
+    } catch (e) {
+      setErro(mensagemDeErro(e))
+      throw e
+    }
+  }
+  const mudar = (campo: keyof Campos, valor: string) => setCampos({ ...campos, [campo]: valor || null })
+  return (
+    <section aria-labelledby="titulo-campos" className="space-y-3">
+      <h2 id="titulo-campos" className="font-medium">Parecer</h2>
+      {CAMPOS_TEXTO.map(({ campo, rotulo, maximo }) => (
+        // eslint-disable-next-line security/detect-object-injection -- campo vem da lista fixa CAMPOS_TEXTO
+        <CampoLongo key={campo} label={rotulo} rows={4} maxLength={maximo} value={campos[campo] ?? ''} onChange={(e) => mudar(campo, e.target.value)} onBlur={() => void salvar().catch(() => undefined)} />
+      ))}
+      <Escolha
+        label="Recomendação"
+        name="recomendacao"
+        value={campos.recomendacao ?? ''}
+        opcoes={SEM_RECOMENDACAO}
+        onChange={(e) => {
+          const novos = { ...campos, recomendacao: (e.target.value || null) as Recomendacao | null }
+          setCampos(novos)
+          void salvar(novos).catch(() => undefined)
+        }}
+      />
+      {salvoEm && <p role="status" className="text-sm text-muted-foreground">Salvo às {horaCurta(salvoEm)}</p>}
+      {erro && <ErroForm mensagens={erro} />}
+      <Entregar id={parecer.manuscrito.id} antes={salvar} depois={aoEntregar} />
+    </section>
+  )
+}
+
+function Entregar({ id, antes, depois }: { id: string; antes: () => Promise<void>; depois: () => Promise<void> }) {
+  const [confirmar, setConfirmar] = useState(false)
+  if (!confirmar) return <Button onClick={() => setConfirmar(true)}>Entregar o parecer</Button>
+  return (
+    <div className="space-y-2 rounded-lg border border-border p-3">
+      <p>Depois de entregue, o parecer não muda. O editor recebe agora.</p>
+      <Formulario
+        botao="Confirmar a entrega"
+        aoEnviar={async () => {
+          await antes()
+          await pedir(meuParecer, 'POST', `/api/manuscritos/${id}/parecer/entregar`)
+          await depois()
+        }}
+      >
+        {null}
+      </Formulario>
+    </div>
+  )
+}
