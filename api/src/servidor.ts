@@ -10,24 +10,34 @@ import {
   type ZodTypeProvider,
 } from 'fastify-type-provider-zod'
 import type { DestinationStream } from 'pino'
+import { criarAuth } from './autenticacao/auth.ts'
+import type { ContextoApi } from './autenticacao/contexto.ts'
+import { LimiteTentativas } from './autenticacao/limite.ts'
+import { senhaVazadaNoHibp, type VerificadorVazamento } from './autenticacao/senha.ts'
 import type { Banco } from './banco.ts'
 import type { Config } from './config.ts'
 import { enviarErro, tratarErro } from './erros.ts'
 import { opcoesLog } from './log.ts'
 import { exigirOrigem } from './origem.ts'
+import { rotasConvites } from './rotas/convites.ts'
+import { rotasEu } from './rotas/eu.ts'
+import { rotasPessoas } from './rotas/pessoas.ts'
 import { rotasSaude } from './rotas/saude.ts'
+import { rotasSessao } from './rotas/sessao.ts'
 
 export type OpcoesServidor = {
-  config: Pick<Config, 'ORIGEM_APP' | 'NIVEL_LOG'>
+  config: Pick<Config, 'ORIGEM_APP' | 'NIVEL_LOG' | 'SEGREDO_AUTH'>
   banco: Banco
   // Nos testes, os logs vão para um destino que o teste lê (AM-022).
   destinoLog?: DestinationStream
+  // Nos testes, a checagem de senha vazada não chama o Have I Been Pwned.
+  senhaVazada?: VerificadorVazamento
 }
 
 // Só o salto imediato (o Caddy) é confiável para dizer o endereço de quem pediu; o resto do X-Forwarded-For é ignorado.
 const confiarNoCaddy = (_endereco: string, salto: number) => salto === 0
 
-export async function criarServidor({ config, banco, destinoLog }: OpcoesServidor) {
+export async function criarServidor({ config, banco, destinoLog, senhaVazada = senhaVazadaNoHibp }: OpcoesServidor) {
   const logger = destinoLog ? { ...opcoesLog(config.NIVEL_LOG), stream: destinoLog } : opcoesLog(config.NIVEL_LOG)
   const app = Fastify({ logger, trustProxy: confiarNoCaddy }).withTypeProvider<ZodTypeProvider>()
 
@@ -44,10 +54,21 @@ export async function criarServidor({ config, banco, destinoLog }: OpcoesServido
     transform: jsonSchemaTransform,
   })
   await app.register(cookie)
-  // O limite fica desligado por padrão e é ligado rota a rota (login, no lote 0b). Contagem só em memória, sem gravar IP.
+  // O plugin fica desligado por padrão; o limite de login é o de autenticacao/limite.ts. Contagem só em memória, sem gravar IP.
   await app.register(rateLimit, { global: false })
   exigirOrigem(app, config.ORIGEM_APP)
 
+  const ctx: ContextoApi = {
+    banco,
+    auth: criarAuth({ banco, origemApp: config.ORIGEM_APP, segredo: config.SEGREDO_AUTH }),
+    limite: new LimiteTentativas(),
+    senhaVazada,
+    origemApp: config.ORIGEM_APP,
+  }
   await app.register(rotasSaude(banco))
+  await app.register(rotasSessao(ctx))
+  await app.register(rotasEu(ctx))
+  await app.register(rotasConvites(ctx))
+  await app.register(rotasPessoas(ctx))
   return app
 }

@@ -21,6 +21,7 @@ services:
     environment:
       DATABASE_URL: postgres://req_api:${REQ_API_SENHA:?defina REQ_API_SENHA no .env}@banco:5432/req
       ORIGEM_APP: https://${ENDERECO:-localhost}
+      SEGREDO_AUTH: ${SEGREDO_AUTH:?defina SEGREDO_AUTH no .env (openssl rand -base64 32)}
     read_only: true
     security_opt: ["no-new-privileges:true"]
     depends_on:
