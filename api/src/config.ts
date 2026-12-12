@@ -7,6 +7,8 @@ const esquemaConfig = z.object({
   DATABASE_URL: z.string().min(1),
   // Endereço do app, usado na checagem de Origin (AM-018). Sem domínio, é https:// e o IP da VM.
   ORIGEM_APP: z.url(),
+  // Chave do better-auth: assina os cookies e cifra o segredo do segundo fator. Vem do OCI Vault em produção.
+  SEGREDO_AUTH: z.string().min(32),
   NIVEL_LOG: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'silent']).default('info'),
 })
 

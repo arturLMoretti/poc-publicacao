@@ -6,6 +6,11 @@ import { mensagensErro, type CodigoErro, type RespostaErro } from '@poc/comparti
 const statusPorCodigo: Record<CodigoErro, number> = {
   entrada_invalida: 400,
   nao_autenticado: 401,
+  credenciais_invalidas: 401,
+  senha_incorreta: 400,
+  codigo_invalido: 400,
+  link_invalido: 404,
+  segundo_fator_obrigatorio: 403,
   sem_acesso: 404, // sem permissão e inexistente respondem igual (fluxos, convenções)
   origem_recusada: 403,
   tipo_nao_aceito: 415,

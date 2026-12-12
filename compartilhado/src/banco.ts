@@ -106,7 +106,7 @@ export interface Contas {
 
 export interface ConvitesEntrada {
   created_at: Generated<Timestamp>;
-  criado_por: string;
+  criado_por: string | null;
   email: string;
   expira_em: Timestamp;
   id: Generated<string>;
@@ -381,6 +381,18 @@ export interface RoteirosSecao {
   updated_by: string | null;
 }
 
+export interface SegundoFator {
+  bloqueado_ate: Timestamp | null;
+  codigos_recuperacao: string;
+  created_at: Generated<Timestamp>;
+  falhas: Generated<number>;
+  id: Generated<string>;
+  segredo: string;
+  updated_at: Generated<Timestamp>;
+  usuario_id: string;
+  verificado: Generated<boolean>;
+}
+
 export interface Sessoes {
   created_at: Generated<Timestamp>;
   expira_em: Timestamp;
@@ -398,6 +410,17 @@ export interface TextosPublicados {
   versao_publicada_id: string;
 }
 
+export interface TrocasSenha {
+  created_at: Generated<Timestamp>;
+  criado_por: string;
+  expira_em: Timestamp;
+  id: Generated<string>;
+  token_hash: string;
+  updated_at: Generated<Timestamp>;
+  usado_em: Timestamp | null;
+  usuario_id: string;
+}
+
 export interface Usuarios {
   afiliacao: string | null;
   created_at: Generated<Timestamp>;
@@ -408,6 +431,7 @@ export interface Usuarios {
   nome: string | null;
   orcid: string | null;
   papel: Generated<string>;
+  segundo_fator_ativo: Generated<boolean>;
   updated_at: Generated<Timestamp>;
   updated_by: string | null;
 }
@@ -487,8 +511,10 @@ export interface DB {
   revistas: Revistas;
   rodadas: Rodadas;
   roteiros_secao: RoteirosSecao;
+  segundo_fator: SegundoFator;
   sessoes: Sessoes;
   textos_publicados: TextosPublicados;
+  trocas_senha: TrocasSenha;
   usuarios: Usuarios;
   verificacoes: Verificacoes;
   versoes: Versoes;

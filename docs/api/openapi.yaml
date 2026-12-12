@@ -25,3 +25,530 @@ paths:
                 required:
                   - ok
                 additionalProperties: false
+  /api/sessao:
+    post:
+      summary: "Entra com e-mail e senha. Quem tem segundo fator recebe segundoFator:
+        true e confirma o código em seguida"
+      tags:
+        - conta
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                email:
+                  type: string
+                  maxLength: 254
+                  format: email
+                  pattern: ^(?:[A-Za-z0-9_'+\-]+\.)*[A-Za-z0-9_'+\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\-]*\.)+[A-Za-z]{2,}$
+                senha:
+                  type: string
+                  minLength: 1
+                  maxLength: 128
+              required:
+                - email
+                - senha
+      responses:
+        "200":
+          description: Default Response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  segundoFator:
+                    type: boolean
+                required:
+                  - segundoFator
+                additionalProperties: false
+    delete:
+      summary: Sai da conta neste navegador
+      tags:
+        - conta
+      responses:
+        "204":
+          description: Default Response
+          content:
+            application/json:
+              schema:
+                type: string
+                nullable: true
+                enum:
+                  - null
+  /api/sessao/segundo-fator:
+    post:
+      summary: Confirma o login com o código do app autenticador ou com um código de
+        recuperação
+      tags:
+        - conta
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                codigo:
+                  type: string
+                  minLength: 6
+                  maxLength: 20
+              required:
+                - codigo
+      responses:
+        "204":
+          description: Default Response
+          content:
+            application/json:
+              schema:
+                type: string
+                nullable: true
+                enum:
+                  - null
+  /api/eu:
+    get:
+      summary: Quem está logado e se precisa ligar o segundo fator
+      tags:
+        - conta
+      responses:
+        "200":
+          description: Default Response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    type: string
+                    format: uuid
+                    pattern: ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$
+                  nome:
+                    type: string
+                  email:
+                    type: string
+                  papel:
+                    type: string
+                    enum:
+                      - membro
+                      - admin
+                  segundoFatorAtivo:
+                    type: boolean
+                  precisaSegundoFator:
+                    type: boolean
+                required:
+                  - id
+                  - nome
+                  - email
+                  - papel
+                  - segundoFatorAtivo
+                  - precisaSegundoFator
+                additionalProperties: false
+  /api/eu/senha:
+    post:
+      summary: Troca a própria senha, pedindo a atual; as outras sessões caem
+      tags:
+        - conta
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                senhaAtual:
+                  type: string
+                  minLength: 1
+                  maxLength: 128
+                senhaNova:
+                  type: string
+                  minLength: 12
+                  maxLength: 128
+              required:
+                - senhaAtual
+                - senhaNova
+      responses:
+        "204":
+          description: Default Response
+          content:
+            application/json:
+              schema:
+                type: string
+                nullable: true
+                enum:
+                  - null
+  /api/eu/segundo-fator:
+    post:
+      summary: "Começa a ligar o segundo fator, pedindo a senha: devolve o endereço
+        para o app autenticador e os códigos de recuperação"
+      tags:
+        - conta
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                senha:
+                  type: string
+                  minLength: 1
+                  maxLength: 128
+              required:
+                - senha
+      responses:
+        "200":
+          description: Default Response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  uri:
+                    type: string
+                  codigosRecuperacao:
+                    type: array
+                    items:
+                      type: string
+                required:
+                  - uri
+                  - codigosRecuperacao
+                additionalProperties: false
+  /api/eu/segundo-fator/confirmar:
+    post:
+      summary: Termina de ligar o segundo fator com o primeiro código do app
+        autenticador
+      tags:
+        - conta
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                codigo:
+                  type: string
+                  minLength: 6
+                  maxLength: 20
+              required:
+                - codigo
+      responses:
+        "204":
+          description: Default Response
+          content:
+            application/json:
+              schema:
+                type: string
+                nullable: true
+                enum:
+                  - null
+  /api/convites:
+    post:
+      summary: Gera o link de convite (só admin)
+      tags:
+        - pessoas
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                email:
+                  type: string
+                  maxLength: 254
+                  format: email
+                  pattern: ^(?:[A-Za-z0-9_'+\-]+\.)*[A-Za-z0-9_'+\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\-]*\.)+[A-Za-z]{2,}$
+                papel:
+                  default: membro
+                  type: string
+                  enum:
+                    - membro
+                    - admin
+              required:
+                - email
+      responses:
+        "201":
+          description: Default Response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  link:
+                    type: string
+                    format: uri
+                  expiraEm:
+                    type: string
+                    format: date-time
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                required:
+                  - link
+                  - expiraEm
+                additionalProperties: false
+    get:
+      summary: Convites ainda abertos (só admin)
+      tags:
+        - pessoas
+      responses:
+        "200":
+          description: Default Response
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    id:
+                      type: string
+                      format: uuid
+                      pattern: ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$
+                    email:
+                      type: string
+                    papel:
+                      type: string
+                      enum:
+                        - membro
+                        - admin
+                    expiraEm:
+                      type: string
+                      format: date-time
+                      pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                    criadoEm:
+                      type: string
+                      format: date-time
+                      pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                  required:
+                    - id
+                    - email
+                    - papel
+                    - expiraEm
+                    - criadoEm
+                  additionalProperties: false
+  /api/convites/{id}:
+    delete:
+      summary: Cancela um convite aberto (só admin)
+      tags:
+        - pessoas
+      parameters:
+        - schema:
+            type: string
+            format: uuid
+            pattern: ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$
+          in: path
+          name: id
+          required: true
+      responses:
+        "204":
+          description: Default Response
+          content:
+            application/json:
+              schema:
+                type: string
+                nullable: true
+                enum:
+                  - null
+  /api/convites/aberto/{token}:
+    get:
+      summary: Confere um link de convite
+      tags:
+        - pessoas
+      parameters:
+        - schema:
+            type: string
+            pattern: ^[\w-]{43}$
+          in: path
+          name: token
+          required: true
+      responses:
+        "200":
+          description: Default Response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  email:
+                    type: string
+                required:
+                  - email
+                additionalProperties: false
+    post:
+      summary: "Aceita o convite: cria a conta com nome e senha e já entra"
+      tags:
+        - pessoas
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                nome:
+                  type: string
+                  minLength: 2
+                  maxLength: 120
+                senha:
+                  type: string
+                  minLength: 12
+                  maxLength: 128
+              required:
+                - nome
+                - senha
+      parameters:
+        - schema:
+            type: string
+            pattern: ^[\w-]{43}$
+          in: path
+          name: token
+          required: true
+      responses:
+        "201":
+          description: Default Response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  segundoFator:
+                    type: boolean
+                required:
+                  - segundoFator
+                additionalProperties: false
+  /api/pessoas:
+    get:
+      summary: Membros e admins (só admin)
+      tags:
+        - pessoas
+      responses:
+        "200":
+          description: Default Response
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    id:
+                      type: string
+                      format: uuid
+                      pattern: ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$
+                    nome:
+                      type: string
+                    email:
+                      type: string
+                    papel:
+                      type: string
+                      enum:
+                        - membro
+                        - admin
+                    segundoFatorAtivo:
+                      type: boolean
+                    criadaEm:
+                      type: string
+                      format: date-time
+                      pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                  required:
+                    - id
+                    - nome
+                    - email
+                    - papel
+                    - segundoFatorAtivo
+                    - criadaEm
+                  additionalProperties: false
+  /api/pessoas/{id}/troca-senha:
+    post:
+      summary: Gera o link de troca de senha de um membro, válido por 24 horas (só
+        admin)
+      tags:
+        - pessoas
+      parameters:
+        - schema:
+            type: string
+            format: uuid
+            pattern: ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$
+          in: path
+          name: id
+          required: true
+      responses:
+        "201":
+          description: Default Response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  link:
+                    type: string
+                    format: uri
+                  expiraEm:
+                    type: string
+                    format: date-time
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                required:
+                  - link
+                  - expiraEm
+                additionalProperties: false
+  /api/troca-senha/{token}:
+    get:
+      summary: Confere um link de troca de senha
+      tags:
+        - conta
+      parameters:
+        - schema:
+            type: string
+            pattern: ^[\w-]{43}$
+          in: path
+          name: token
+          required: true
+      responses:
+        "200":
+          description: Default Response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  email:
+                    type: string
+                required:
+                  - email
+                additionalProperties: false
+    post:
+      summary: Grava a senha nova pelo link; todas as sessões da pessoa caem e o
+        segundo fator continua ligado
+      tags:
+        - conta
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                senha:
+                  type: string
+                  minLength: 12
+                  maxLength: 128
+              required:
+                - senha
+      parameters:
+        - schema:
+            type: string
+            pattern: ^[\w-]{43}$
+          in: path
+          name: token
+          required: true
+      responses:
+        "204":
+          description: Default Response
+          content:
+            application/json:
+              schema:
+                type: string
+                nullable: true
+                enum:
+                  - null

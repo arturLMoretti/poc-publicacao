@@ -8,14 +8,22 @@ Status possíveis: pendente · em PR · no main.
 
 | Item | O que cobre | Testes | PR | Status |
 | --- | --- | --- | --- | --- |
-| TRD §2 | Estrutura do projeto: API, app e pacote compartilhado | `api/test/servidor.test.ts`, `app/test/estados.test.tsx`, `compartilhado/test/erros.test.ts` | lote 0a | em PR |
-| TRD §5 | Formato único de erro e página "sem acesso" | `api/test/servidor.test.ts`, `app/test/estados.test.tsx` | lote 0a | em PR |
-| TRD §9 | Metas de qualidade (`npm run qualidade` e GitHub Actions) | `.github/workflows/qualidade.yml` | lote 0a | em PR |
-| AM-016 | Ator da transação passado como valor, nunca no texto do SQL | `api/test/banco.test.ts` | lote 0a | em PR |
-| AM-018 | Pedidos que mudam dados só da origem do app e só em JSON | `api/test/servidor.test.ts` | lote 0a | em PR |
-| AM-022 | Log sem cookie, token, e-mail, nome ou texto | `api/test/log.test.ts` | lote 0a | em PR |
-| AM-033 | Imagens e ações fixadas pelo digest ou commit; API sem root e só leitura | `docker-compose.yml`, `api/Dockerfile`, `.github/workflows/qualidade.yml` | lote 0a | em PR |
-| TRD §4 | Login, convites, troca de senha e segundo fator | | lote 0b | pendente |
+| TRD §2 | Estrutura do projeto: API, app e pacote compartilhado | `api/test/servidor.test.ts`, `app/test/estados.test.tsx`, `compartilhado/test/erros.test.ts` | #1 | no main |
+| TRD §5 | Formato único de erro e página "sem acesso" | `api/test/servidor.test.ts`, `app/test/estados.test.tsx` | #1 | no main |
+| TRD §9 | Metas de qualidade (`npm run qualidade` e GitHub Actions) | `.github/workflows/qualidade.yml` | #1 | no main |
+| AM-016 | Ator da transação passado como valor, nunca no texto do SQL | `api/test/banco.test.ts` | #1 | no main |
+| AM-018 | Pedidos que mudam dados só da origem do app e só em JSON | `api/test/servidor.test.ts` | #1 | no main |
+| AM-022 | Log sem cookie, token, e-mail, nome ou texto | `api/test/log.test.ts` | #1 | no main |
+| AM-033 | Imagens e ações fixadas pelo digest ou commit; API sem root e só leitura | `docker-compose.yml`, `api/Dockerfile`, `.github/workflows/qualidade.yml` | #1 | no main |
+| TRD §4 | Login, convites, troca de senha e segundo fator (API e telas) | `api/test/sessao.test.ts`, `api/test/convites.test.ts`, `api/test/troca-senha.test.ts`, `api/test/segundo-fator.test.ts`, `app/test/entrar.test.tsx`, `app/test/links.test.tsx`, `app/test/conta.test.tsx`, `app/test/gestao.test.tsx`, `app/test/sessao.test.tsx` | lote 0b | em PR |
+| AM-001 | Limite de 5 tentativas em 15 min por e-mail e por endereço; mesma mensagem para e-mail inexistente e senha errada | `api/test/sessao.test.ts`, `api/test/limite.test.ts` | lote 0b | em PR |
+| AM-002 | Cookie `__Host-` HttpOnly Secure SameSite=Lax; sessão nova a cada login; troca de senha derruba as sessões | `api/test/sessao.test.ts`, `api/test/troca-senha.test.ts` | lote 0b | em PR |
+| AM-003 | Links de convite (7 dias) e troca de senha (24 h) de uso único, só o hash no banco | `api/test/convites.test.ts`, `api/test/troca-senha.test.ts` | lote 0b | em PR |
+| AM-004 | Link de troca de senha gerado pelo admin: auditoria, aviso no sino, segundo fator continua | `api/test/troca-senha.test.ts` | lote 0b | em PR |
+| AM-005 | Segundo fator obrigatório para admin e editores, com códigos de recuperação | `api/test/segundo-fator.test.ts`, `app/test/sessao.test.tsx` | lote 0b | em PR |
+| AM-006 | Senha atual antes de trocar a senha e de ligar o segundo fator (excluir conta e exportar dados chegam no lote 8) | `api/test/troca-senha.test.ts`, `api/test/segundo-fator.test.ts` | lote 0b | em PR |
+| AM-007 | Mesma resposta para e-mail que existe e que não existe; link inválido e usado com a mesma mensagem | `api/test/sessao.test.ts`, `api/test/convites.test.ts` | lote 0b | em PR |
+| Decisão C | Comando do primeiro admin (convite de uso único por 7 dias) | `api/test/primeiro-admin.test.ts` | lote 0b | em PR |
 
 ## Requisitos do PRD
 

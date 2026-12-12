@@ -37,6 +37,17 @@ O `npm run qualidade` usa o `diff-cover` (Python): `pip install diff-cover==12.0
 
 `docker compose up` sobe os três contêineres da VM (banco, API e Caddy) para ver o conjunto rodando em https://localhost. Só dados fictícios.
 
+## Primeiro admin
+
+O app não tem cadastro aberto: todo mundo entra por convite. O primeiro admin nasce de um comando que imprime um link de convite de uso único, válido por 7 dias (decisão C do plano). Ele só funciona enquanto não houver nenhum admin; os próximos admins são convidados pela Gestão do app.
+
+```bash
+npm run criar-admin -- seu@email                                        # no computador, com as variáveis da API
+docker compose exec api npm run criar-admin -- seu@email  # dentro do contêiner da API
+```
+
+Abra o link, escolha nome e senha (12 caracteres ou mais; senhas que já vazaram são recusadas) e ligue o segundo fator, que é obrigatório para admin e editores. Enquanto não há e-mail, convites e links de troca de senha aparecem na Gestão para o admin copiar e mandar.
+
 ## Banco de dados
 
 Migrações do esquema do banco v1.0 (fase 4, aprovado em 12/12/2026). O desenho completo, com o dicionário e os dados pessoais, está em `docs/04-banco.md`.

@@ -5,6 +5,11 @@ import { z } from 'zod'
 export const codigosErro = [
   'entrada_invalida',
   'nao_autenticado',
+  'credenciais_invalidas',
+  'senha_incorreta',
+  'codigo_invalido',
+  'link_invalido',
+  'segundo_fator_obrigatorio',
   'sem_acesso',
   'origem_recusada',
   'tipo_nao_aceito',
@@ -32,6 +37,13 @@ export type RespostaErro = z.infer<typeof respostaErro>
 export const mensagensErro: Record<CodigoErro, string> = {
   entrada_invalida: 'Confira os campos indicados.',
   nao_autenticado: 'Entre para continuar.',
+  // Igual para e-mail que não existe e senha errada (AM-001, AM-007).
+  credenciais_invalidas: 'E-mail ou senha incorretos.',
+  senha_incorreta: 'A senha atual não confere.',
+  codigo_invalido: 'Código inválido. Confira e tente de novo.',
+  // Igual para link que nunca existiu, já usado e vencido (AM-007).
+  link_invalido: 'Este link é inválido ou venceu. Peça outro ao admin.',
+  segundo_fator_obrigatorio: 'Ative o segundo fator para usar esta parte do app.',
   sem_acesso: 'Você não tem acesso a esta página.',
   origem_recusada: 'Pedido recusado.',
   tipo_nao_aceito: 'Pedido recusado.',
