@@ -1,22 +1,51 @@
 {
-  "name": "poc-publicacao-db",
+  "name": "poc-publicacao",
   "private": true,
   "type": "module",
+  "workspaces": [
+    "compartilhado",
+    "api",
+    "app"
+  ],
+  "engines": {
+    "node": ">=24"
+  },
   "scripts": {
+    "dev": "npm run dev -w api & npm run dev -w app",
+    "build": "npm run build -w app",
+    "test": "vitest run",
+    "test:cobertura": "vitest run --coverage",
+    "tipos": "tsc -p tsconfig.json && tsc -p compartilhado && tsc -p api && tsc -p app",
+    "tipos:banco": "kysely-codegen --dialect postgres --out-file compartilhado/src/banco.ts",
+    "lint": "eslint . --max-warnings 0",
+    "duplicacao": "jscpd",
+    "openapi": "node api/src/openapi.ts",
+    "qualidade": "node scripts/qualidade.mjs",
     "migrar": "tsx db/migrar.ts",
     "migrar:desfazer": "tsx db/migrar.ts desfazer",
     "migrar:zerar": "tsx db/migrar.ts zerar",
-    "testar:banco": "tsx db/testes/fumaca.ts",
-    "tipos": "tsc"
+    "testar:banco": "tsx db/testes/fumaca.ts"
   },
   "dependencies": {
     "kysely": "0.29.9",
     "pg": "8.23.1"
   },
   "devDependencies": {
+    "@eslint/js": "9.39.5",
     "@types/node": "24.19.5",
     "@types/pg": "8.23.1",
+    "@vitest/coverage-v8": "5.1.2",
+    "eslint": "9.39.5",
+    "eslint-plugin-jsx-a11y": "6.10.2",
+    "eslint-plugin-react": "7.37.5",
+    "eslint-plugin-react-hooks": "7.1.1",
+    "eslint-plugin-security": "4.2.1",
+    "globals": "17.15.0",
+    "jscpd": "5.4.3",
+    "kysely-codegen": "0.20.0",
     "tsx": "4.23.15",
-    "typescript": "5.9.3"
+    "typescript": "5.9.3",
+    "typescript-eslint": "8.75.0",
+    "vitest": "5.1.2"
   }
 }

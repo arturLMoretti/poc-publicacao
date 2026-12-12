@@ -1,0 +1,27 @@
+openapi: 3.0.3
+info:
+  title: API da POC de publicação e divulgação científica
+  version: 0.1.0
+components:
+  schemas: {}
+paths:
+  /api/saude:
+    get:
+      summary: Confere se a API e o banco respondem
+      tags:
+        - infraestrutura
+      responses:
+        "200":
+          description: Default Response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok:
+                    type: boolean
+                    enum:
+                      - true
+                required:
+                  - ok
+                additionalProperties: false

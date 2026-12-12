@@ -1,0 +1,27 @@
+# Proxy e HTTPS (TRD §1, docs/06-seguranca.md §3). Sem log de acesso: o Caddy não guarda IP (AM-022).
+# ENDERECO: no desenvolvimento, localhost (certificado interno do Caddy). Na VM, o IP público; o certificado
+# do Let's Encrypt para IP e o HSTS (só com domínio) entram com o script de publicação.
+{$ENDERECO:localhost} {
+	encode zstd gzip
+
+	header {
+		Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		Permissions-Policy "camera=(), microphone=(), geolocation=()"
+		-Server
+	}
+
+	# A API responde as rotas /api e as páginas públicas montadas no servidor (ADR-002).
+	@api path /api/* /REQ/* /revista/* /sitemap.xml
+	handle @api {
+		reverse_proxy api:3000
+	}
+
+	# O resto é o app: arquivos estáticos, e qualquer endereço desconhecido abre o index.html (SPA).
+	handle {
+		root * /srv/app
+		try_files {path} /index.html
+		file_server
+	}
+}

@@ -1,0 +1,41 @@
+# Desenvolvimento local (TRD §7): PostgreSQL 18, API e Caddy, os mesmos três contêineres da VM.
+# Só dados fictícios. Variáveis em .env (modelo em .env.example).
+services:
+  banco:
+    image: postgres:18@sha256:64c8b0d31e4ab6ea665e8426ea406a94bf52de3c05b3a4a8bf713704eefa9328
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_SENHA:?defina POSTGRES_SENHA no .env}
+      REQ_DONO_SENHA: ${REQ_DONO_SENHA:?defina REQ_DONO_SENHA no .env}
+    volumes:
+      - dados-banco:/var/lib/postgresql
+      - ./infra/banco-init.sh:/docker-entrypoint-initdb.d/01-papeis.sh:ro
+    # Porta só no próprio computador, para migrar e rodar os testes. Na VM o banco não abre porta fora do Docker.
+    ports: ["127.0.0.1:5432:5432"]
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "postgres"]
+      interval: 5s
+      retries: 10
+
+  api:
+    build: { context: ., dockerfile: api/Dockerfile }
+    environment:
+      DATABASE_URL: postgres://req_api:${REQ_API_SENHA:?defina REQ_API_SENHA no .env}@banco:5432/req
+      ORIGEM_APP: https://${ENDERECO:-localhost}
+    read_only: true
+    security_opt: ["no-new-privileges:true"]
+    depends_on:
+      banco: { condition: service_healthy }
+
+  caddy:
+    build: { context: ., dockerfile: infra/Dockerfile.caddy }
+    environment:
+      ENDERECO: ${ENDERECO:-localhost}
+    ports: ["80:80", "443:443"]
+    volumes:
+      - dados-caddy:/data
+    security_opt: ["no-new-privileges:true"]
+    depends_on: [api]
+
+volumes:
+  dados-banco:
+  dados-caddy:

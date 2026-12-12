@@ -59,7 +59,7 @@ Um `package.json` na raiz com npm workspaces. Código que o app e a API usam jun
 | Metas de qualidade | `npm run qualidade` |
 | Montar | `npm run build` |
 
-Hoje existem `migrar`, `migrar:desfazer`, `migrar:zerar`, `testar:banco` e `tipos`. Os outros nascem na tarefa de esqueleto do projeto, com estes nomes. `npm run publicar` e `npm run publicar:homolog` são só de quem é humano.
+Todos esses comandos existem desde o lote 0a. `npm test` e `npm run qualidade` precisam de `TESTE_PG_URL` (README). `npm run publicar` e `npm run publicar:homolog` são só de quem é humano e entram com o script de publicação.
 
 ## Padrões de código
 

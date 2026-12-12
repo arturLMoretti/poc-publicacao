@@ -1,0 +1,41 @@
+# Roda as metas de qualidade (TRD §9) em todo PR. Ações fixadas pelo commit (AM-033).
+name: qualidade
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  qualidade:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    services:
+      banco:
+        image: postgres:18@sha256:64c8b0d31e4ab6ea665e8426ea406a94bf52de3c05b3a4a8bf713704eefa9328
+        env:
+          POSTGRES_PASSWORD: so-para-o-ci
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24.24.0
+          cache: npm
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+      - run: pip install diff-cover==12.0.0
+      - run: npm ci
+      - run: npm run qualidade
+        env:
+          TESTE_PG_URL: postgres://postgres:so-para-o-ci@localhost:5432/postgres
+          BASE_QUALIDADE: origin/${{ github.base_ref }}
