@@ -23,18 +23,19 @@ Status possíveis: pendente · em PR · no main.
 | AM-005 | Segundo fator obrigatório para admin e editores, com códigos de recuperação | `api/test/segundo-fator.test.ts`, `app/test/sessao.test.tsx` | #2 | no main |
 | AM-006 | Senha atual antes de trocar a senha e de ligar o segundo fator (excluir conta e exportar dados chegam no lote 8) | `api/test/troca-senha.test.ts`, `api/test/segundo-fator.test.ts` | #2 | no main |
 | AM-007 | Mesma resposta para e-mail que existe e que não existe; link inválido e usado com a mesma mensagem | `api/test/sessao.test.ts`, `api/test/convites.test.ts` | #2 | no main |
+| Decisão B | Migração 0012: lista fechada dos tipos de evento | `api/test/manuscritos.test.ts` | lote 2 | em PR |
 | Decisão C | Comando do primeiro admin (convite de uso único por 7 dias) | `api/test/primeiro-admin.test.ts` | #2 | no main |
 
 ## Requisitos do PRD
 
 | Requisito | Nome | Prioridade | Lote | Testes | PR | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| RF-001 | Submeter manuscrito | Must | 2 | | | pendente |
-| RF-002 | Aviso de dados públicos e permanentes | Must | 2 | | | pendente |
-| RF-003 | Versões fixas | Must | 2 | | | pendente |
+| RF-001 | Submeter manuscrito | Must | 2 | `api/test/manuscritos.test.ts`, `app/test/manuscritos.test.tsx` | lote 2 | em PR |
+| RF-002 | Aviso de dados públicos e permanentes | Must | 2 | `api/test/manuscritos.test.ts`, `app/test/manuscritos.test.tsx` | lote 2 | em PR |
+| RF-003 | Versões fixas | Must | 2 | `api/test/manuscritos.test.ts`, `app/test/manuscritos.test.tsx` | lote 2 | em PR |
 | RF-004 | Comparar versões | Must | 4 | | | pendente |
-| RF-005 | Linha do tempo e etapas | Must | 2 | | | pendente |
-| RF-006 | Anonimato do revisor | Must | 2 | | | pendente |
+| RF-005 | Linha do tempo e etapas | Must | 2 | `api/test/manuscritos.test.ts`, `app/test/manuscritos.test.tsx` | lote 2 | em PR |
+| RF-006 | Anonimato do revisor | Must | 2 | `api/test/manuscritos.test.ts`, `app/test/manuscritos.test.tsx` | lote 2 | em PR |
 | RF-007 | Triagem pelo editor | Must | 3 | | | pendente |
 | RF-008 | Convidar revisores | Must | 3 | | | pendente |
 | RF-009 | Responder ao convite | Must | 3 | | | pendente |
@@ -62,4 +63,4 @@ Status possíveis: pendente · em PR · no main.
 | RF-031 | Exportar meus dados | Must | 8 | | | pendente |
 | RF-032 | Excluir minha conta | Must | 8 | | | pendente |
 | RF-033 | Pedido de retirada de publicação | Must | 6 | | | pendente |
-| RF-034 | Gerenciar revistas | Must | 1 | `api/test/revistas.test.ts`, `app/test/revistas.test.tsx` | lote 1 | em PR |
+| RF-034 | Gerenciar revistas | Must | 1 | `api/test/revistas.test.ts`, `app/test/revistas.test.tsx` | #3 | no main |

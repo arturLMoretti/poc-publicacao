@@ -55,3 +55,20 @@ export function emRota(caminho: string) {
 
 export const preencher = (rotulo: string, valor: string) => fireEvent.change(screen.getByLabelText(rotulo), { target: { value: valor } })
 export const clicar = (nome: string) => fireEvent.click(screen.getByRole('button', { name: nome }))
+
+// Revista ativa de exemplo, com Ana como editora.
+export const revistaRq = {
+  id: '00000000-0000-4000-8000-0000000000a1',
+  sigla: 'RQ',
+  nome: 'Revista de Química Fictícia',
+  descricao: 'Sobre a revista.',
+  area: 'Química',
+  licencaPadrao: 'CC-BY-4.0',
+  prazos: { triagem: 7, aceite: 5, parecer: 21, respostaAutor: 30 },
+  situacao: 'ativa',
+  encerradaEm: null,
+  editores: [{ id: membro.id, nome: membro.nome }],
+  publicacoes: 0,
+  manuscritosEmAndamento: 0,
+  souEditor: false,
+}

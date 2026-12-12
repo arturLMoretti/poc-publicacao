@@ -1,23 +1,8 @@
 // Revistas: aba da Gestão (só admin), lista para os membros e página da revista com revisores e autores (RF-034, FL-014).
 import { fireEvent, screen } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
-import { admin, clicar, emRota, erro, logado, membro, preencher, simularApi } from './api-falsa'
+import { admin, clicar, emRota, erro, logado, membro, preencher, revistaRq, simularApi } from './api-falsa'
 
-const revistaRq = {
-  id: '00000000-0000-4000-8000-0000000000a1',
-  sigla: 'RQ',
-  nome: 'Revista de Química Fictícia',
-  descricao: 'Sobre a revista.',
-  area: 'Química',
-  licencaPadrao: 'CC-BY-4.0',
-  prazos: { triagem: 7, aceite: 5, parecer: 21, respostaAutor: 30 },
-  situacao: 'ativa',
-  encerradaEm: null,
-  editores: [{ id: membro.id, nome: membro.nome }],
-  publicacoes: 0,
-  manuscritosEmAndamento: 0,
-  souEditor: false,
-}
 const pessoaAna = { id: membro.id, nome: membro.nome, email: membro.email, papel: 'membro', segundoFatorAtivo: true, criadaEm: '2026-12-01T12:00:00.000Z' }
 const pessoaBia = { ...pessoaAna, id: admin.id, nome: admin.nome, email: admin.email, papel: 'admin' }
 const revisorCarlos = { usuarioId: '00000000-0000-4000-8000-0000000000c2', nome: 'Carlos Revisor', email: 'carlos@exemplo.test', papel: 'revisor', adicionadoEm: '2026-12-12T12:00:00.000Z' }
