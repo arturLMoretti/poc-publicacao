@@ -2842,3 +2842,2412 @@ paths:
                   - hashSha256
                   - criadaEm
                 additionalProperties: false
+  /api/revistas/{sigla}/painel:
+    get:
+      summary: "Painel da revista: manuscritos por etapa (editores da revista)"
+      tags: &a3
+        - revisão
+      parameters:
+        - schema:
+            type: string
+            pattern: ^[A-Z0-9]{2,12}$
+          in: path
+          name: sigla
+          required: true
+      responses:
+        "200":
+          description: Default Response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  revista:
+                    type: object
+                    properties:
+                      sigla:
+                        type: string
+                      nome:
+                        type: string
+                      prazos:
+                        type: object
+                        properties:
+                          triagem:
+                            type: integer
+                            minimum: 1
+                            maximum: 365
+                          aceite:
+                            type: integer
+                            minimum: 1
+                            maximum: 365
+                          parecer:
+                            type: integer
+                            minimum: 1
+                            maximum: 365
+                          respostaAutor:
+                            type: integer
+                            minimum: 1
+                            maximum: 365
+                        required:
+                          - triagem
+                          - aceite
+                          - parecer
+                          - respostaAutor
+                        additionalProperties: false
+                    required:
+                      - sigla
+                      - nome
+                      - prazos
+                    additionalProperties: false
+                  manuscritos:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: string
+                          format: uuid
+                          pattern: ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$
+                        titulo:
+                          type: string
+                        revista:
+                          type: object
+                          properties:
+                            sigla:
+                              type: string
+                            nome:
+                              type: string
+                          required:
+                            - sigla
+                            - nome
+                          additionalProperties: false
+                        etapa:
+                          type: string
+                          enum:
+                            - rascunho
+                            - submetido
+                            - triagem
+                            - em_revisao
+                            - decisao_editor
+                            - revisao_autor
+                            - aceito
+                            - recusado
+                            - publicado
+                        etapaDesde:
+                          type: string
+                          format: date-time
+                          pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                        prazoEm:
+                          nullable: true
+                          type: string
+                          format: date-time
+                          pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                        versaoAtual:
+                          type: integer
+                          minimum: -9007199254740991
+                          maximum: 9007199254740991
+                        atualizadoEm:
+                          type: string
+                          format: date-time
+                          pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                        souAutor:
+                          type: boolean
+                      required:
+                        - id
+                        - titulo
+                        - revista
+                        - etapa
+                        - etapaDesde
+                        - prazoEm
+                        - versaoAtual
+                        - atualizadoEm
+                        - souAutor
+                      additionalProperties: false
+                required:
+                  - revista
+                  - manuscritos
+                additionalProperties: false
+  /api/manuscritos/{id}/triagem:
+    post:
+      summary: Recebe o manuscrito na triagem ou recusa com motivo (editor)
+      tags: *a3
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              oneOf:
+                - type: object
+                  properties:
+                    acao:
+                      type: string
+                      enum:
+                        - receber
+                  required:
+                    - acao
+                - type: object
+                  properties:
+                    acao:
+                      type: string
+                      enum:
+                        - recusar
+                    motivo:
+                      type: string
+                      minLength: 1
+                      maxLength: 500
+                  required:
+                    - acao
+                    - motivo
+      parameters:
+        - schema:
+            type: string
+            format: uuid
+            pattern: ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$
+          in: path
+          name: id
+          required: true
+      responses:
+        "200":
+          description: Default Response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    type: string
+                    format: uuid
+                    pattern: ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$
+                  titulo:
+                    type: string
+                  revista:
+                    type: object
+                    properties:
+                      sigla:
+                        type: string
+                      nome:
+                        type: string
+                    required:
+                      - sigla
+                      - nome
+                    additionalProperties: false
+                  etapa:
+                    type: string
+                    enum:
+                      - rascunho
+                      - submetido
+                      - triagem
+                      - em_revisao
+                      - decisao_editor
+                      - revisao_autor
+                      - aceito
+                      - recusado
+                      - publicado
+                  etapaDesde:
+                    type: string
+                    format: date-time
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                  prazoEm:
+                    nullable: true
+                    type: string
+                    format: date-time
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                  versaoAtual:
+                    type: integer
+                    minimum: -9007199254740991
+                    maximum: 9007199254740991
+                  atualizadoEm:
+                    type: string
+                    format: date-time
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                  meuPapel:
+                    type: string
+                    enum:
+                      - autor
+                      - editor
+                      - revisor
+                  rascunho:
+                    nullable: true
+                    type: object
+                    properties:
+                      titulo:
+                        type: string
+                      resumo:
+                        nullable: true
+                        type: string
+                      palavrasChave:
+                        type: array
+                        items:
+                          type: string
+                      licenca:
+                        type: string
+                      declaracaoConflito:
+                        nullable: true
+                        type: string
+                      resumoSimples:
+                        nullable: true
+                        type: string
+                      secoes:
+                        type: array
+                        items:
+                          type: object
+                          properties:
+                            chave:
+                              type: string
+                            titulo:
+                              type: string
+                            texto:
+                              type: string
+                          required:
+                            - chave
+                            - titulo
+                            - texto
+                          additionalProperties: false
+                      autores:
+                        type: array
+                        items:
+                          type: object
+                          properties:
+                            nome:
+                              type: string
+                            afiliacao:
+                              nullable: true
+                              type: string
+                            orcid:
+                              nullable: true
+                              type: string
+                            eu:
+                              type: boolean
+                          required:
+                            - nome
+                            - afiliacao
+                            - orcid
+                            - eu
+                          additionalProperties: false
+                    required:
+                      - titulo
+                      - resumo
+                      - palavrasChave
+                      - licenca
+                      - declaracaoConflito
+                      - resumoSimples
+                      - secoes
+                      - autores
+                    additionalProperties: false
+                  cienciaDadosPublicosEm:
+                    nullable: true
+                    type: string
+                    format: date-time
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                  versoes:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        numero:
+                          type: integer
+                          minimum: -9007199254740991
+                          maximum: 9007199254740991
+                        criadaEm:
+                          type: string
+                          format: date-time
+                          pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                      required:
+                        - numero
+                        - criadaEm
+                      additionalProperties: false
+                  eventos:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: string
+                        tipo:
+                          type: string
+                          enum:
+                            - submetido
+                            - ciencia_dados_publicos
+                            - recebido_pelo_editor
+                            - recusado_na_triagem
+                            - enviado_para_revisao
+                            - revisor_convidado
+                            - convite_aceito
+                            - convite_recusado
+                            - convite_cancelado
+                            - convite_vencido
+                            - prazo_prorrogado
+                            - revisor_dispensado
+                            - parecer_entregue
+                            - decisao_editor
+                            - editor_trocado
+                            - reenviado
+                            - nova_versao_conferida
+                            - publicado
+                            - correcao_publicada
+                            - retratado
+                            - correcao_autoria_pedida
+                            - retirada_pedida
+                            - retirada_manifestacao
+                            - retirada_pronta_para_decisao
+                            - retirada_aceita
+                            - retirada_recusada
+                            - retirada_prazo_vencido
+                        papel:
+                          type: string
+                          enum:
+                            - autor
+                            - editor
+                            - revisor
+                            - admin
+                            - sistema
+                        numeroRevisor:
+                          nullable: true
+                          type: integer
+                          minimum: -9007199254740991
+                          maximum: 9007199254740991
+                        versao:
+                          nullable: true
+                          type: integer
+                          minimum: -9007199254740991
+                          maximum: 9007199254740991
+                        rodada:
+                          nullable: true
+                          type: integer
+                          minimum: -9007199254740991
+                          maximum: 9007199254740991
+                        motivo:
+                          nullable: true
+                          type: string
+                        em:
+                          type: string
+                          format: date-time
+                          pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                      required:
+                        - id
+                        - tipo
+                        - papel
+                        - numeroRevisor
+                        - versao
+                        - rodada
+                        - motivo
+                        - em
+                      additionalProperties: false
+                required:
+                  - id
+                  - titulo
+                  - revista
+                  - etapa
+                  - etapaDesde
+                  - prazoEm
+                  - versaoAtual
+                  - atualizadoEm
+                  - meuPapel
+                  - rascunho
+                  - cienciaDadosPublicosEm
+                  - versoes
+                  - eventos
+                additionalProperties: false
+  /api/manuscritos/{id}/candidatos:
+    get:
+      summary: Revisores da revista para convidar, com bloqueios e alertas (editor)
+      tags: *a3
+      parameters:
+        - schema:
+            default: ""
+            type: string
+            maxLength: 120
+          in: query
+          name: busca
+          required: false
+        - schema:
+            type: string
+            format: uuid
+            pattern: ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$
+          in: path
+          name: id
+          required: true
+      responses:
+        "200":
+          description: Default Response
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    id:
+                      type: string
+                      format: uuid
+                      pattern: ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$
+                    nome:
+                      type: string
+                    afiliacao:
+                      nullable: true
+                      type: string
+                    bloqueio:
+                      nullable: true
+                      type: string
+                      enum:
+                        - autor
+                        - ja_convidado
+                    alerta:
+                      nullable: true
+                      type: string
+                      enum:
+                        - mesma_afiliacao
+                        - coautoria_anterior
+                        - ambos
+                  required:
+                    - id
+                    - nome
+                    - afiliacao
+                    - bloqueio
+                    - alerta
+                  additionalProperties: false
+  /api/manuscritos/{id}/revisao:
+    get:
+      summary: Convites, conflitos e pareceres da rodada (editor)
+      tags: *a3
+      parameters:
+        - schema:
+            type: string
+            format: uuid
+            pattern: ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$
+          in: path
+          name: id
+          required: true
+      responses:
+        "200":
+          description: Default Response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  rodada:
+                    nullable: true
+                    type: object
+                    properties:
+                      numero:
+                        type: integer
+                        minimum: -9007199254740991
+                        maximum: 9007199254740991
+                      versao:
+                        type: integer
+                        minimum: -9007199254740991
+                        maximum: 9007199254740991
+                      decisao:
+                        nullable: true
+                        type: string
+                        enum:
+                          - aceitar
+                          - revisao_menor
+                          - revisao_maior
+                          - recusar
+                    required:
+                      - numero
+                      - versao
+                      - decisao
+                    additionalProperties: false
+                  convites:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: string
+                          format: uuid
+                          pattern: ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$
+                        revisor:
+                          type: object
+                          properties:
+                            id:
+                              type: string
+                              format: uuid
+                              pattern: ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$
+                            nome:
+                              type: string
+                          required:
+                            - id
+                            - nome
+                          additionalProperties: false
+                        numeroRevisor:
+                          nullable: true
+                          type: integer
+                          minimum: -9007199254740991
+                          maximum: 9007199254740991
+                        situacao:
+                          type: string
+                          enum:
+                            - pendente
+                            - aceito
+                            - recusado
+                            - cancelado
+                        alerta:
+                          nullable: true
+                          type: string
+                          enum:
+                            - mesma_afiliacao
+                            - coautoria_anterior
+                            - ambos
+                        prazoAceiteEm:
+                          nullable: true
+                          type: string
+                          format: date-time
+                          pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                        prazoParecerEm:
+                          nullable: true
+                          type: string
+                          format: date-time
+                          pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                        respondidoEm:
+                          nullable: true
+                          type: string
+                          format: date-time
+                          pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                        temConflito:
+                          nullable: true
+                          type: boolean
+                        descricaoConflito:
+                          nullable: true
+                          type: string
+                        motivoRecusa:
+                          nullable: true
+                          type: string
+                        parecer:
+                          nullable: true
+                          type: object
+                          properties:
+                            numeroRevisor:
+                              type: integer
+                              minimum: -9007199254740991
+                              maximum: 9007199254740991
+                            resumoTrabalho:
+                              nullable: true
+                              type: string
+                            pontosMaiores:
+                              nullable: true
+                              type: string
+                            pontosMenores:
+                              nullable: true
+                              type: string
+                            pontosFortes:
+                              nullable: true
+                              type: string
+                            recomendacao:
+                              nullable: true
+                              type: string
+                              enum:
+                                - aceitar
+                                - revisao_menor
+                                - revisao_maior
+                                - recusar
+                            pontos:
+                              type: array
+                              items:
+                                type: object
+                                properties:
+                                  rotulo:
+                                    type: string
+                                  numeroRevisor:
+                                    type: integer
+                                    minimum: -9007199254740991
+                                    maximum: 9007199254740991
+                                  numero:
+                                    type: integer
+                                    minimum: -9007199254740991
+                                    maximum: 9007199254740991
+                                  tipo:
+                                    type: string
+                                    enum:
+                                      - maior
+                                      - menor
+                                      - duvida
+                                      - elogio
+                                  secao:
+                                    type: string
+                                  trecho:
+                                    type: string
+                                  texto:
+                                    type: string
+                                  versao:
+                                    type: integer
+                                    minimum: -9007199254740991
+                                    maximum: 9007199254740991
+                                required:
+                                  - rotulo
+                                  - numeroRevisor
+                                  - numero
+                                  - tipo
+                                  - secao
+                                  - trecho
+                                  - texto
+                                  - versao
+                                additionalProperties: false
+                            notaEditor:
+                              nullable: true
+                              type: string
+                            entregueEm:
+                              type: string
+                              format: date-time
+                              pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                          required:
+                            - numeroRevisor
+                            - resumoTrabalho
+                            - pontosMaiores
+                            - pontosMenores
+                            - pontosFortes
+                            - recomendacao
+                            - pontos
+                            - notaEditor
+                            - entregueEm
+                          additionalProperties: false
+                      required:
+                        - id
+                        - revisor
+                        - numeroRevisor
+                        - situacao
+                        - alerta
+                        - prazoAceiteEm
+                        - prazoParecerEm
+                        - respondidoEm
+                        - temConflito
+                        - descricaoConflito
+                        - motivoRecusa
+                        - parecer
+                      additionalProperties: false
+                required:
+                  - rodada
+                  - convites
+                additionalProperties: false
+  /api/manuscritos/{id}/convites:
+    post:
+      summary: Convida um revisor da revista (editor)
+      tags: *a3
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                revisorId:
+                  type: string
+                  format: uuid
+                  pattern: ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$
+              required:
+                - revisorId
+      parameters:
+        - schema:
+            type: string
+            format: uuid
+            pattern: ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$
+          in: path
+          name: id
+          required: true
+      responses:
+        "201":
+          description: Default Response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  rodada:
+                    nullable: true
+                    type: object
+                    properties:
+                      numero:
+                        type: integer
+                        minimum: -9007199254740991
+                        maximum: 9007199254740991
+                      versao:
+                        type: integer
+                        minimum: -9007199254740991
+                        maximum: 9007199254740991
+                      decisao:
+                        nullable: true
+                        type: string
+                        enum:
+                          - aceitar
+                          - revisao_menor
+                          - revisao_maior
+                          - recusar
+                    required:
+                      - numero
+                      - versao
+                      - decisao
+                    additionalProperties: false
+                  convites:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: string
+                          format: uuid
+                          pattern: ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$
+                        revisor:
+                          type: object
+                          properties:
+                            id:
+                              type: string
+                              format: uuid
+                              pattern: ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$
+                            nome:
+                              type: string
+                          required:
+                            - id
+                            - nome
+                          additionalProperties: false
+                        numeroRevisor:
+                          nullable: true
+                          type: integer
+                          minimum: -9007199254740991
+                          maximum: 9007199254740991
+                        situacao:
+                          type: string
+                          enum:
+                            - pendente
+                            - aceito
+                            - recusado
+                            - cancelado
+                        alerta:
+                          nullable: true
+                          type: string
+                          enum:
+                            - mesma_afiliacao
+                            - coautoria_anterior
+                            - ambos
+                        prazoAceiteEm:
+                          nullable: true
+                          type: string
+                          format: date-time
+                          pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                        prazoParecerEm:
+                          nullable: true
+                          type: string
+                          format: date-time
+                          pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                        respondidoEm:
+                          nullable: true
+                          type: string
+                          format: date-time
+                          pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                        temConflito:
+                          nullable: true
+                          type: boolean
+                        descricaoConflito:
+                          nullable: true
+                          type: string
+                        motivoRecusa:
+                          nullable: true
+                          type: string
+                        parecer:
+                          nullable: true
+                          type: object
+                          properties:
+                            numeroRevisor:
+                              type: integer
+                              minimum: -9007199254740991
+                              maximum: 9007199254740991
+                            resumoTrabalho:
+                              nullable: true
+                              type: string
+                            pontosMaiores:
+                              nullable: true
+                              type: string
+                            pontosMenores:
+                              nullable: true
+                              type: string
+                            pontosFortes:
+                              nullable: true
+                              type: string
+                            recomendacao:
+                              nullable: true
+                              type: string
+                              enum:
+                                - aceitar
+                                - revisao_menor
+                                - revisao_maior
+                                - recusar
+                            pontos:
+                              type: array
+                              items:
+                                type: object
+                                properties:
+                                  rotulo:
+                                    type: string
+                                  numeroRevisor:
+                                    type: integer
+                                    minimum: -9007199254740991
+                                    maximum: 9007199254740991
+                                  numero:
+                                    type: integer
+                                    minimum: -9007199254740991
+                                    maximum: 9007199254740991
+                                  tipo:
+                                    type: string
+                                    enum:
+                                      - maior
+                                      - menor
+                                      - duvida
+                                      - elogio
+                                  secao:
+                                    type: string
+                                  trecho:
+                                    type: string
+                                  texto:
+                                    type: string
+                                  versao:
+                                    type: integer
+                                    minimum: -9007199254740991
+                                    maximum: 9007199254740991
+                                required:
+                                  - rotulo
+                                  - numeroRevisor
+                                  - numero
+                                  - tipo
+                                  - secao
+                                  - trecho
+                                  - texto
+                                  - versao
+                                additionalProperties: false
+                            notaEditor:
+                              nullable: true
+                              type: string
+                            entregueEm:
+                              type: string
+                              format: date-time
+                              pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                          required:
+                            - numeroRevisor
+                            - resumoTrabalho
+                            - pontosMaiores
+                            - pontosMenores
+                            - pontosFortes
+                            - recomendacao
+                            - pontos
+                            - notaEditor
+                            - entregueEm
+                          additionalProperties: false
+                      required:
+                        - id
+                        - revisor
+                        - numeroRevisor
+                        - situacao
+                        - alerta
+                        - prazoAceiteEm
+                        - prazoParecerEm
+                        - respondidoEm
+                        - temConflito
+                        - descricaoConflito
+                        - motivoRecusa
+                        - parecer
+                      additionalProperties: false
+                required:
+                  - rodada
+                  - convites
+                additionalProperties: false
+  /api/revisoes/{cid}:
+    delete:
+      summary: Cancela um convite em aberto (editor)
+      tags: *a3
+      parameters:
+        - schema:
+            type: string
+            format: uuid
+            pattern: ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$
+          in: path
+          name: cid
+          required: true
+      responses:
+        "200":
+          description: Default Response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  rodada:
+                    nullable: true
+                    type: object
+                    properties:
+                      numero:
+                        type: integer
+                        minimum: -9007199254740991
+                        maximum: 9007199254740991
+                      versao:
+                        type: integer
+                        minimum: -9007199254740991
+                        maximum: 9007199254740991
+                      decisao:
+                        nullable: true
+                        type: string
+                        enum:
+                          - aceitar
+                          - revisao_menor
+                          - revisao_maior
+                          - recusar
+                    required:
+                      - numero
+                      - versao
+                      - decisao
+                    additionalProperties: false
+                  convites:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: string
+                          format: uuid
+                          pattern: ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$
+                        revisor:
+                          type: object
+                          properties:
+                            id:
+                              type: string
+                              format: uuid
+                              pattern: ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$
+                            nome:
+                              type: string
+                          required:
+                            - id
+                            - nome
+                          additionalProperties: false
+                        numeroRevisor:
+                          nullable: true
+                          type: integer
+                          minimum: -9007199254740991
+                          maximum: 9007199254740991
+                        situacao:
+                          type: string
+                          enum:
+                            - pendente
+                            - aceito
+                            - recusado
+                            - cancelado
+                        alerta:
+                          nullable: true
+                          type: string
+                          enum:
+                            - mesma_afiliacao
+                            - coautoria_anterior
+                            - ambos
+                        prazoAceiteEm:
+                          nullable: true
+                          type: string
+                          format: date-time
+                          pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                        prazoParecerEm:
+                          nullable: true
+                          type: string
+                          format: date-time
+                          pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                        respondidoEm:
+                          nullable: true
+                          type: string
+                          format: date-time
+                          pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                        temConflito:
+                          nullable: true
+                          type: boolean
+                        descricaoConflito:
+                          nullable: true
+                          type: string
+                        motivoRecusa:
+                          nullable: true
+                          type: string
+                        parecer:
+                          nullable: true
+                          type: object
+                          properties:
+                            numeroRevisor:
+                              type: integer
+                              minimum: -9007199254740991
+                              maximum: 9007199254740991
+                            resumoTrabalho:
+                              nullable: true
+                              type: string
+                            pontosMaiores:
+                              nullable: true
+                              type: string
+                            pontosMenores:
+                              nullable: true
+                              type: string
+                            pontosFortes:
+                              nullable: true
+                              type: string
+                            recomendacao:
+                              nullable: true
+                              type: string
+                              enum:
+                                - aceitar
+                                - revisao_menor
+                                - revisao_maior
+                                - recusar
+                            pontos:
+                              type: array
+                              items:
+                                type: object
+                                properties:
+                                  rotulo:
+                                    type: string
+                                  numeroRevisor:
+                                    type: integer
+                                    minimum: -9007199254740991
+                                    maximum: 9007199254740991
+                                  numero:
+                                    type: integer
+                                    minimum: -9007199254740991
+                                    maximum: 9007199254740991
+                                  tipo:
+                                    type: string
+                                    enum:
+                                      - maior
+                                      - menor
+                                      - duvida
+                                      - elogio
+                                  secao:
+                                    type: string
+                                  trecho:
+                                    type: string
+                                  texto:
+                                    type: string
+                                  versao:
+                                    type: integer
+                                    minimum: -9007199254740991
+                                    maximum: 9007199254740991
+                                required:
+                                  - rotulo
+                                  - numeroRevisor
+                                  - numero
+                                  - tipo
+                                  - secao
+                                  - trecho
+                                  - texto
+                                  - versao
+                                additionalProperties: false
+                            notaEditor:
+                              nullable: true
+                              type: string
+                            entregueEm:
+                              type: string
+                              format: date-time
+                              pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                          required:
+                            - numeroRevisor
+                            - resumoTrabalho
+                            - pontosMaiores
+                            - pontosMenores
+                            - pontosFortes
+                            - recomendacao
+                            - pontos
+                            - notaEditor
+                            - entregueEm
+                          additionalProperties: false
+                      required:
+                        - id
+                        - revisor
+                        - numeroRevisor
+                        - situacao
+                        - alerta
+                        - prazoAceiteEm
+                        - prazoParecerEm
+                        - respondidoEm
+                        - temConflito
+                        - descricaoConflito
+                        - motivoRecusa
+                        - parecer
+                      additionalProperties: false
+                required:
+                  - rodada
+                  - convites
+                additionalProperties: false
+    get:
+      summary: "Um convite de revisão: título, resumo e prazos (revisor convidado)"
+      tags: *a3
+      parameters:
+        - schema:
+            type: string
+            format: uuid
+            pattern: ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$
+          in: path
+          name: cid
+          required: true
+      responses:
+        "200":
+          description: Default Response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    type: string
+                    format: uuid
+                    pattern: ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$
+                  manuscrito:
+                    type: object
+                    properties:
+                      id:
+                        type: string
+                        format: uuid
+                        pattern: ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$
+                      titulo:
+                        type: string
+                      resumo:
+                        nullable: true
+                        type: string
+                    required:
+                      - id
+                      - titulo
+                      - resumo
+                    additionalProperties: false
+                  revista:
+                    type: object
+                    properties:
+                      sigla:
+                        type: string
+                      nome:
+                        type: string
+                    required:
+                      - sigla
+                      - nome
+                    additionalProperties: false
+                  situacao:
+                    type: string
+                    enum:
+                      - pendente
+                      - aceito
+                      - recusado
+                      - cancelado
+                  prazoAceiteEm:
+                    nullable: true
+                    type: string
+                    format: date-time
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                  prazoParecerEm:
+                    nullable: true
+                    type: string
+                    format: date-time
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                  parecer:
+                    nullable: true
+                    type: string
+                    enum:
+                      - rascunho
+                      - entregue
+                required:
+                  - id
+                  - manuscrito
+                  - revista
+                  - situacao
+                  - prazoAceiteEm
+                  - prazoParecerEm
+                  - parecer
+                additionalProperties: false
+  /api/manuscritos/{id}/decisao:
+    post:
+      summary: Decide a rodada e libera os pareceres ao autor (editor)
+      tags: *a3
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                decisao:
+                  type: string
+                  enum:
+                    - aceitar
+                    - revisao_menor
+                    - revisao_maior
+                    - recusar
+                mensagem:
+                  type: string
+                  minLength: 1
+                  maxLength: 5000
+              required:
+                - decisao
+                - mensagem
+      parameters:
+        - schema:
+            type: string
+            format: uuid
+            pattern: ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$
+          in: path
+          name: id
+          required: true
+      responses:
+        "200":
+          description: Default Response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    type: string
+                    format: uuid
+                    pattern: ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$
+                  titulo:
+                    type: string
+                  revista:
+                    type: object
+                    properties:
+                      sigla:
+                        type: string
+                      nome:
+                        type: string
+                    required:
+                      - sigla
+                      - nome
+                    additionalProperties: false
+                  etapa:
+                    type: string
+                    enum:
+                      - rascunho
+                      - submetido
+                      - triagem
+                      - em_revisao
+                      - decisao_editor
+                      - revisao_autor
+                      - aceito
+                      - recusado
+                      - publicado
+                  etapaDesde:
+                    type: string
+                    format: date-time
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                  prazoEm:
+                    nullable: true
+                    type: string
+                    format: date-time
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                  versaoAtual:
+                    type: integer
+                    minimum: -9007199254740991
+                    maximum: 9007199254740991
+                  atualizadoEm:
+                    type: string
+                    format: date-time
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                  meuPapel:
+                    type: string
+                    enum:
+                      - autor
+                      - editor
+                      - revisor
+                  rascunho:
+                    nullable: true
+                    type: object
+                    properties:
+                      titulo:
+                        type: string
+                      resumo:
+                        nullable: true
+                        type: string
+                      palavrasChave:
+                        type: array
+                        items:
+                          type: string
+                      licenca:
+                        type: string
+                      declaracaoConflito:
+                        nullable: true
+                        type: string
+                      resumoSimples:
+                        nullable: true
+                        type: string
+                      secoes:
+                        type: array
+                        items:
+                          type: object
+                          properties:
+                            chave:
+                              type: string
+                            titulo:
+                              type: string
+                            texto:
+                              type: string
+                          required:
+                            - chave
+                            - titulo
+                            - texto
+                          additionalProperties: false
+                      autores:
+                        type: array
+                        items:
+                          type: object
+                          properties:
+                            nome:
+                              type: string
+                            afiliacao:
+                              nullable: true
+                              type: string
+                            orcid:
+                              nullable: true
+                              type: string
+                            eu:
+                              type: boolean
+                          required:
+                            - nome
+                            - afiliacao
+                            - orcid
+                            - eu
+                          additionalProperties: false
+                    required:
+                      - titulo
+                      - resumo
+                      - palavrasChave
+                      - licenca
+                      - declaracaoConflito
+                      - resumoSimples
+                      - secoes
+                      - autores
+                    additionalProperties: false
+                  cienciaDadosPublicosEm:
+                    nullable: true
+                    type: string
+                    format: date-time
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                  versoes:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        numero:
+                          type: integer
+                          minimum: -9007199254740991
+                          maximum: 9007199254740991
+                        criadaEm:
+                          type: string
+                          format: date-time
+                          pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                      required:
+                        - numero
+                        - criadaEm
+                      additionalProperties: false
+                  eventos:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: string
+                        tipo:
+                          type: string
+                          enum:
+                            - submetido
+                            - ciencia_dados_publicos
+                            - recebido_pelo_editor
+                            - recusado_na_triagem
+                            - enviado_para_revisao
+                            - revisor_convidado
+                            - convite_aceito
+                            - convite_recusado
+                            - convite_cancelado
+                            - convite_vencido
+                            - prazo_prorrogado
+                            - revisor_dispensado
+                            - parecer_entregue
+                            - decisao_editor
+                            - editor_trocado
+                            - reenviado
+                            - nova_versao_conferida
+                            - publicado
+                            - correcao_publicada
+                            - retratado
+                            - correcao_autoria_pedida
+                            - retirada_pedida
+                            - retirada_manifestacao
+                            - retirada_pronta_para_decisao
+                            - retirada_aceita
+                            - retirada_recusada
+                            - retirada_prazo_vencido
+                        papel:
+                          type: string
+                          enum:
+                            - autor
+                            - editor
+                            - revisor
+                            - admin
+                            - sistema
+                        numeroRevisor:
+                          nullable: true
+                          type: integer
+                          minimum: -9007199254740991
+                          maximum: 9007199254740991
+                        versao:
+                          nullable: true
+                          type: integer
+                          minimum: -9007199254740991
+                          maximum: 9007199254740991
+                        rodada:
+                          nullable: true
+                          type: integer
+                          minimum: -9007199254740991
+                          maximum: 9007199254740991
+                        motivo:
+                          nullable: true
+                          type: string
+                        em:
+                          type: string
+                          format: date-time
+                          pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                      required:
+                        - id
+                        - tipo
+                        - papel
+                        - numeroRevisor
+                        - versao
+                        - rodada
+                        - motivo
+                        - em
+                      additionalProperties: false
+                required:
+                  - id
+                  - titulo
+                  - revista
+                  - etapa
+                  - etapaDesde
+                  - prazoEm
+                  - versaoAtual
+                  - atualizadoEm
+                  - meuPapel
+                  - rascunho
+                  - cienciaDadosPublicosEm
+                  - versoes
+                  - eventos
+                additionalProperties: false
+  /api/revisoes:
+    get:
+      summary: Meus convites de revisão pendentes e aceitos
+      tags: *a3
+      responses:
+        "200":
+          description: Default Response
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    id:
+                      type: string
+                      format: uuid
+                      pattern: ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$
+                    manuscrito:
+                      type: object
+                      properties:
+                        id:
+                          type: string
+                          format: uuid
+                          pattern: ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$
+                        titulo:
+                          type: string
+                        resumo:
+                          nullable: true
+                          type: string
+                      required:
+                        - id
+                        - titulo
+                        - resumo
+                      additionalProperties: false
+                    revista:
+                      type: object
+                      properties:
+                        sigla:
+                          type: string
+                        nome:
+                          type: string
+                      required:
+                        - sigla
+                        - nome
+                      additionalProperties: false
+                    situacao:
+                      type: string
+                      enum:
+                        - pendente
+                        - aceito
+                        - recusado
+                        - cancelado
+                    prazoAceiteEm:
+                      nullable: true
+                      type: string
+                      format: date-time
+                      pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                    prazoParecerEm:
+                      nullable: true
+                      type: string
+                      format: date-time
+                      pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                    parecer:
+                      nullable: true
+                      type: string
+                      enum:
+                        - rascunho
+                        - entregue
+                  required:
+                    - id
+                    - manuscrito
+                    - revista
+                    - situacao
+                    - prazoAceiteEm
+                    - prazoParecerEm
+                    - parecer
+                  additionalProperties: false
+  /api/revisoes/{cid}/resposta:
+    post:
+      summary: Aceita, com declaração de conflito, ou recusa o convite (revisor
+        convidado)
+      tags: *a3
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              oneOf:
+                - type: object
+                  properties:
+                    aceitar:
+                      type: boolean
+                      enum:
+                        - true
+                    temConflito:
+                      type: boolean
+                    descricaoConflito:
+                      nullable: true
+                      type: string
+                      maxLength: 1000
+                  required:
+                    - aceitar
+                    - temConflito
+                - type: object
+                  properties:
+                    aceitar:
+                      type: boolean
+                      enum:
+                        - false
+                    motivo:
+                      type: string
+                      minLength: 1
+                      maxLength: 500
+                  required:
+                    - aceitar
+                    - motivo
+      parameters:
+        - schema:
+            type: string
+            format: uuid
+            pattern: ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$
+          in: path
+          name: cid
+          required: true
+      responses:
+        "200":
+          description: Default Response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    type: string
+                    format: uuid
+                    pattern: ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$
+                  manuscrito:
+                    type: object
+                    properties:
+                      id:
+                        type: string
+                        format: uuid
+                        pattern: ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$
+                      titulo:
+                        type: string
+                      resumo:
+                        nullable: true
+                        type: string
+                    required:
+                      - id
+                      - titulo
+                      - resumo
+                    additionalProperties: false
+                  revista:
+                    type: object
+                    properties:
+                      sigla:
+                        type: string
+                      nome:
+                        type: string
+                    required:
+                      - sigla
+                      - nome
+                    additionalProperties: false
+                  situacao:
+                    type: string
+                    enum:
+                      - pendente
+                      - aceito
+                      - recusado
+                      - cancelado
+                  prazoAceiteEm:
+                    nullable: true
+                    type: string
+                    format: date-time
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                  prazoParecerEm:
+                    nullable: true
+                    type: string
+                    format: date-time
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                  parecer:
+                    nullable: true
+                    type: string
+                    enum:
+                      - rascunho
+                      - entregue
+                required:
+                  - id
+                  - manuscrito
+                  - revista
+                  - situacao
+                  - prazoAceiteEm
+                  - prazoParecerEm
+                  - parecer
+                additionalProperties: false
+        "204":
+          description: Default Response
+          content:
+            application/json:
+              schema:
+                type: string
+                nullable: true
+                enum:
+                  - null
+  /api/manuscritos/{id}/parecer:
+    get:
+      summary: Meu parecer deste manuscrito, com a nota ao editor (revisor)
+      tags: *a3
+      parameters:
+        - schema:
+            type: string
+            format: uuid
+            pattern: ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$
+          in: path
+          name: id
+          required: true
+      responses:
+        "200":
+          description: Default Response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  resumoTrabalho:
+                    nullable: true
+                    type: string
+                  pontosMaiores:
+                    nullable: true
+                    type: string
+                  pontosMenores:
+                    nullable: true
+                    type: string
+                  pontosFortes:
+                    nullable: true
+                    type: string
+                  recomendacao:
+                    nullable: true
+                    type: string
+                    enum:
+                      - aceitar
+                      - revisao_menor
+                      - revisao_maior
+                      - recusar
+                  notaEditor:
+                    nullable: true
+                    type: string
+                  situacao:
+                    type: string
+                    enum:
+                      - rascunho
+                      - entregue
+                  entregueEm:
+                    nullable: true
+                    type: string
+                    format: date-time
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                  salvoEm:
+                    nullable: true
+                    type: string
+                    format: date-time
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                  numeroRevisor:
+                    type: integer
+                    minimum: -9007199254740991
+                    maximum: 9007199254740991
+                  versao:
+                    type: integer
+                    minimum: -9007199254740991
+                    maximum: 9007199254740991
+                  prazoParecerEm:
+                    nullable: true
+                    type: string
+                    format: date-time
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                  manuscrito:
+                    type: object
+                    properties:
+                      id:
+                        type: string
+                        format: uuid
+                        pattern: ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$
+                      titulo:
+                        type: string
+                    required:
+                      - id
+                      - titulo
+                    additionalProperties: false
+                  pontos:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        rotulo:
+                          type: string
+                        numeroRevisor:
+                          type: integer
+                          minimum: -9007199254740991
+                          maximum: 9007199254740991
+                        numero:
+                          type: integer
+                          minimum: -9007199254740991
+                          maximum: 9007199254740991
+                        tipo:
+                          type: string
+                          enum:
+                            - maior
+                            - menor
+                            - duvida
+                            - elogio
+                        secao:
+                          type: string
+                        trecho:
+                          type: string
+                        texto:
+                          type: string
+                        versao:
+                          type: integer
+                          minimum: -9007199254740991
+                          maximum: 9007199254740991
+                      required:
+                        - rotulo
+                        - numeroRevisor
+                        - numero
+                        - tipo
+                        - secao
+                        - trecho
+                        - texto
+                        - versao
+                      additionalProperties: false
+                required:
+                  - resumoTrabalho
+                  - pontosMaiores
+                  - pontosMenores
+                  - pontosFortes
+                  - recomendacao
+                  - notaEditor
+                  - situacao
+                  - entregueEm
+                  - salvoEm
+                  - numeroRevisor
+                  - versao
+                  - prazoParecerEm
+                  - manuscrito
+                  - pontos
+                additionalProperties: false
+    put:
+      summary: Guarda o rascunho do parecer (revisor, antes da entrega)
+      tags: *a3
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                resumoTrabalho:
+                  nullable: true
+                  type: string
+                  maxLength: 5000
+                pontosMaiores:
+                  nullable: true
+                  type: string
+                  maxLength: 10000
+                pontosMenores:
+                  nullable: true
+                  type: string
+                  maxLength: 10000
+                pontosFortes:
+                  nullable: true
+                  type: string
+                  maxLength: 5000
+                recomendacao:
+                  nullable: true
+                  type: string
+                  enum:
+                    - aceitar
+                    - revisao_menor
+                    - revisao_maior
+                    - recusar
+                notaEditor:
+                  nullable: true
+                  type: string
+                  maxLength: 5000
+              required:
+                - resumoTrabalho
+                - pontosMaiores
+                - pontosMenores
+                - pontosFortes
+                - recomendacao
+                - notaEditor
+      parameters:
+        - schema:
+            type: string
+            format: uuid
+            pattern: ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$
+          in: path
+          name: id
+          required: true
+      responses:
+        "200":
+          description: Default Response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  resumoTrabalho:
+                    nullable: true
+                    type: string
+                  pontosMaiores:
+                    nullable: true
+                    type: string
+                  pontosMenores:
+                    nullable: true
+                    type: string
+                  pontosFortes:
+                    nullable: true
+                    type: string
+                  recomendacao:
+                    nullable: true
+                    type: string
+                    enum:
+                      - aceitar
+                      - revisao_menor
+                      - revisao_maior
+                      - recusar
+                  notaEditor:
+                    nullable: true
+                    type: string
+                  situacao:
+                    type: string
+                    enum:
+                      - rascunho
+                      - entregue
+                  entregueEm:
+                    nullable: true
+                    type: string
+                    format: date-time
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                  salvoEm:
+                    nullable: true
+                    type: string
+                    format: date-time
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                  numeroRevisor:
+                    type: integer
+                    minimum: -9007199254740991
+                    maximum: 9007199254740991
+                  versao:
+                    type: integer
+                    minimum: -9007199254740991
+                    maximum: 9007199254740991
+                  prazoParecerEm:
+                    nullable: true
+                    type: string
+                    format: date-time
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                  manuscrito:
+                    type: object
+                    properties:
+                      id:
+                        type: string
+                        format: uuid
+                        pattern: ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$
+                      titulo:
+                        type: string
+                    required:
+                      - id
+                      - titulo
+                    additionalProperties: false
+                  pontos:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        rotulo:
+                          type: string
+                        numeroRevisor:
+                          type: integer
+                          minimum: -9007199254740991
+                          maximum: 9007199254740991
+                        numero:
+                          type: integer
+                          minimum: -9007199254740991
+                          maximum: 9007199254740991
+                        tipo:
+                          type: string
+                          enum:
+                            - maior
+                            - menor
+                            - duvida
+                            - elogio
+                        secao:
+                          type: string
+                        trecho:
+                          type: string
+                        texto:
+                          type: string
+                        versao:
+                          type: integer
+                          minimum: -9007199254740991
+                          maximum: 9007199254740991
+                      required:
+                        - rotulo
+                        - numeroRevisor
+                        - numero
+                        - tipo
+                        - secao
+                        - trecho
+                        - texto
+                        - versao
+                      additionalProperties: false
+                required:
+                  - resumoTrabalho
+                  - pontosMaiores
+                  - pontosMenores
+                  - pontosFortes
+                  - recomendacao
+                  - notaEditor
+                  - situacao
+                  - entregueEm
+                  - salvoEm
+                  - numeroRevisor
+                  - versao
+                  - prazoParecerEm
+                  - manuscrito
+                  - pontos
+                additionalProperties: false
+  /api/manuscritos/{id}/pontos:
+    post:
+      summary: Prende um ponto a um trecho da versão em revisão (revisor)
+      tags: *a3
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                tipo:
+                  type: string
+                  enum:
+                    - maior
+                    - menor
+                    - duvida
+                    - elogio
+                secao:
+                  type: string
+                  enum:
+                    - introducao
+                    - metodos
+                    - resultados
+                    - conclusao
+                    - revisao
+                    - agradecimentos
+                trecho:
+                  type: string
+                  minLength: 1
+                  maxLength: 2000
+                texto:
+                  type: string
+                  minLength: 1
+                  maxLength: 5000
+              required:
+                - tipo
+                - secao
+                - trecho
+                - texto
+      parameters:
+        - schema:
+            type: string
+            format: uuid
+            pattern: ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$
+          in: path
+          name: id
+          required: true
+      responses:
+        "201":
+          description: Default Response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  rotulo:
+                    type: string
+                  numeroRevisor:
+                    type: integer
+                    minimum: -9007199254740991
+                    maximum: 9007199254740991
+                  numero:
+                    type: integer
+                    minimum: -9007199254740991
+                    maximum: 9007199254740991
+                  tipo:
+                    type: string
+                    enum:
+                      - maior
+                      - menor
+                      - duvida
+                      - elogio
+                  secao:
+                    type: string
+                  trecho:
+                    type: string
+                  texto:
+                    type: string
+                  versao:
+                    type: integer
+                    minimum: -9007199254740991
+                    maximum: 9007199254740991
+                required:
+                  - rotulo
+                  - numeroRevisor
+                  - numero
+                  - tipo
+                  - secao
+                  - trecho
+                  - texto
+                  - versao
+                additionalProperties: false
+  /api/manuscritos/{id}/pontos/{numero}:
+    delete:
+      summary: Tira um ponto do rascunho do parecer (revisor)
+      tags: *a3
+      parameters:
+        - schema:
+            type: string
+            format: uuid
+            pattern: ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$
+          in: path
+          name: id
+          required: true
+        - schema:
+            type: integer
+            minimum: 1
+            maximum: 100000
+          in: path
+          name: numero
+          required: true
+      responses:
+        "204":
+          description: Default Response
+          content:
+            application/json:
+              schema:
+                type: string
+                nullable: true
+                enum:
+                  - null
+  /api/manuscritos/{id}/parecer/entregar:
+    post:
+      summary: Entrega o parecer; depois disso ele não muda (revisor)
+      tags: *a3
+      parameters:
+        - schema:
+            type: string
+            format: uuid
+            pattern: ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$
+          in: path
+          name: id
+          required: true
+      responses:
+        "200":
+          description: Default Response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  resumoTrabalho:
+                    nullable: true
+                    type: string
+                  pontosMaiores:
+                    nullable: true
+                    type: string
+                  pontosMenores:
+                    nullable: true
+                    type: string
+                  pontosFortes:
+                    nullable: true
+                    type: string
+                  recomendacao:
+                    nullable: true
+                    type: string
+                    enum:
+                      - aceitar
+                      - revisao_menor
+                      - revisao_maior
+                      - recusar
+                  notaEditor:
+                    nullable: true
+                    type: string
+                  situacao:
+                    type: string
+                    enum:
+                      - rascunho
+                      - entregue
+                  entregueEm:
+                    nullable: true
+                    type: string
+                    format: date-time
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                  salvoEm:
+                    nullable: true
+                    type: string
+                    format: date-time
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                  numeroRevisor:
+                    type: integer
+                    minimum: -9007199254740991
+                    maximum: 9007199254740991
+                  versao:
+                    type: integer
+                    minimum: -9007199254740991
+                    maximum: 9007199254740991
+                  prazoParecerEm:
+                    nullable: true
+                    type: string
+                    format: date-time
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                  manuscrito:
+                    type: object
+                    properties:
+                      id:
+                        type: string
+                        format: uuid
+                        pattern: ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$
+                      titulo:
+                        type: string
+                    required:
+                      - id
+                      - titulo
+                    additionalProperties: false
+                  pontos:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        rotulo:
+                          type: string
+                        numeroRevisor:
+                          type: integer
+                          minimum: -9007199254740991
+                          maximum: 9007199254740991
+                        numero:
+                          type: integer
+                          minimum: -9007199254740991
+                          maximum: 9007199254740991
+                        tipo:
+                          type: string
+                          enum:
+                            - maior
+                            - menor
+                            - duvida
+                            - elogio
+                        secao:
+                          type: string
+                        trecho:
+                          type: string
+                        texto:
+                          type: string
+                        versao:
+                          type: integer
+                          minimum: -9007199254740991
+                          maximum: 9007199254740991
+                      required:
+                        - rotulo
+                        - numeroRevisor
+                        - numero
+                        - tipo
+                        - secao
+                        - trecho
+                        - texto
+                        - versao
+                      additionalProperties: false
+                required:
+                  - resumoTrabalho
+                  - pontosMaiores
+                  - pontosMenores
+                  - pontosFortes
+                  - recomendacao
+                  - notaEditor
+                  - situacao
+                  - entregueEm
+                  - salvoEm
+                  - numeroRevisor
+                  - versao
+                  - prazoParecerEm
+                  - manuscrito
+                  - pontos
+                additionalProperties: false
+  /api/manuscritos/{id}/pareceres:
+    get:
+      summary: Decisões e pareceres liberados, sem nomes nem notas (autor e editor)
+      tags: *a3
+      parameters:
+        - schema:
+            type: string
+            format: uuid
+            pattern: ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$
+          in: path
+          name: id
+          required: true
+      responses:
+        "200":
+          description: Default Response
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    numero:
+                      type: integer
+                      minimum: -9007199254740991
+                      maximum: 9007199254740991
+                    versao:
+                      type: integer
+                      minimum: -9007199254740991
+                      maximum: 9007199254740991
+                    decisao:
+                      type: string
+                      enum:
+                        - aceitar
+                        - revisao_menor
+                        - revisao_maior
+                        - recusar
+                    mensagem:
+                      type: string
+                    decididaEm:
+                      type: string
+                      format: date-time
+                      pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                    pareceres:
+                      type: array
+                      items:
+                        type: object
+                        properties:
+                          numeroRevisor:
+                            type: integer
+                            minimum: -9007199254740991
+                            maximum: 9007199254740991
+                          resumoTrabalho:
+                            nullable: true
+                            type: string
+                          pontosMaiores:
+                            nullable: true
+                            type: string
+                          pontosMenores:
+                            nullable: true
+                            type: string
+                          pontosFortes:
+                            nullable: true
+                            type: string
+                          recomendacao:
+                            nullable: true
+                            type: string
+                            enum:
+                              - aceitar
+                              - revisao_menor
+                              - revisao_maior
+                              - recusar
+                          pontos:
+                            type: array
+                            items:
+                              type: object
+                              properties:
+                                rotulo:
+                                  type: string
+                                numeroRevisor:
+                                  type: integer
+                                  minimum: -9007199254740991
+                                  maximum: 9007199254740991
+                                numero:
+                                  type: integer
+                                  minimum: -9007199254740991
+                                  maximum: 9007199254740991
+                                tipo:
+                                  type: string
+                                  enum:
+                                    - maior
+                                    - menor
+                                    - duvida
+                                    - elogio
+                                secao:
+                                  type: string
+                                trecho:
+                                  type: string
+                                texto:
+                                  type: string
+                                versao:
+                                  type: integer
+                                  minimum: -9007199254740991
+                                  maximum: 9007199254740991
+                              required:
+                                - rotulo
+                                - numeroRevisor
+                                - numero
+                                - tipo
+                                - secao
+                                - trecho
+                                - texto
+                                - versao
+                              additionalProperties: false
+                        required:
+                          - numeroRevisor
+                          - resumoTrabalho
+                          - pontosMaiores
+                          - pontosMenores
+                          - pontosFortes
+                          - recomendacao
+                          - pontos
+                        additionalProperties: false
+                  required:
+                    - numero
+                    - versao
+                    - decisao
+                    - mensagem
+                    - decididaEm
+                    - pareceres
+                  additionalProperties: false
