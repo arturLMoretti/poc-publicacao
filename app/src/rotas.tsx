@@ -10,6 +10,11 @@ import { TrocarSenhaPorLink } from './conta/TrocarSenhaPorLink'
 import { SemAcesso } from './estados'
 import { Gestao } from './gestao/Gestao'
 import { Inicio } from './Inicio'
+import { EditarRascunho } from './manuscritos/EditarRascunho'
+import { MeusManuscritos } from './manuscritos/MeusManuscritos'
+import { PaginaManuscrito } from './manuscritos/PaginaManuscrito'
+import { Submeter } from './manuscritos/Submeter'
+import { VersaoFixa } from './manuscritos/VersaoFixa'
 import { PaginaRevista } from './revistas/PaginaRevista'
 import { Revistas } from './revistas/Revistas'
 import Shell from './Shell'
@@ -28,6 +33,11 @@ export function Rotas() {
             <Route path={CAMINHO_SEGUNDO_FATOR} element={<LigarSegundoFator />} />
             <Route path="/revistas" element={<Revistas />} />
             <Route path="/r/:sigla" element={<PaginaRevista />} />
+            <Route path="/r/:sigla/submeter" element={<Submeter />} />
+            <Route path="/r/:sigla/submeter/:id" element={<EditarRascunho />} />
+            <Route path="/manuscritos" element={<MeusManuscritos />} />
+            <Route path="/m/:id" element={<PaginaManuscrito />} />
+            <Route path="/m/:id/versoes/:numero" element={<VersaoFixa />} />
             <Route element={<ExigeAdmin />}>
               <Route path="/gestao" element={<Gestao />} />
             </Route>
