@@ -24,6 +24,9 @@ export function PaginaRevista() {
           Submeter manuscrito
         </Link>
       )}
+      {revista.souEditor && (
+        <Link to={`/r/${encodeURIComponent(revista.sigla)}/painel`} className="block underline">Painel dos manuscritos</Link>
+      )}
       {revista.descricao && <p className="whitespace-pre-line">{revista.descricao}</p>}
       <Detalhes revista={revista} />
       {revista.souEditor && <MembrosDaRevista sigla={revista.sigla} />}
