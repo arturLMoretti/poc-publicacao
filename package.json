@@ -24,7 +24,8 @@
     "migrar": "tsx db/migrar.ts",
     "migrar:desfazer": "tsx db/migrar.ts desfazer",
     "migrar:zerar": "tsx db/migrar.ts zerar",
-    "testar:banco": "tsx db/testes/fumaca.ts"
+    "testar:banco": "tsx db/testes/fumaca.ts",
+    "criar-admin": "node api/src/comandos/criar-admin.ts"
   },
   "dependencies": {
     "kysely": "0.29.9",

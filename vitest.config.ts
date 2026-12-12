@@ -8,8 +8,8 @@ export default defineConfig({
     coverage: {
       provider: 'v8',
       include: ['api/src/**/*.ts', 'app/src/**/*.{ts,tsx}', 'compartilhado/src/**/*.ts'],
-      // Gerados ou só de arranque: tipos do banco, ponto de entrada e gerador do OpenAPI.
-      exclude: ['compartilhado/src/banco.ts', 'api/src/index.ts', 'api/src/openapi.ts', 'app/src/main.tsx'],
+      // Gerados ou só de arranque: tipos do banco, ponto de entrada, gerador do OpenAPI e comandos de terminal (a lógica deles tem teste).
+      exclude: ['compartilhado/src/banco.ts', 'api/src/index.ts', 'api/src/openapi.ts', 'api/src/comandos/**', 'app/src/main.tsx'],
       reporter: ['text-summary', 'json-summary', 'cobertura'],
     },
     projects: [
