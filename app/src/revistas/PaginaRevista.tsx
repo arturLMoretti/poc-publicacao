@@ -1,6 +1,7 @@
 // Página de uma revista (RF-034): dados, prazos e editores; para os editores dela, os revisores e autores convidados.
-import { useParams } from 'react-router'
+import { Link, useParams } from 'react-router'
 import { revista as esquemaRevista, type Revista } from '@poc/compartilhado/revistas.ts'
+import { buttonVariants } from '@/components/ui/button'
 import { dataCurta, EstadoDaLista, useLista } from '@/gestao/lista'
 import { nomeLicenca, ROTULOS_PRAZO } from './campos'
 import { MembrosDaRevista } from './MembrosDaRevista'
@@ -17,6 +18,11 @@ export function PaginaRevista() {
       </div>
       {revista.situacao === 'encerrada' && revista.encerradaEm && (
         <p className="rounded-lg border border-border p-3">Revista encerrada em {dataCurta(revista.encerradaEm)}. Não recebe submissões novas.</p>
+      )}
+      {revista.situacao === 'ativa' && (
+        <Link to={`/r/${encodeURIComponent(revista.sigla)}/submeter`} className={buttonVariants()}>
+          Submeter manuscrito
+        </Link>
       )}
       {revista.descricao && <p className="whitespace-pre-line">{revista.descricao}</p>}
       <Detalhes revista={revista} />
