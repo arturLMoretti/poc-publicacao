@@ -30,6 +30,11 @@ export async function avisar(trx: Transacao, usuarioId: string, tipo: string, te
   await trx.insertInto('avisos').values({ usuario_id: usuarioId, tipo, texto }).execute()
 }
 
+// O link do aviso é um caminho do próprio app (o banco confere que começa com /).
+export async function avisarComLink(trx: Transacao, usuarioId: string, aviso: { tipo: string; texto: string; link: string }) {
+  await trx.insertInto('avisos').values({ usuario_id: usuarioId, ...aviso }).execute()
+}
+
 export interface NovoConvite {
   email: string
   papel: 'membro' | 'admin'
