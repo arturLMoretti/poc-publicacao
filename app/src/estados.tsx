@@ -1,7 +1,7 @@
 // Estados comuns a todas as telas (docs/02-fluxos.md, "Estados comuns a todas as telas").
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
-import { Button } from '@/components/ui/button'
+import { Button, buttonVariants } from '@/components/ui/button'
 import { Empty, EmptyHeader, EmptyTitle } from '@/components/ui/empty'
 import { mensagensErro } from '@poc/compartilhado/erros.ts'
 
@@ -12,7 +12,10 @@ export function SemAcesso() {
       <EmptyHeader>
         <EmptyTitle>{mensagensErro.sem_acesso}</EmptyTitle>
       </EmptyHeader>
-      <Button nativeButton={false} render={<Link to="/" />}>Voltar ao início</Button>
+      {/* Link com a aparência de botão: leitores de tela anunciam um link, que é o que ele faz. */}
+      <Link to="/" className={buttonVariants()}>
+        Voltar ao início
+      </Link>
     </Empty>
   )
 }
