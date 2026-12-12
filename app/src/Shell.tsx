@@ -9,13 +9,14 @@ type Item = { to: string; label: string; icon: string }
 
 // Ícones de traço, 24×24
 const inicio: Item = { to: '/', label: 'Início', icon: 'M3.5 10 12 3l8.5 7v10.5H15v-6H9v6H3.5z' }
+const revistas: Item = { to: '/revistas', label: 'Revistas', icon: 'M5 4.5h10.5a3 3 0 0 1 3 3v12H8a3 3 0 0 1-3-3zM5 16.5a3 3 0 0 1 3-3h10.5' }
 const gestao: Item = { to: '/gestao', label: 'Gestão', icon: 'M4 6h16M4 12h16M4 18h16M8 4v4M16 10v4M10 16v4' }
 const conta: Item = { to: '/conta', label: 'Conta', icon: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4.5 20.5a7.5 7.5 0 0 1 15 0' }
 
 export default function Shell() {
   const { pathname } = useLocation()
   const { eu } = useSessao()
-  const itens = eu?.papel === 'admin' ? [inicio, gestao, conta] : [inicio, conta]
+  const itens = eu?.papel === 'admin' ? [inicio, revistas, gestao, conta] : [inicio, revistas, conta]
   return (
     <div className="max-md:overflow-x-clip md:flex">
       <nav

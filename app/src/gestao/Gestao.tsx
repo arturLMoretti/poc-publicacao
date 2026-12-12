@@ -1,5 +1,6 @@
-// Gestão (só admin, com segundo fator): pessoas e convites (decisão D do plano). Revistas chegam com o lote 1.
+// Gestão (só admin, com segundo fator): pessoas, convites e revistas (decisão D do plano).
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import { GestaoRevistas } from '@/revistas/GestaoRevistas'
 import { Convites } from './Convites'
 import { Pessoas } from './Pessoas'
 
@@ -11,12 +12,16 @@ export function Gestao() {
         <TabsList>
           <TabsTrigger value="pessoas">Pessoas</TabsTrigger>
           <TabsTrigger value="convites">Convites</TabsTrigger>
+          <TabsTrigger value="revistas">Revistas</TabsTrigger>
         </TabsList>
         <TabsContent value="pessoas">
           <Pessoas />
         </TabsContent>
         <TabsContent value="convites">
           <Convites />
+        </TabsContent>
+        <TabsContent value="revistas">
+          <GestaoRevistas />
         </TabsContent>
       </Tabs>
     </section>

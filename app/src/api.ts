@@ -16,7 +16,7 @@ export class ErroDaApi extends Error {
 
 const erroGenerico: RespostaErro = { codigo: 'erro_interno', mensagem: mensagensErro.erro_interno }
 
-type Metodo = 'GET' | 'POST' | 'DELETE'
+type Metodo = 'GET' | 'POST' | 'PATCH' | 'PUT' | 'DELETE'
 
 export async function pedir<T extends z.ZodType>(esquema: T, metodo: Metodo, caminho: string, corpo?: object): Promise<z.infer<T>> {
   const resposta = await fetch(caminho, {
