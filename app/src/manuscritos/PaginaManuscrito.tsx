@@ -1,0 +1,67 @@
+// Manuscrito (FL-002): etapa atual com quem está e o prazo, a linha do tempo do papel de quem abre e as versões
+// fixas. As abas Texto e Pareceres chegam com os lotes da revisão.
+import { Link, useLocation, useParams } from 'react-router'
+import { manuscrito as esquemaManuscrito, type Manuscrito } from '@poc/compartilhado/manuscritos.ts'
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import { EstadoDaLista, useLista } from '@/gestao/lista'
+import { caminhoDoManuscrito, SeloAtraso } from './MeusManuscritos'
+import { dataDia, linhaDaEtapa, rotuloEvento, rotuloPapel } from './textos'
+
+function avisoDaNavegacao(estado: unknown): string | null {
+  return typeof estado === 'object' && estado !== null && 'aviso' in estado && typeof estado.aviso === 'string' ? estado.aviso : null
+}
+
+export function PaginaManuscrito() {
+  const { id = '' } = useParams()
+  const aviso = avisoDaNavegacao(useLocation().state)
+  const { itens: m, erro } = useLista(esquemaManuscrito, `/api/manuscritos/${encodeURIComponent(id)}`)
+  if (!m) return <EstadoDaLista erro={erro} carregando />
+  return (
+    <section aria-labelledby="titulo-manuscrito" className="space-y-4">
+      {aviso && <p role="status" className="rounded-lg border border-border p-3">{aviso}</p>}
+      <div className="space-y-1">
+        <h1 id="titulo-manuscrito" className="text-xl font-semibold">{m.titulo}</h1>
+        <p className="text-muted-foreground">{m.revista.nome}</p>
+        <p>{linhaDaEtapa(m, m.meuPapel === 'autor')}</p>
+        <SeloAtraso manuscrito={m} />
+      </div>
+      {m.etapa === 'rascunho' ? (
+        <Link to={caminhoDoManuscrito(m)} className="underline">Continuar o rascunho</Link>
+      ) : (
+        <Abas m={m} />
+      )}
+    </section>
+  )
+}
+
+function Abas({ m }: { m: Manuscrito }) {
+  return (
+    <Tabs defaultValue="linha">
+      <TabsList>
+        <TabsTrigger value="linha">Linha do tempo</TabsTrigger>
+        <TabsTrigger value="versoes">Versões</TabsTrigger>
+      </TabsList>
+      <TabsContent value="linha">
+        <ol className="space-y-3">
+          {m.eventos.map((e) => (
+            <li key={e.id}>
+              <p className="font-medium">{rotuloEvento(e)}</p>
+              <p className="text-sm text-muted-foreground">{dataDia(e.em)} · {rotuloPapel(e)}</p>
+              {e.motivo && <p className="text-sm">{e.motivo}</p>}
+            </li>
+          ))}
+        </ol>
+      </TabsContent>
+      <TabsContent value="versoes">
+        <ul className="space-y-2">
+          {m.versoes.map((v) => (
+            <li key={v.numero}>
+              <Link to={`/m/${m.id}/versoes/${v.numero}`} className="underline-offset-4 hover:underline">V{v.numero}</Link>
+              <span className="text-sm text-muted-foreground"> · enviada em {dataDia(v.criadaEm)}</span>
+            </li>
+          ))}
+        </ul>
+      </TabsContent>
+    </Tabs>
+  )
+}
