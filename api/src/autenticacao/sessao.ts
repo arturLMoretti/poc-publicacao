@@ -88,3 +88,18 @@ export async function exigirAdmin(ctx: ContextoApi, pedido: FastifyRequest, resp
   if (!usuario.segundoFatorAtivo) throw new ErroApi('segundo_fator_obrigatorio')
   return usuario
 }
+
+// Editor desta revista, com segundo fator. O admin que não é editor dela não chega aqui (matriz do TRD).
+export async function exigirEditorDaRevista(ctx: ContextoApi, pedido: FastifyRequest, resposta: FastifyReply, sigla: string) {
+  const usuario = await exigirUsuario(ctx, pedido, resposta)
+  const linha = await ctx.banco
+    .selectFrom('editores_revista as e')
+    .innerJoin('revistas as r', 'r.id', 'e.revista_id')
+    .select('r.id')
+    .where('r.sigla', '=', sigla)
+    .where('e.usuario_id', '=', usuario.id)
+    .executeTakeFirst()
+  if (!linha) throw new ErroApi('sem_acesso')
+  if (!usuario.segundoFatorAtivo) throw new ErroApi('segundo_fator_obrigatorio')
+  return { usuario, revistaId: linha.id }
+}

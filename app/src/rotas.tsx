@@ -10,6 +10,8 @@ import { TrocarSenhaPorLink } from './conta/TrocarSenhaPorLink'
 import { SemAcesso } from './estados'
 import { Gestao } from './gestao/Gestao'
 import { Inicio } from './Inicio'
+import { PaginaRevista } from './revistas/PaginaRevista'
+import { Revistas } from './revistas/Revistas'
 import Shell from './Shell'
 
 export function Rotas() {
@@ -24,6 +26,8 @@ export function Rotas() {
             <Route index element={<Inicio />} />
             <Route path="/conta" element={<MinhaConta />} />
             <Route path={CAMINHO_SEGUNDO_FATOR} element={<LigarSegundoFator />} />
+            <Route path="/revistas" element={<Revistas />} />
+            <Route path="/r/:sigla" element={<PaginaRevista />} />
             <Route element={<ExigeAdmin />}>
               <Route path="/gestao" element={<Gestao />} />
             </Route>

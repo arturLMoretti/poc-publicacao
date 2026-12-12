@@ -11,6 +11,7 @@ export const codigosErro = [
   'link_invalido',
   'segundo_fator_obrigatorio',
   'sem_acesso',
+  'conflito',
   'origem_recusada',
   'tipo_nao_aceito',
   'muitas_tentativas',
@@ -45,6 +46,8 @@ export const mensagensErro: Record<CodigoErro, string> = {
   link_invalido: 'Este link é inválido ou venceu. Peça outro ao admin.',
   segundo_fator_obrigatorio: 'Ative o segundo fator para usar esta parte do app.',
   sem_acesso: 'Você não tem acesso a esta página.',
+  // O motivo exato vem nos campos (por exemplo, a revista tem publicações).
+  conflito: 'Não foi possível concluir. Veja o motivo.',
   origem_recusada: 'Pedido recusado.',
   tipo_nao_aceito: 'Pedido recusado.',
   muitas_tentativas: 'Muitas tentativas. Espere alguns minutos e tente de novo.',

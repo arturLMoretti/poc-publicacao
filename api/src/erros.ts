@@ -12,6 +12,7 @@ const statusPorCodigo: Record<CodigoErro, number> = {
   link_invalido: 404,
   segundo_fator_obrigatorio: 403,
   sem_acesso: 404, // sem permissão e inexistente respondem igual (fluxos, convenções)
+  conflito: 409,
   origem_recusada: 403,
   tipo_nao_aceito: 415,
   muitas_tentativas: 429,
