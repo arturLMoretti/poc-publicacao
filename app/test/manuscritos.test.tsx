@@ -133,6 +133,38 @@ describe('submeter (FL-001)', () => {
     expect(pedidos.find((p) => p.metodo === 'POST')?.corpo).toEqual({ cienciaDadosPublicos: true })
   })
 
+  it('passo 2: todos os campos de publicação vão no rascunho salvo', async () => {
+    const comTres = { ...emRascunho, rascunho: { ...rascunho, autores: [...rascunho.autores, { nome: 'Caio Coautor', afiliacao: null, orcid: null, eu: false }, { nome: 'Duda Coautora', afiliacao: null, orcid: null, eu: false }] } }
+    const pedidos = simularApi({
+      ...comoMembro,
+      'GET /api/revistas/RQ': { corpo: revistaRq },
+      [`GET /api/manuscritos/${ID}`]: { corpo: comTres },
+      [`PUT /api/manuscritos/${ID}/rascunho`]: { corpo: comTres },
+    })
+    emRota(`/r/RQ/submeter/${ID}`)
+    await screen.findByRole('heading', { name: 'Texto em seções' })
+    preencher('Título', 'Título revisto fictício')
+    clicar('Continuar')
+    await screen.findByRole('heading', { name: 'Dados de publicação' })
+    preencher('Resumo', 'Resumo fictício.')
+    preencher('Licença', 'CC0-1.0')
+    preencher('Declaração de conflito de interesses', 'Nenhum.')
+    preencher('Resumo em linguagem simples', 'Texto simples.')
+    expect(screen.getByText(/^14 de 600 caracteres/)).toBeInTheDocument()
+    preencher('ORCID do autor 2 (opcional)', '0000-0002-1825-0097')
+    clicar('Remover autor 3')
+    clicar('Salvar rascunho')
+    await screen.findByText('Rascunho salvo.')
+    expect(pedidos.filter((p) => p.metodo === 'PUT').at(-1)?.corpo).toEqual(expect.objectContaining({
+      titulo: 'Título revisto fictício',
+      resumo: 'Resumo fictício.',
+      licenca: 'CC0-1.0',
+      declaracaoConflito: 'Nenhum.',
+      resumoSimples: 'Texto simples.',
+      autores: [rascunho.autores[0], { nome: 'Caio Coautor', afiliacao: null, orcid: '0000-0002-1825-0097', eu: false }],
+    }))
+  })
+
   it('mostra o que corrigir, ou a falha com o rascunho guardado', async () => {
     let falha = { status: 400, corpo: erro('entrada_invalida', 'Confira.', [{ campo: 'manuscrito', mensagem: 'Use de 3 a 6 palavras-chave.' }]) }
     simularApi({
