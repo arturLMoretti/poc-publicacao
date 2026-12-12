@@ -1,0 +1,9 @@
+{
+  "threshold": 3,
+  "minTokens": 50,
+  "path": ["api/src", "app/src", "compartilhado/src"],
+  "ignore": ["**/banco.ts", "**/components/ui/**"],
+  "reporters": ["consoleFull"],
+  "absolute": false,
+  "gitignore": true
+}
