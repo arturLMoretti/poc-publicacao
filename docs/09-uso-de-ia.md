@@ -13,7 +13,7 @@ Outra ferramenta só entra depois de listada aqui, com o plano e a regra de trei
 
 ## Plano e dados
 
-- A conta usada precisa estar com o uso das conversas para treino desligado. A confirmar pelo dono do projeto nas configurações de privacidade da conta.
+- A conta usada precisa estar com o uso das conversas para treino desligado. Conferido pelo dono do projeto em 12/12/2026: desligado.
 - Nunca vão para a IA: senhas, chaves, o conteúdo do OCI Vault, dados de membros reais, manuscritos ou pareceres reais.
 - Testes, seeds e exemplos usam só dados fictícios.
 - A IA não tem acesso às VMs de homologação e produção nem ao banco delas.
