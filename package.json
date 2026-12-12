@@ -1,0 +1,22 @@
+{
+  "name": "poc-publicacao-db",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "migrar": "tsx db/migrar.ts",
+    "migrar:desfazer": "tsx db/migrar.ts desfazer",
+    "migrar:zerar": "tsx db/migrar.ts zerar",
+    "testar:banco": "tsx db/testes/fumaca.ts",
+    "tipos": "tsc"
+  },
+  "dependencies": {
+    "kysely": "0.29.9",
+    "pg": "8.23.1"
+  },
+  "devDependencies": {
+    "@types/node": "24.19.5",
+    "@types/pg": "8.23.1",
+    "tsx": "4.23.15",
+    "typescript": "5.9.3"
+  }
+}

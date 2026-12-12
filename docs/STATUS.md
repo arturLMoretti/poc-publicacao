@@ -1,0 +1,24 @@
+# Status do projeto POC de publicação e divulgação científica
+
+Projeto próprio, sem cliente externo · Versão atual: 0.0.0
+
+| Fase | Status | Aprovado por | Data | Evidência |
+|---|---|---|---|---|
+| 0 Contrato | não se aplica | | | projeto próprio |
+| 1 PRD | aguardando aprovação | | | PRD 0.2; para a 1.0 faltam revista piloto (P5) e o jurídico sobre a retirada (P4) |
+| 2 Fluxos | aprovado | Artur Lemes Moretti | 11/12/2026 | fluxos 1.0, decisões aprovadas no chat |
+| 3 TRD | aprovado | Artur Lemes Moretti | 11/12/2026 | "Aprovado" no tópico do TRD; ADR-001 a ADR-009 aceitos |
+| 4 Banco | aprovado | Artur Lemes Moretti | 12/12/2026 | esquema 1.0, seis decisões aprovadas |
+| 5 Regras IA | aprovado | Artur Lemes Moretti | 12/12/2026 | regras 1.0 aprovadas no chat; CLAUDE.md no commit inicial do repositório poc-publicacao |
+| 6 Segurança | pendente | | | |
+| 7 Código | pendente | | | |
+| 8 Revisão/CI | pendente | | | |
+| 9 Entrega | pendente | | | |
+
+Status possíveis: pendente · em andamento · aguardando aprovação · aprovado.
+Só o responsável humano muda uma linha para "aprovado".
+
+## Change requests
+
+| ID | Data | Pedido | Impacto (prazo/preço) | Status |
+|---|---|---|---|---|
