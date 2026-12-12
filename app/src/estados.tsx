@@ -12,7 +12,7 @@ export function SemAcesso() {
       <EmptyHeader>
         <EmptyTitle>{mensagensErro.sem_acesso}</EmptyTitle>
       </EmptyHeader>
-      <Button render={<Link to="/" />}>Voltar ao início</Button>
+      <Button nativeButton={false} render={<Link to="/" />}>Voltar ao início</Button>
     </Empty>
   )
 }
