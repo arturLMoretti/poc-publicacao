@@ -552,3 +552,983 @@ paths:
                 nullable: true
                 enum:
                   - null
+  /api/revistas:
+    get:
+      summary: Revistas que a pessoa pode ver
+      tags: &a1
+        - revistas
+      responses:
+        "200":
+          description: Default Response
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    id:
+                      type: string
+                      format: uuid
+                      pattern: ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$
+                    sigla:
+                      type: string
+                    nome:
+                      type: string
+                    descricao:
+                      nullable: true
+                      type: string
+                    area:
+                      nullable: true
+                      type: string
+                    licencaPadrao:
+                      type: string
+                    prazos:
+                      type: object
+                      properties:
+                        triagem:
+                          type: integer
+                          minimum: 1
+                          maximum: 365
+                        aceite:
+                          type: integer
+                          minimum: 1
+                          maximum: 365
+                        parecer:
+                          type: integer
+                          minimum: 1
+                          maximum: 365
+                        respostaAutor:
+                          type: integer
+                          minimum: 1
+                          maximum: 365
+                      required:
+                        - triagem
+                        - aceite
+                        - parecer
+                        - respostaAutor
+                      additionalProperties: false
+                    situacao:
+                      type: string
+                      enum:
+                        - ativa
+                        - encerrada
+                    encerradaEm:
+                      nullable: true
+                      type: string
+                      format: date-time
+                      pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                    editores:
+                      type: array
+                      items:
+                        type: object
+                        properties:
+                          id:
+                            type: string
+                            format: uuid
+                            pattern: ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$
+                          nome:
+                            type: string
+                        required:
+                          - id
+                          - nome
+                        additionalProperties: false
+                    publicacoes:
+                      type: integer
+                      minimum: -9007199254740991
+                      maximum: 9007199254740991
+                    manuscritosEmAndamento:
+                      type: integer
+                      minimum: -9007199254740991
+                      maximum: 9007199254740991
+                    souEditor:
+                      type: boolean
+                  required:
+                    - id
+                    - sigla
+                    - nome
+                    - descricao
+                    - area
+                    - licencaPadrao
+                    - prazos
+                    - situacao
+                    - encerradaEm
+                    - editores
+                    - publicacoes
+                    - manuscritosEmAndamento
+                    - souEditor
+                  additionalProperties: false
+    post:
+      summary: Cria uma revista com seus editores (só admin)
+      tags: *a1
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                nome:
+                  type: string
+                  minLength: 2
+                  maxLength: 200
+                descricao:
+                  nullable: true
+                  type: string
+                  maxLength: 2000
+                area:
+                  nullable: true
+                  type: string
+                  maxLength: 120
+                licencaPadrao:
+                  type: string
+                  enum:
+                    - CC-BY-4.0
+                    - CC-BY-SA-4.0
+                    - CC-BY-NC-4.0
+                    - CC-BY-NC-SA-4.0
+                    - CC-BY-ND-4.0
+                    - CC-BY-NC-ND-4.0
+                    - CC0-1.0
+                prazos:
+                  type: object
+                  properties:
+                    triagem:
+                      type: integer
+                      minimum: 1
+                      maximum: 365
+                    aceite:
+                      type: integer
+                      minimum: 1
+                      maximum: 365
+                    parecer:
+                      type: integer
+                      minimum: 1
+                      maximum: 365
+                    respostaAutor:
+                      type: integer
+                      minimum: 1
+                      maximum: 365
+                  required:
+                    - triagem
+                    - aceite
+                    - parecer
+                    - respostaAutor
+                sigla:
+                  type: string
+                  pattern: ^[A-Z0-9]{2,12}$
+                editores:
+                  minItems: 1
+                  maxItems: 20
+                  type: array
+                  items:
+                    type: string
+                    format: uuid
+                    pattern: ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$
+              required:
+                - nome
+                - descricao
+                - area
+                - licencaPadrao
+                - prazos
+                - sigla
+                - editores
+      responses:
+        "201":
+          description: Default Response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    type: string
+                    format: uuid
+                    pattern: ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$
+                  sigla:
+                    type: string
+                  nome:
+                    type: string
+                  descricao:
+                    nullable: true
+                    type: string
+                  area:
+                    nullable: true
+                    type: string
+                  licencaPadrao:
+                    type: string
+                  prazos:
+                    type: object
+                    properties:
+                      triagem:
+                        type: integer
+                        minimum: 1
+                        maximum: 365
+                      aceite:
+                        type: integer
+                        minimum: 1
+                        maximum: 365
+                      parecer:
+                        type: integer
+                        minimum: 1
+                        maximum: 365
+                      respostaAutor:
+                        type: integer
+                        minimum: 1
+                        maximum: 365
+                    required:
+                      - triagem
+                      - aceite
+                      - parecer
+                      - respostaAutor
+                    additionalProperties: false
+                  situacao:
+                    type: string
+                    enum:
+                      - ativa
+                      - encerrada
+                  encerradaEm:
+                    nullable: true
+                    type: string
+                    format: date-time
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                  editores:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: string
+                          format: uuid
+                          pattern: ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$
+                        nome:
+                          type: string
+                      required:
+                        - id
+                        - nome
+                      additionalProperties: false
+                  publicacoes:
+                    type: integer
+                    minimum: -9007199254740991
+                    maximum: 9007199254740991
+                  manuscritosEmAndamento:
+                    type: integer
+                    minimum: -9007199254740991
+                    maximum: 9007199254740991
+                  souEditor:
+                    type: boolean
+                required:
+                  - id
+                  - sigla
+                  - nome
+                  - descricao
+                  - area
+                  - licencaPadrao
+                  - prazos
+                  - situacao
+                  - encerradaEm
+                  - editores
+                  - publicacoes
+                  - manuscritosEmAndamento
+                  - souEditor
+                additionalProperties: false
+  /api/revistas/{sigla}:
+    get:
+      summary: Uma revista
+      tags: *a1
+      parameters:
+        - schema:
+            type: string
+            pattern: ^[A-Z0-9]{2,12}$
+          in: path
+          name: sigla
+          required: true
+      responses:
+        "200":
+          description: Default Response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    type: string
+                    format: uuid
+                    pattern: ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$
+                  sigla:
+                    type: string
+                  nome:
+                    type: string
+                  descricao:
+                    nullable: true
+                    type: string
+                  area:
+                    nullable: true
+                    type: string
+                  licencaPadrao:
+                    type: string
+                  prazos:
+                    type: object
+                    properties:
+                      triagem:
+                        type: integer
+                        minimum: 1
+                        maximum: 365
+                      aceite:
+                        type: integer
+                        minimum: 1
+                        maximum: 365
+                      parecer:
+                        type: integer
+                        minimum: 1
+                        maximum: 365
+                      respostaAutor:
+                        type: integer
+                        minimum: 1
+                        maximum: 365
+                    required:
+                      - triagem
+                      - aceite
+                      - parecer
+                      - respostaAutor
+                    additionalProperties: false
+                  situacao:
+                    type: string
+                    enum:
+                      - ativa
+                      - encerrada
+                  encerradaEm:
+                    nullable: true
+                    type: string
+                    format: date-time
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                  editores:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: string
+                          format: uuid
+                          pattern: ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$
+                        nome:
+                          type: string
+                      required:
+                        - id
+                        - nome
+                      additionalProperties: false
+                  publicacoes:
+                    type: integer
+                    minimum: -9007199254740991
+                    maximum: 9007199254740991
+                  manuscritosEmAndamento:
+                    type: integer
+                    minimum: -9007199254740991
+                    maximum: 9007199254740991
+                  souEditor:
+                    type: boolean
+                required:
+                  - id
+                  - sigla
+                  - nome
+                  - descricao
+                  - area
+                  - licencaPadrao
+                  - prazos
+                  - situacao
+                  - encerradaEm
+                  - editores
+                  - publicacoes
+                  - manuscritosEmAndamento
+                  - souEditor
+                additionalProperties: false
+    patch:
+      summary: Muda os dados da revista; a sigla não muda (só admin)
+      tags: *a1
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                nome:
+                  type: string
+                  minLength: 2
+                  maxLength: 200
+                descricao:
+                  nullable: true
+                  type: string
+                  maxLength: 2000
+                area:
+                  nullable: true
+                  type: string
+                  maxLength: 120
+                licencaPadrao:
+                  type: string
+                  enum:
+                    - CC-BY-4.0
+                    - CC-BY-SA-4.0
+                    - CC-BY-NC-4.0
+                    - CC-BY-NC-SA-4.0
+                    - CC-BY-ND-4.0
+                    - CC-BY-NC-ND-4.0
+                    - CC0-1.0
+                prazos:
+                  type: object
+                  properties:
+                    triagem:
+                      type: integer
+                      minimum: 1
+                      maximum: 365
+                    aceite:
+                      type: integer
+                      minimum: 1
+                      maximum: 365
+                    parecer:
+                      type: integer
+                      minimum: 1
+                      maximum: 365
+                    respostaAutor:
+                      type: integer
+                      minimum: 1
+                      maximum: 365
+                  required:
+                    - triagem
+                    - aceite
+                    - parecer
+                    - respostaAutor
+              required:
+                - nome
+                - descricao
+                - area
+                - licencaPadrao
+                - prazos
+      parameters:
+        - schema:
+            type: string
+            pattern: ^[A-Z0-9]{2,12}$
+          in: path
+          name: sigla
+          required: true
+      responses:
+        "200":
+          description: Default Response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    type: string
+                    format: uuid
+                    pattern: ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$
+                  sigla:
+                    type: string
+                  nome:
+                    type: string
+                  descricao:
+                    nullable: true
+                    type: string
+                  area:
+                    nullable: true
+                    type: string
+                  licencaPadrao:
+                    type: string
+                  prazos:
+                    type: object
+                    properties:
+                      triagem:
+                        type: integer
+                        minimum: 1
+                        maximum: 365
+                      aceite:
+                        type: integer
+                        minimum: 1
+                        maximum: 365
+                      parecer:
+                        type: integer
+                        minimum: 1
+                        maximum: 365
+                      respostaAutor:
+                        type: integer
+                        minimum: 1
+                        maximum: 365
+                    required:
+                      - triagem
+                      - aceite
+                      - parecer
+                      - respostaAutor
+                    additionalProperties: false
+                  situacao:
+                    type: string
+                    enum:
+                      - ativa
+                      - encerrada
+                  encerradaEm:
+                    nullable: true
+                    type: string
+                    format: date-time
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                  editores:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: string
+                          format: uuid
+                          pattern: ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$
+                        nome:
+                          type: string
+                      required:
+                        - id
+                        - nome
+                      additionalProperties: false
+                  publicacoes:
+                    type: integer
+                    minimum: -9007199254740991
+                    maximum: 9007199254740991
+                  manuscritosEmAndamento:
+                    type: integer
+                    minimum: -9007199254740991
+                    maximum: 9007199254740991
+                  souEditor:
+                    type: boolean
+                required:
+                  - id
+                  - sigla
+                  - nome
+                  - descricao
+                  - area
+                  - licencaPadrao
+                  - prazos
+                  - situacao
+                  - encerradaEm
+                  - editores
+                  - publicacoes
+                  - manuscritosEmAndamento
+                  - souEditor
+                additionalProperties: false
+    delete:
+      summary: Apaga uma revista sem publicações nem manuscritos (só admin)
+      tags: *a1
+      parameters:
+        - schema:
+            type: string
+            pattern: ^[A-Z0-9]{2,12}$
+          in: path
+          name: sigla
+          required: true
+      responses:
+        "204":
+          description: Default Response
+          content:
+            application/json:
+              schema:
+                type: string
+                nullable: true
+                enum:
+                  - null
+  /api/revistas/{sigla}/encerrar:
+    post:
+      summary: "Encerra a revista: param as submissões novas (só admin)"
+      tags: *a1
+      parameters:
+        - schema:
+            type: string
+            pattern: ^[A-Z0-9]{2,12}$
+          in: path
+          name: sigla
+          required: true
+      responses:
+        "200":
+          description: Default Response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    type: string
+                    format: uuid
+                    pattern: ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$
+                  sigla:
+                    type: string
+                  nome:
+                    type: string
+                  descricao:
+                    nullable: true
+                    type: string
+                  area:
+                    nullable: true
+                    type: string
+                  licencaPadrao:
+                    type: string
+                  prazos:
+                    type: object
+                    properties:
+                      triagem:
+                        type: integer
+                        minimum: 1
+                        maximum: 365
+                      aceite:
+                        type: integer
+                        minimum: 1
+                        maximum: 365
+                      parecer:
+                        type: integer
+                        minimum: 1
+                        maximum: 365
+                      respostaAutor:
+                        type: integer
+                        minimum: 1
+                        maximum: 365
+                    required:
+                      - triagem
+                      - aceite
+                      - parecer
+                      - respostaAutor
+                    additionalProperties: false
+                  situacao:
+                    type: string
+                    enum:
+                      - ativa
+                      - encerrada
+                  encerradaEm:
+                    nullable: true
+                    type: string
+                    format: date-time
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                  editores:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: string
+                          format: uuid
+                          pattern: ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$
+                        nome:
+                          type: string
+                      required:
+                        - id
+                        - nome
+                      additionalProperties: false
+                  publicacoes:
+                    type: integer
+                    minimum: -9007199254740991
+                    maximum: 9007199254740991
+                  manuscritosEmAndamento:
+                    type: integer
+                    minimum: -9007199254740991
+                    maximum: 9007199254740991
+                  souEditor:
+                    type: boolean
+                required:
+                  - id
+                  - sigla
+                  - nome
+                  - descricao
+                  - area
+                  - licencaPadrao
+                  - prazos
+                  - situacao
+                  - encerradaEm
+                  - editores
+                  - publicacoes
+                  - manuscritosEmAndamento
+                  - souEditor
+                additionalProperties: false
+  /api/revistas/{sigla}/editores:
+    put:
+      summary: Troca os editores; quem sai com manuscritos precisa de substituto (só
+        admin)
+      tags: *a1
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                editores:
+                  minItems: 1
+                  maxItems: 20
+                  type: array
+                  items:
+                    type: string
+                    format: uuid
+                    pattern: ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$
+                substitutos:
+                  default: []
+                  maxItems: 20
+                  type: array
+                  items:
+                    type: object
+                    properties:
+                      sai:
+                        type: string
+                        format: uuid
+                        pattern: ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$
+                      assume:
+                        type: string
+                        format: uuid
+                        pattern: ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$
+                    required:
+                      - sai
+                      - assume
+              required:
+                - editores
+      parameters:
+        - schema:
+            type: string
+            pattern: ^[A-Z0-9]{2,12}$
+          in: path
+          name: sigla
+          required: true
+      responses:
+        "200":
+          description: Default Response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    type: string
+                    format: uuid
+                    pattern: ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$
+                  sigla:
+                    type: string
+                  nome:
+                    type: string
+                  descricao:
+                    nullable: true
+                    type: string
+                  area:
+                    nullable: true
+                    type: string
+                  licencaPadrao:
+                    type: string
+                  prazos:
+                    type: object
+                    properties:
+                      triagem:
+                        type: integer
+                        minimum: 1
+                        maximum: 365
+                      aceite:
+                        type: integer
+                        minimum: 1
+                        maximum: 365
+                      parecer:
+                        type: integer
+                        minimum: 1
+                        maximum: 365
+                      respostaAutor:
+                        type: integer
+                        minimum: 1
+                        maximum: 365
+                    required:
+                      - triagem
+                      - aceite
+                      - parecer
+                      - respostaAutor
+                    additionalProperties: false
+                  situacao:
+                    type: string
+                    enum:
+                      - ativa
+                      - encerrada
+                  encerradaEm:
+                    nullable: true
+                    type: string
+                    format: date-time
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                  editores:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: string
+                          format: uuid
+                          pattern: ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$
+                        nome:
+                          type: string
+                      required:
+                        - id
+                        - nome
+                      additionalProperties: false
+                  publicacoes:
+                    type: integer
+                    minimum: -9007199254740991
+                    maximum: 9007199254740991
+                  manuscritosEmAndamento:
+                    type: integer
+                    minimum: -9007199254740991
+                    maximum: 9007199254740991
+                  souEditor:
+                    type: boolean
+                required:
+                  - id
+                  - sigla
+                  - nome
+                  - descricao
+                  - area
+                  - licencaPadrao
+                  - prazos
+                  - situacao
+                  - encerradaEm
+                  - editores
+                  - publicacoes
+                  - manuscritosEmAndamento
+                  - souEditor
+                additionalProperties: false
+  /api/revistas/{sigla}/membros:
+    get:
+      summary: Revisores e autores convidados (editores da revista)
+      tags: *a1
+      parameters:
+        - schema:
+            type: string
+            pattern: ^[A-Z0-9]{2,12}$
+          in: path
+          name: sigla
+          required: true
+      responses:
+        "200":
+          description: Default Response
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    usuarioId:
+                      type: string
+                      format: uuid
+                      pattern: ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$
+                    nome:
+                      type: string
+                    email:
+                      type: string
+                    papel:
+                      type: string
+                      enum:
+                        - revisor
+                        - autor
+                    adicionadoEm:
+                      type: string
+                      format: date-time
+                      pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                  required:
+                    - usuarioId
+                    - nome
+                    - email
+                    - papel
+                    - adicionadoEm
+                  additionalProperties: false
+    post:
+      summary: Adiciona um revisor ou autor convidado (editores da revista)
+      tags: *a1
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                email:
+                  type: string
+                  maxLength: 254
+                  format: email
+                  pattern: ^(?:[A-Za-z0-9_'+\-]+\.)*[A-Za-z0-9_'+\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\-]*\.)+[A-Za-z]{2,}$
+                papel:
+                  type: string
+                  enum:
+                    - revisor
+                    - autor
+              required:
+                - email
+                - papel
+      parameters:
+        - schema:
+            type: string
+            pattern: ^[A-Z0-9]{2,12}$
+          in: path
+          name: sigla
+          required: true
+      responses:
+        "201":
+          description: Default Response
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    usuarioId:
+                      type: string
+                      format: uuid
+                      pattern: ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$
+                    nome:
+                      type: string
+                    email:
+                      type: string
+                    papel:
+                      type: string
+                      enum:
+                        - revisor
+                        - autor
+                    adicionadoEm:
+                      type: string
+                      format: date-time
+                      pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                  required:
+                    - usuarioId
+                    - nome
+                    - email
+                    - papel
+                    - adicionadoEm
+                  additionalProperties: false
+  /api/revistas/{sigla}/membros/{papel}/{usuarioId}:
+    delete:
+      summary: Tira um revisor ou autor convidado; convites abertos do revisor são
+        cancelados (editores da revista)
+      tags: *a1
+      parameters:
+        - schema:
+            type: string
+            pattern: ^[A-Z0-9]{2,12}$
+          in: path
+          name: sigla
+          required: true
+        - schema:
+            type: string
+            enum:
+              - revisor
+              - autor
+          in: path
+          name: papel
+          required: true
+        - schema:
+            type: string
+            format: uuid
+            pattern: ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$
+          in: path
+          name: usuarioId
+          required: true
+      responses:
+        "204":
+          description: Default Response
+          content:
+            application/json:
+              schema:
+                type: string
+                nullable: true
+                enum:
+                  - null
