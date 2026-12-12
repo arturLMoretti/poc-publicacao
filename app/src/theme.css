@@ -1,0 +1,45 @@
+/* Copiado do rede-social-eq (theme.css), sem os tokens das telas de pagamento.
+   Tokens de estilo do app: a fonte única de cor, raio e medidas (docs/SHADCN.md do rede-social-eq, seção 2).
+   Os nomes são os do shadcn (--primary, --muted…) mais os do app (--link, --highlight). index.css os liga às classes do Tailwind.
+   O tema segue o aparelho (prefers-color-scheme): o bloco `@media` abaixo só redefine o que muda no escuro.
+
+   Para mudar uma cor do app, edite aqui. Componentes e telas só usam estes nomes (bg-primary, text-muted-foreground…). */
+:root {
+  --background: oklch(1 0 0); /* fundo das telas */
+  --foreground: oklch(20.5% 0 0);
+  --card: var(--background);
+  --card-foreground: var(--foreground);
+  --popover: var(--background);
+  --popover-foreground: var(--foreground);
+  --primary: oklch(60% 0.118 184.704); /* botões e destaques cheios (teal-600) */
+  --primary-foreground: #fff;
+  --secondary: oklch(97% 0 0);
+  --secondary-foreground: var(--foreground);
+  --muted: oklch(97% 0 0);
+  --muted-foreground: oklch(43.9% 0 0); /* texto secundário */
+  --accent: oklch(97% 0 0); /* fundo de item em foco ou sob o mouse (menus, listas) */
+  --accent-foreground: var(--foreground);
+  --destructive: oklch(57.7% 0.245 27.325);
+  --border: oklch(92.2% 0 0); /* divisórias */
+  --input: oklch(87% 0 0); /* borda de campos */
+  --ring: oklch(60% 0.118 184.704); /* anel de foco */
+  --link: oklch(51.1% 0.096 186.391); /* link e texto de ação (mais escuro que o botão, para ler bem) */
+  --highlight: oklch(98.4% 0.014 180.72); /* fundo do que é novo (avisos não lidos) */
+  --radius: 0.5rem; /* rounded-lg: o raio dominante do app */
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: #000;
+    --foreground: oklch(97% 0 none);
+    --secondary: oklch(20.5% 0 none);
+    --muted: oklch(20.5% 0 none);
+    --muted-foreground: oklch(70.8% 0 none);
+    --accent: oklch(20.5% 0 none);
+    --destructive: oklch(70.4% 0.191 22.216);
+    --border: oklch(26.9% 0 none);
+    --input: oklch(37.1% 0 none);
+    --link: oklch(74.6% 0.16 232.661);
+    --highlight: oklch(29.3% 0.066 243.157);
+  }
+}

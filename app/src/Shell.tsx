@@ -1,0 +1,61 @@
+// Moldura das telas internas, adaptada do Shell do rede-social-eq: menu lateral no computador, barra de baixo no celular.
+// Os itens do menu entram com os lotes que criam cada tela (plano de implementação).
+import { NavLink, Outlet, useLocation } from 'react-router'
+import { ErrorBoundary } from './ErrorBoundary'
+import { FaixaSemConexao } from './estados'
+
+type Item = { to: string; label: string; icon: string }
+
+// Ícones de traço, 24×24
+const itens: Item[] = [{ to: '/', label: 'Início', icon: 'M3.5 10 12 3l8.5 7v10.5H15v-6H9v6H3.5z' }]
+
+export default function Shell() {
+  const { pathname } = useLocation()
+  return (
+    <div className="max-md:overflow-x-clip md:flex">
+      <nav
+        aria-label="Principal"
+        className="fixed inset-x-0 bottom-0 z-10 flex justify-around border-t border-border bg-background pb-[env(safe-area-inset-bottom)] md:sticky md:top-0 md:h-dvh md:w-60 md:flex-col md:justify-start md:gap-1 md:border-t-0 md:border-r md:p-3"
+      >
+        <p className="hidden px-3 py-6 text-xl font-semibold md:block">Publicação científica</p>
+        {itens.map((item) => (
+          <ItemDoMenu key={item.to} item={item} />
+        ))}
+      </nav>
+      <main className="mx-auto min-h-dvh w-full max-w-xl px-4 pt-3 pb-[calc(4.5rem+env(safe-area-inset-bottom,0px))] md:pt-6 md:pb-6">
+        <FaixaSemConexao />
+        <ErrorBoundary reset={pathname}>
+          <Outlet />
+        </ErrorBoundary>
+      </main>
+    </div>
+  )
+}
+
+function ItemDoMenu({ item }: { item: Item }) {
+  return (
+    <NavLink
+      to={item.to}
+      end
+      className={({ isActive }) =>
+        `group flex items-center gap-4 rounded-lg p-3 transition-colors duration-150 hover:bg-muted ${isActive ? 'font-semibold text-foreground' : 'text-muted-foreground'}`
+      }
+    >
+      {({ isActive }) => (
+        <>
+          <svg
+            viewBox="0 0 24 24"
+            aria-hidden="true"
+            className="size-6 fill-none stroke-current"
+            strokeWidth={isActive ? 2.5 : 1.75}
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
+            <path d={item.icon} />
+          </svg>
+          <span className="sr-only md:not-sr-only">{item.label}</span>
+        </>
+      )}
+    </NavLink>
+  )
+}
