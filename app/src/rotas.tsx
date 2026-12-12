@@ -15,6 +15,11 @@ import { MeusManuscritos } from './manuscritos/MeusManuscritos'
 import { PaginaManuscrito } from './manuscritos/PaginaManuscrito'
 import { Submeter } from './manuscritos/Submeter'
 import { VersaoFixa } from './manuscritos/VersaoFixa'
+import { Decidir } from './revisao/Decidir'
+import { EscreverParecer } from './revisao/EscreverParecer'
+import { MinhasRevisoes } from './revisao/MinhasRevisoes'
+import { Painel } from './revisao/Painel'
+import { ResponderConvite } from './revisao/ResponderConvite'
 import { PaginaRevista } from './revistas/PaginaRevista'
 import { Revistas } from './revistas/Revistas'
 import Shell from './Shell'
@@ -38,6 +43,11 @@ export function Rotas() {
             <Route path="/manuscritos" element={<MeusManuscritos />} />
             <Route path="/m/:id" element={<PaginaManuscrito />} />
             <Route path="/m/:id/versoes/:numero" element={<VersaoFixa />} />
+            <Route path="/m/:id/parecer" element={<EscreverParecer />} />
+            <Route path="/m/:id/decisao" element={<Decidir />} />
+            <Route path="/r/:sigla/painel" element={<Painel />} />
+            <Route path="/revisoes" element={<MinhasRevisoes />} />
+            <Route path="/revisoes/:cid" element={<ResponderConvite />} />
             <Route element={<ExigeAdmin />}>
               <Route path="/gestao" element={<Gestao />} />
             </Route>
