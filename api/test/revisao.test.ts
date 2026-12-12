@@ -112,6 +112,18 @@ describe('triagem e painel (RF-007, RF-016)', () => {
     expect(deNovo.statusCode).toBe(409)
   })
 
+  it('editor que submete não tria o próprio manuscrito; outro editor tria (AM-011)', async () => {
+    const e1 = await membro()
+    const e2 = await membro()
+    const revista = await revistaDeTeste(app, admin.cookie, [e1.id, e2.id])
+    const id = await manuscritoEnviado(pedir, e1.cookie, revista.sigla)
+    expect((await pedir(e1.cookie, 'POST', `/api/manuscritos/${id}/triagem`, { acao: 'receber' })).statusCode).toBe(404)
+    const painelDoAutor = (await pedir(e1.cookie, 'GET', `/api/revistas/${revista.sigla}/painel`)).json() as { manuscritos: { id: string; souAutor: boolean }[] }
+    expect(painelDoAutor.manuscritos).toEqual([expect.objectContaining({ id, souAutor: true })])
+    expect((await pedir(e2.cookie, 'POST', `/api/manuscritos/${id}/triagem`, { acao: 'receber' })).statusCode).toBe(200)
+    expect(await etapaDe(id)).toBe('triagem')
+  })
+
   it('painel lista os manuscritos da revista com a etapa, sem rascunhos', async () => {
     const c = await cenario()
     await pedir(c.autor.cookie, 'POST', '/api/manuscritos', { sigla: c.revista.sigla, titulo: 'Rascunho fictício' })
@@ -291,6 +303,10 @@ describe('parecer e pontos (RF-010, RF-011)', () => {
     // Um revisor não vê o que o outro fez na linha do tempo.
     const r2Ve = (await pedir(c.r2.cookie, 'GET', `/api/manuscritos/${c.id}`)).json() as { eventos: { tipo: string; numeroRevisor: number | null }[] }
     expect(r2Ve.eventos.filter((e) => e.numeroRevisor !== null).map((e) => e.numeroRevisor)).toEqual([2])
+    // Nem o parecer, os pontos ou a nota do outro (AM-010).
+    const meu = (await pedir(c.r2.cookie, 'GET', `/api/manuscritos/${c.id}/parecer`)).json() as { numeroRevisor: number; notaEditor: string | null; pontos: unknown[] }
+    expect(meu).toEqual(expect.objectContaining({ numeroRevisor: 2, notaEditor: null, pontos: [] }))
+    expect((await pedir(c.r2.cookie, 'GET', `/api/manuscritos/${c.id}/pareceres`)).statusCode).toBe(404)
     await entregue(c, c.r2)
     expect(await etapaDe(c.id)).toBe('decisao_editor')
   })
