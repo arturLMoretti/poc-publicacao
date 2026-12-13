@@ -144,6 +144,75 @@ paths:
                   - segundoFatorAtivo
                   - precisaSegundoFator
                 additionalProperties: false
+    patch:
+      summary: Corrige o próprio perfil; a autoria dos manuscritos não publicados
+        acompanha
+      tags:
+        - meus dados
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                nome:
+                  type: string
+                  minLength: 2
+                  maxLength: 120
+                afiliacao:
+                  nullable: true
+                  type: string
+                  maxLength: 200
+                orcid:
+                  nullable: true
+                  type: string
+              required:
+                - nome
+                - afiliacao
+                - orcid
+      responses:
+        "204":
+          description: Default Response
+          content:
+            application/json:
+              schema:
+                type: string
+                nullable: true
+                enum:
+                  - null
+    delete:
+      summary: Exclui a própria conta, pedindo a senha; publicações continuam no ar
+      tags:
+        - meus dados
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                senha:
+                  type: string
+                  minLength: 1
+                  maxLength: 128
+                confirmo:
+                  type: boolean
+                  enum:
+                    - true
+              required:
+                - senha
+                - confirmo
+      responses:
+        "204":
+          description: Default Response
+          content:
+            application/json:
+              schema:
+                type: string
+                nullable: true
+                enum:
+                  - null
   /api/eu/senha:
     post:
       summary: Troca a própria senha, pedindo a atual; as outras sessões caem
@@ -243,6 +312,335 @@ paths:
                 nullable: true
                 enum:
                   - null
+  /api/eu/dados:
+    get:
+      summary: "Meus dados: perfil, revistas que edito, autorias, revisões feitas e
+        declarações de conflito"
+      tags:
+        - meus dados
+      responses:
+        "200":
+          description: Default Response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  perfil:
+                    type: object
+                    properties:
+                      nome:
+                        type: string
+                      email:
+                        type: string
+                      afiliacao:
+                        nullable: true
+                        type: string
+                      orcid:
+                        nullable: true
+                        type: string
+                      papel:
+                        type: string
+                        enum:
+                          - membro
+                          - admin
+                      criadaEm:
+                        type: string
+                        format: date-time
+                        pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                    required:
+                      - nome
+                      - email
+                      - afiliacao
+                      - orcid
+                      - papel
+                      - criadaEm
+                    additionalProperties: false
+                  editorDe:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        sigla:
+                          type: string
+                        nome:
+                          type: string
+                      required:
+                        - sigla
+                        - nome
+                      additionalProperties: false
+                  autorias:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        manuscritoId:
+                          type: string
+                          format: uuid
+                          pattern: ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$
+                        titulo:
+                          type: string
+                        revista:
+                          type: object
+                          properties:
+                            sigla:
+                              type: string
+                            nome:
+                              type: string
+                          required:
+                            - sigla
+                            - nome
+                          additionalProperties: false
+                        etapa:
+                          type: string
+                          enum:
+                            - rascunho
+                            - submetido
+                            - triagem
+                            - em_revisao
+                            - decisao_editor
+                            - revisao_autor
+                            - aceito
+                            - recusado
+                            - publicado
+                        registro:
+                          nullable: true
+                          type: string
+                          pattern: ^(\d{4})\.(\d{5})$
+                        situacaoPublicacao:
+                          nullable: true
+                          type: string
+                          enum:
+                            - normal
+                            - corrigida
+                            - retratada
+                            - retirada
+                        comoAutor:
+                          nullable: true
+                          type: object
+                          properties:
+                            nome:
+                              type: string
+                            afiliacao:
+                              nullable: true
+                              type: string
+                            orcid:
+                              nullable: true
+                              type: string
+                          required:
+                            - nome
+                            - afiliacao
+                            - orcid
+                          additionalProperties: false
+                      required:
+                        - manuscritoId
+                        - titulo
+                        - revista
+                        - etapa
+                        - registro
+                        - situacaoPublicacao
+                        - comoAutor
+                      additionalProperties: false
+                  revisoes:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        titulo:
+                          type: string
+                        revista:
+                          type: object
+                          properties:
+                            sigla:
+                              type: string
+                            nome:
+                              type: string
+                          required:
+                            - sigla
+                            - nome
+                          additionalProperties: false
+                        rodada:
+                          type: integer
+                          minimum: -9007199254740991
+                          maximum: 9007199254740991
+                        situacao:
+                          type: string
+                          enum:
+                            - pendente
+                            - aceito
+                            - recusado
+                            - cancelado
+                        parecerEntregueEm:
+                          nullable: true
+                          type: string
+                          format: date-time
+                          pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                        recomendacao:
+                          nullable: true
+                          type: string
+                      required:
+                        - titulo
+                        - revista
+                        - rodada
+                        - situacao
+                        - parecerEntregueEm
+                        - recomendacao
+                      additionalProperties: false
+                  declaracoes:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        titulo:
+                          type: string
+                        revista:
+                          type: object
+                          properties:
+                            sigla:
+                              type: string
+                            nome:
+                              type: string
+                          required:
+                            - sigla
+                            - nome
+                          additionalProperties: false
+                        temConflito:
+                          type: boolean
+                        descricao:
+                          nullable: true
+                          type: string
+                        declaradaEm:
+                          type: string
+                          format: date-time
+                          pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                      required:
+                        - titulo
+                        - revista
+                        - temConflito
+                        - descricao
+                        - declaradaEm
+                      additionalProperties: false
+                required:
+                  - perfil
+                  - editorDe
+                  - autorias
+                  - revisoes
+                  - declaracoes
+                additionalProperties: false
+  /api/eu/correcao-autoria:
+    post:
+      summary: Pede ao editor a correção da própria autoria numa publicação
+      tags:
+        - meus dados
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                registro:
+                  type: string
+                  pattern: ^(\d{4})\.(\d{5})$
+                descricao:
+                  type: string
+                  minLength: 10
+                  maxLength: 2000
+              required:
+                - registro
+                - descricao
+      responses:
+        "200":
+          description: Default Response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  mensagem:
+                    type: string
+                required:
+                  - mensagem
+                additionalProperties: false
+  /api/eu/exportacao:
+    get:
+      summary: Situação da exportação dos meus dados
+      tags:
+        - meus dados
+      responses:
+        "200":
+          description: Default Response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  situacao:
+                    nullable: true
+                    type: string
+                    enum:
+                      - pedida
+                      - pronta
+                      - falhou
+                  pedidaEm:
+                    nullable: true
+                    type: string
+                    format: date-time
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                  prontaEm:
+                    nullable: true
+                    type: string
+                    format: date-time
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                  expiraEm:
+                    nullable: true
+                    type: string
+                    format: date-time
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                required:
+                  - situacao
+                  - pedidaEm
+                  - prontaEm
+                  - expiraEm
+                additionalProperties: false
+    post:
+      summary: Pede a exportação dos meus dados; o arquivo fica pronto em até 24 horas
+      tags:
+        - meus dados
+      responses:
+        "200":
+          description: Default Response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  mensagem:
+                    type: string
+                required:
+                  - mensagem
+                additionalProperties: false
+  /api/eu/exportacao/arquivo:
+    post:
+      summary: Baixa o arquivo da exportação, pedindo a senha (AM-006, AM-023)
+      tags:
+        - meus dados
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                senha:
+                  type: string
+                  minLength: 1
+                  maxLength: 128
+              required:
+                - senha
+      responses:
+        "200":
+          description: Default Response
   /api/avisos:
     get:
       summary: Os avisos mais novos da pessoa logada e quantos ainda não foram lidos

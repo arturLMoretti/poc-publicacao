@@ -16,6 +16,7 @@ import { LimiteTentativas } from './autenticacao/limite.ts'
 import { senhaVazadaNoHibp, type VerificadorVazamento } from './autenticacao/senha.ts'
 import type { Banco } from './banco.ts'
 import type { Config } from './config.ts'
+import { PASTA_EXPORTACOES_PADRAO } from './conta/exportacao.ts'
 import { enviarErro, tratarErro } from './erros.ts'
 import { opcoesLog } from './log.ts'
 import { CachePaginas } from './publico/cache.ts'
@@ -24,6 +25,7 @@ import { rotasAvisos } from './rotas/avisos.ts'
 import { rotasMetricas } from './rotas/metricas.ts'
 import { rotasConvites } from './rotas/convites.ts'
 import { rotasEu } from './rotas/eu.ts'
+import { rotasMeusDados } from './rotas/meus-dados.ts'
 import { rotasPessoas } from './rotas/pessoas.ts'
 import { rotasManuscritos } from './rotas/manuscritos.ts'
 import { rotasCarta } from './rotas/carta.ts'
@@ -42,12 +44,14 @@ export type OpcoesServidor = {
   destinoLog?: DestinationStream
   // Nos testes, a checagem de senha vazada não chama o Have I Been Pwned.
   senhaVazada?: VerificadorVazamento
+  // Pasta dos arquivos de exportação (RF-031, AM-023), fora de qualquer pasta servida.
+  pastaExportacoes?: string
 }
 
 // Só o salto imediato (o Caddy) é confiável para dizer o endereço de quem pediu; o resto do X-Forwarded-For é ignorado.
 const confiarNoCaddy = (_endereco: string, salto: number) => salto === 0
 
-export async function criarServidor({ config, banco, destinoLog, senhaVazada = senhaVazadaNoHibp }: OpcoesServidor) {
+export async function criarServidor({ config, banco, destinoLog, senhaVazada = senhaVazadaNoHibp, pastaExportacoes = PASTA_EXPORTACOES_PADRAO }: OpcoesServidor) {
   const logger = destinoLog ? { ...opcoesLog(config.NIVEL_LOG), stream: destinoLog } : opcoesLog(config.NIVEL_LOG)
   const app = Fastify({ logger, trustProxy: confiarNoCaddy }).withTypeProvider<ZodTypeProvider>()
 
@@ -75,10 +79,12 @@ export async function criarServidor({ config, banco, destinoLog, senhaVazada = s
     senhaVazada,
     origemApp: config.ORIGEM_APP,
     paginas: new CachePaginas(),
+    pastaExportacoes,
   }
   await app.register(rotasSaude(banco))
   await app.register(rotasSessao(ctx))
   await app.register(rotasEu(ctx))
+  await app.register(rotasMeusDados(ctx))
   await app.register(rotasAvisos(ctx))
   await app.register(rotasMetricas(ctx))
   await app.register(rotasConvites(ctx))

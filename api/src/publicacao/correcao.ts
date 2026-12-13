@@ -6,6 +6,7 @@ import { type EntradaCorrecao, secoesDoModelo } from '@poc/compartilhado/correca
 import { caminhoDoRegistro, faltasParaPublicar, mensagemFaltas } from '@poc/compartilhado/publicacoes.ts'
 import type { Usuario } from '../autenticacao/sessao.ts'
 import { avisarComLink } from '../autenticacao/contas.ts'
+import { atenderPedidosDeCorrecao } from '../conta/corrigir.ts'
 import type { Transacao } from '../banco.ts'
 import { ErroApi } from '../erros.ts'
 import { autoresDe, registrarEvento, resumir } from '../revisao/comum.ts'
@@ -74,6 +75,8 @@ export async function corrigir(trx: Transacao, usuario: Usuario, sufixo: string,
     .returning('id')
     .executeTakeFirstOrThrow()
   await trx.insertInto('textos_publicados').values({ versao_publicada_id: vp.id, secoes: JSON.stringify(secoesDoModelo(e.secoes)) }).execute()
+  // Pedidos de correção de autoria (RF-030) ficam atendidos por esta versão.
+  await atenderPedidosDeCorrecao(trx, usuario.id, p.id, vp.id)
   // A retratação continua valendo depois de uma correção; só a publicação normal passa a "corrigida".
   await trx
     .updateTable('publicacoes')

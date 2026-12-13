@@ -23,6 +23,8 @@ services:
       ORIGEM_APP: https://${ENDERECO:-localhost}
       SEGREDO_AUTH: ${SEGREDO_AUTH:?defina SEGREDO_AUTH no .env (openssl rand -base64 32)}
     read_only: true
+    volumes:
+      - dados-exportacoes:/var/lib/req/exportacoes
     security_opt: ["no-new-privileges:true"]
     depends_on:
       banco: { condition: service_healthy }
@@ -40,3 +42,4 @@ services:
 volumes:
   dados-banco:
   dados-caddy:
+  dados-exportacoes:

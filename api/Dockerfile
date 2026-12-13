@@ -18,7 +18,10 @@ COPY compartilhado/src compartilhado/src
 COPY api/package.json api/
 COPY api/src api/src
 COPY db db
-# Sem root (AM-033). O sistema de arquivos fica só de leitura pelo docker-compose.yml.
+# Arquivos de exportação dos próprios dados (RF-031, AM-023): a única pasta gravável, fora de qualquer pasta servida.
+RUN mkdir -p /var/lib/req/exportacoes && chown node:node /var/lib/req/exportacoes && chmod 700 /var/lib/req/exportacoes
+ENV PASTA_EXPORTACOES=/var/lib/req/exportacoes
+# Sem root (AM-033). O sistema de arquivos fica só de leitura pelo docker-compose.yml, menos o volume das exportações.
 USER node
 EXPOSE 3000
 HEALTHCHECK --interval=30s --timeout=3s CMD ["node", "-e", "fetch('http://localhost:3000/api/saude').then(r => process.exit(r.ok ? 0 : 1), () => process.exit(1))"]

@@ -7,11 +7,11 @@ import { criarServidor } from './servidor.ts'
 
 const config = lerConfig(process.env)
 const banco = criarBanco(config.DATABASE_URL)
-const app = await criarServidor({ config, banco })
+const app = await criarServidor({ config, banco, pastaExportacoes: config.PASTA_EXPORTACOES })
 
 // Só contagens no log, nunca quem recebeu o aviso (AM-022).
 const pararRotina = agendarRotina(
-  async () => app.log.info({ rotina: await rodarRotinaDiaria(banco) }, 'rotina diária'),
+  async () => app.log.info({ rotina: await rodarRotinaDiaria(banco, new Date(), config.PASTA_EXPORTACOES) }, 'rotina diária'),
   (erro) => app.log.error({ err: erro }, 'rotina diária falhou'),
 )
 
