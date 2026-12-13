@@ -14,6 +14,8 @@ Status possíveis: pendente · em PR · no main.
 | AM-016 | Ator da transação passado como valor, nunca no texto do SQL | `api/test/banco.test.ts` | #1 | no main |
 | AM-018 | Pedidos que mudam dados só da origem do app e só em JSON | `api/test/servidor.test.ts` | #1 | no main |
 | AM-022 | Log sem cookie, token, e-mail, nome ou texto | `api/test/log.test.ts` | #1 | no main |
+| AM-022 (fase 8) | Erro no log só com código e nome, sem mensagem, pilha ou detalhe do banco | `api/test/log.test.ts` | revisão da fase 8 | em PR |
+| AM-014 (fase 8) | Sem sessão, o app apaga o que guardou no navegador | `app/test/conta.test.tsx` | revisão da fase 8 | em PR |
 | AM-033 | Imagens e ações fixadas pelo digest ou commit; API sem root e só leitura | `docker-compose.yml`, `api/Dockerfile`, `.github/workflows/qualidade.yml` | #1 | no main |
 | TRD §4 | Login, convites, troca de senha e segundo fator (API e telas) | `api/test/sessao.test.ts`, `api/test/convites.test.ts`, `api/test/troca-senha.test.ts`, `api/test/segundo-fator.test.ts`, `app/test/entrar.test.tsx`, `app/test/links.test.tsx`, `app/test/conta.test.tsx`, `app/test/gestao.test.tsx`, `app/test/sessao.test.tsx` | #2 | no main |
 | AM-001 | Limite de 5 tentativas em 15 min por e-mail e por endereço; mesma mensagem para e-mail inexistente e senha errada | `api/test/sessao.test.ts`, `api/test/limite.test.ts` | #2 | no main |

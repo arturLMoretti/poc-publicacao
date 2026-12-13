@@ -7,6 +7,7 @@ import { eu as esquemaEu, type Eu } from '@poc/compartilhado/contas.ts'
 import { ErroDaApi, pedir } from '@/api'
 import { Skeleton } from '@/components/ui/skeleton'
 import { ErroInesperado, SemAcesso } from '@/estados'
+import { esquecerDadosDoAparelho } from './aparelho'
 
 interface Sessao {
   // undefined enquanto carrega; null sem sessão.
@@ -32,7 +33,9 @@ export function ProvedorSessao({ children }: { children: ReactNode }) {
         (erro: unknown) => {
           const semSessao = erro instanceof ErroDaApi && erro.status === 401
           setFalhou(!semSessao)
-          if (semSessao) setEu(null)
+          if (!semSessao) return
+          esquecerDadosDoAparelho()
+          setEu(null)
         },
       ),
     [],

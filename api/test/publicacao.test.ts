@@ -46,6 +46,20 @@ async function aceito() {
 const publicarPela = (c: Cenario, cookie = c.editor.cookie) => pedir(cookie, 'POST', `/api/manuscritos/${c.id}/publicar`)
 const numeroDe = (sufixo: string) => Number(sufixo.slice(5))
 const ultimoDoAno = async (ano: number) => (await dono.selectFrom('contador_registro').select('ultimo').where('ano', '=', ano).executeTakeFirst())?.ultimo ?? 0
+// Outros arquivos de teste publicam ao mesmo tempo no mesmo banco e no mesmo ano, então o contador pode andar entre
+// duas leituras. O que não pode acontecer é buraco ou repetição: numa só leitura (uma consulta, um retrato do banco),
+// cada número de 1 até o último do contador tem exatamente um registro. Contador e registro andam na mesma transação.
+async function sequenciaSemBuraco(ano: number) {
+  const { rows } = await sql<{ ultimo: number; total: number; distintos: number; maior: number }>`
+    SELECT coalesce((SELECT ultimo FROM contador_registro WHERE ano = ${ano}), 0) AS ultimo,
+           (SELECT count(*)::int FROM registros WHERE ano = ${ano}) AS total,
+           (SELECT count(DISTINCT numero)::int FROM registros WHERE ano = ${ano}) AS distintos,
+           (SELECT coalesce(max(numero), 0) FROM registros WHERE ano = ${ano}) AS maior`.execute(dono)
+  const s = rows[0]
+  if (!s) throw new Error('consulta da sequência não devolveu linha')
+  expect({ total: s.total, distintos: s.distintos, maior: s.maior }).toEqual({ total: s.ultimo, distintos: s.ultimo, maior: s.ultimo })
+  return s.ultimo
+}
 const anoAtual = () => Number(new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo', year: 'numeric' }).format(new Date()))
 
 describe('publicar (RF-018, RF-019)', () => {
@@ -75,16 +89,19 @@ describe('publicar (RF-018, RF-019)', () => {
     const a = (await publicarPela(await aceito())).json() as Publicada
     const b = (await publicarPela(await aceito())).json() as Publicada
     expect(b.sufixo).not.toBe(a.sufixo)
-    expect(numeroDe(b.sufixo)).toBe(numeroDe(a.sufixo) + 1)
+    // Seguido de a vem b ou alguma publicação de outro teste no meio; buraco e repetição, nunca.
+    expect(numeroDe(b.sufixo)).toBeGreaterThan(numeroDe(a.sufixo))
+    expect(await sequenciaSemBuraco(anoAtual())).toBeGreaterThanOrEqual(numeroDe(b.sufixo))
   })
 
   it('só publica manuscrito aceito, uma vez só, e a recusa não gasta número', async () => {
     const c = await cenario()
-    const antes = await ultimoDoAno(anoAtual())
     const r = await publicarPela(c)
     expect(r.statusCode).toBe(409)
     expect(mensagens(r)).toEqual(['Só um manuscrito aceito pode ser publicado.'])
-    expect(await ultimoDoAno(anoAtual())).toBe(antes)
+    // Número gasto sem registro seria buraco na sequência.
+    await sequenciaSemBuraco(anoAtual())
+    expect(await dono.selectFrom('publicacoes').select('id').where('manuscrito_id', '=', c.id).execute()).toEqual([])
 
     const aceitoAgora = await aceito()
     expect((await publicarPela(aceitoAgora)).statusCode).toBe(201)
@@ -100,12 +117,13 @@ describe('publicar (RF-018, RF-019)', () => {
       throw new Error('falha simulada depois de emitir')
     })
     await expect(falha).rejects.toThrow('falha simulada')
-    expect(await ultimoDoAno(anoAtual())).toBe(antes)
+    expect(await sequenciaSemBuraco(anoAtual())).toBeGreaterThanOrEqual(antes)
     expect(await etapaDe(c.id)).toBe('aceito')
     expect(await dono.selectFrom('publicacoes').select('id').where('manuscrito_id', '=', c.id).execute()).toEqual([])
 
     const p = (await publicarPela(c)).json() as Publicada
-    expect(numeroDe(p.sufixo)).toBe(antes + 1)
+    expect(numeroDe(p.sufixo)).toBeGreaterThan(antes)
+    await sequenciaSemBuraco(anoAtual())
   })
 
   it('recusa publicar quando falta campo do depósito e só avisa da falta de ORCID', async () => {
@@ -120,7 +138,8 @@ describe('publicar (RF-018, RF-019)', () => {
     const r = await publicarPela(c)
     expect(r.statusCode).toBe(400)
     expect(mensagens(r)).toEqual(['Para publicar, falta: afiliação de Ana Autora Fictícia.'])
-    expect(await ultimoDoAno(anoAtual())).toBe(antes)
+    expect(await sequenciaSemBuraco(anoAtual())).toBeGreaterThanOrEqual(antes)
+    expect(await dono.selectFrom('publicacoes').select('id').where('manuscrito_id', '=', c.id).execute()).toEqual([])
   })
 
   it('só o editor da revista com segundo fator publica; autor, revisor e quem é de fora não', async () => {
@@ -176,10 +195,7 @@ describe('10 publicações ao mesmo tempo (TRD §9)', () => {
     expect(new Set(numeros).size).toBe(10)
 
     // A sequência inteira do ano continua 1, 2, 3, … sem buraco, e o contador termina no último número.
-    const ano = anoAtual()
-    const todos = (await dono.selectFrom('registros').select('numero').where('ano', '=', ano).orderBy('numero').execute()).map((l) => l.numero)
-    expect(todos).toEqual(todos.map((_n, i) => i + 1))
-    expect(await ultimoDoAno(ano)).toBe(todos.length)
+    expect(Math.max(...numeros)).toBeLessThanOrEqual(await sequenciaSemBuraco(anoAtual()))
   })
 })
 

@@ -142,7 +142,7 @@ describe('retratação', () => {
     const url = `/api/publicacoes/${c.sufixo}/retratacao`
     const semMotivo = await pedir(c.editor.cookie, 'POST', url, { motivo: '' })
     expect(mensagens(semMotivo)).toContain('Escreva o motivo da retratação.')
-    expect((await pedir(c.autor.cookie, 'POST', url, { motivo: 'Motivo do autor' })).statusCode).toBe(404)
+    for (const p of [c.autor, await membro(), admin]) expect((await pedir(p.cookie, 'POST', url, { motivo: 'Motivo de quem não pode' })).statusCode).toBe(404)
     expect((await pedir(c.editor.cookie, 'POST', url, { motivo: 'Erro fictício grave' })).statusCode).toBe(200)
     const outra = await pedir(c.editor.cookie, 'POST', url, { motivo: 'De novo' })
     expect(outra.statusCode).toBe(409)

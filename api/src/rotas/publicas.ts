@@ -9,6 +9,7 @@ import { SIGLA } from '@poc/compartilhado/revistas.ts'
 import type { ContextoApi } from '../autenticacao/contexto.ts'
 import { enderecosDoSitemap, lerPublicacao, lerRevistaPublica, listarDaRevista } from '../publicacao/leitura.ts'
 import { contarNoRegistro, ehRobo, origemDe } from '../metricas/contar.ts'
+import { resumoDoErro } from '../erros.ts'
 import { paginaDeErro } from '../publico/html.ts'
 import { CSS, JS } from '../publico/recursos.ts'
 import { paginaDoRegistro } from '../publico/registro.ts'
@@ -69,7 +70,7 @@ export function rotasPublicas(ctx: ContextoApi): FastifyPluginAsyncZod {
       // Conta a abertura e o download da referência (ADR-008). Robôs de busca não contam; falha na contagem não tira a página do ar.
       if (!ehRobo(pedido.headers['user-agent'])) {
         const evento = formato ? { tipo: 'citacao_copiada' as const, detalhe: formato } : { tipo: 'registro_aberto' as const, detalhe: origemDe(pedido.headers.referer, ctx.origemApp) }
-        await contarNoRegistro(ctx.banco, sufixo, evento).catch((erro: unknown) => pedido.log.error({ err: erro }, 'métrica do registro não gravada'))
+        await contarNoRegistro(ctx.banco, sufixo, evento).catch((erro: unknown) => pedido.log.error(resumoDoErro(erro), 'métrica do registro não gravada'))
       }
       if (formato) resposta.header('content-disposition', `attachment; filename="REQ-${sufixo}.${formato}"`)
       return enviar(resposta, formato === 'bib' || formato === 'ris' ? formato : 'html', corpo)

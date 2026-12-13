@@ -1,6 +1,7 @@
 // O formulário da carta de resposta (RF-013, RF-014): o texto da nova versão e uma resposta por ponto. As funções
 // são puras: montam o formulário a partir da carta salva, o pedido para a API e os avisos das cinco checagens.
 import { checarCarta, type AcaoResposta, type Aviso, type CartaEmEdicao } from '@poc/compartilhado/carta.ts'
+import { PREFIXO_APARELHO } from '@/conta/aparelho'
 import { palavrasDe } from '@/manuscritos/PassosRascunho'
 
 export type TextoCarta = CartaEmEdicao['texto'] & { palavrasTexto: string }
@@ -56,7 +57,8 @@ export function trechoForaDaSecao(r: RespostaForm, secoes: TextoCarta['secoes'])
 // Âncora de um ponto na página, para o aviso levar direto a ele.
 export const ancoraPonto = (rotulo: string) => `ponto-${rotulo.replace('.', '-')}`
 
-const chaveResumo = (id: string) => `poc:resumo-mudancas:${id}`
+// O prefixo faz o resumo sair do navegador quando a sessão acaba (AM-014).
+const chaveResumo = (id: string) => `${PREFIXO_APARELHO}resumo-mudancas:${id}`
 export const resumoGuardado = (id: string) => window.localStorage.getItem(chaveResumo(id)) ?? ''
 export const guardarResumo = (id: string, texto: string) => window.localStorage.setItem(chaveResumo(id), texto)
 export const esquecerResumo = (id: string) => window.localStorage.removeItem(chaveResumo(id))
