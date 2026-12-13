@@ -18,12 +18,15 @@ import type { Banco } from './banco.ts'
 import type { Config } from './config.ts'
 import { enviarErro, tratarErro } from './erros.ts'
 import { opcoesLog } from './log.ts'
+import { CachePaginas } from './publico/cache.ts'
 import { exigirOrigem } from './origem.ts'
 import { rotasConvites } from './rotas/convites.ts'
 import { rotasEu } from './rotas/eu.ts'
 import { rotasPessoas } from './rotas/pessoas.ts'
 import { rotasManuscritos } from './rotas/manuscritos.ts'
 import { rotasCarta } from './rotas/carta.ts'
+import { rotasPublicacoes } from './rotas/publicacoes.ts'
+import { rotasPublicas } from './rotas/publicas.ts'
 import { rotasRevisao } from './rotas/revisao.ts'
 import { rotasRevistas } from './rotas/revistas.ts'
 import { rotasSaude } from './rotas/saude.ts'
@@ -68,6 +71,7 @@ export async function criarServidor({ config, banco, destinoLog, senhaVazada = s
     limite: new LimiteTentativas(),
     senhaVazada,
     origemApp: config.ORIGEM_APP,
+    paginas: new CachePaginas(),
   }
   await app.register(rotasSaude(banco))
   await app.register(rotasSessao(ctx))
@@ -78,5 +82,7 @@ export async function criarServidor({ config, banco, destinoLog, senhaVazada = s
   await app.register(rotasManuscritos(ctx))
   await app.register(rotasRevisao(ctx))
   await app.register(rotasCarta(ctx))
+  await app.register(rotasPublicacoes(ctx))
+  await app.register(rotasPublicas(ctx))
   return app
 }

@@ -8,7 +8,7 @@ const base = process.env.BASE_QUALIDADE ?? 'origin/main'
 const cobertura = 'coverage/cobertura-coverage.xml'
 
 // Partes críticas: publicação, registro, permissões e retirada, com 95% das linhas alteradas.
-const criticas = ['api/src/**/publicacao*', 'api/src/**/registro*', 'api/src/**/permissoes*', 'api/src/**/retirada*']
+const criticas = ['api/src/publicacao/**', 'api/src/**/publicacao*', 'api/src/**/registro*', 'api/src/**/permissoes*', 'api/src/**/retirada*']
 
 const etapas = [
   ['Tipos', 'npm', ['run', 'tipos']],

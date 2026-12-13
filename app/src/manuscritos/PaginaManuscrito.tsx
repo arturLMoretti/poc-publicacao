@@ -4,6 +4,7 @@
 // duas versões ou mais, todos comparam as versões e leem as cartas de resposta (RF-004, RF-027).
 import { Link, useLocation, useParams } from 'react-router'
 import { manuscrito as esquemaManuscrito, type Manuscrito } from '@poc/compartilhado/manuscritos.ts'
+import { caminhoDoRegistro, codigoDe } from '@poc/compartilhado/publicacoes.ts'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { EstadoDaLista, useLista } from '@/gestao/lista'
 import { AcoesEditor } from '@/revisao/AcoesEditor'
@@ -28,6 +29,7 @@ export function PaginaManuscrito() {
         <p className="text-muted-foreground">{m.revista.nome}</p>
         <p>{linhaDaEtapa(m, m.meuPapel === 'autor')}</p>
         <SeloAtraso manuscrito={m} />
+        <LinhaRegistro sufixo={m.registro} />
       </div>
       {m.etapa === 'rascunho' ? (
         <Link to={caminhoDoManuscrito(m)} className="underline">Continuar o rascunho</Link>
@@ -43,6 +45,16 @@ export function PaginaManuscrito() {
         </>
       )}
     </section>
+  )
+}
+
+// Depois de publicado, o registro e o link para a página pública, aberta a qualquer pessoa (RF-020).
+function LinhaRegistro({ sufixo }: { sufixo: string | null }) {
+  if (!sufixo) return null
+  return (
+    <p>
+      Registro {codigoDe(sufixo)} · <a href={caminhoDoRegistro(sufixo)} className="underline">página pública</a>
+    </p>
   )
 }
 

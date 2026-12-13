@@ -94,8 +94,12 @@ export async function lerManuscrito(banco: Banco, usuario: Usuario, id: string):
     cienciaDadosPublicosEm: m.ciencia_dados_publicos_em?.toISOString() ?? null,
     versoes: versoes.map((v) => ({ numero: v.numero, criadaEm: v.created_at.toISOString() })),
     eventos: await eventosVisiveis(banco, id, { papel, numeroRevisor }),
+    registro: await registroDe(banco, id),
   }
 }
+
+const registroDe = async (banco: Banco, manuscritoId: string) =>
+  (await banco.selectFrom('publicacoes as p').innerJoin('registros as r', 'r.id', 'p.registro_id').select('r.sufixo').where('p.manuscrito_id', '=', manuscritoId).executeTakeFirst())?.sufixo ?? null
 
 const lista = (json: unknown): unknown[] => (Array.isArray(json) ? json : [])
 

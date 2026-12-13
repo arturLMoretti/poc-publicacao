@@ -23,10 +23,10 @@ describe('sem permissão ou inexistente', () => {
 
 describe('tela inicial', () => {
   it('mostra as publicações, vazias por enquanto', async () => {
-    simularApi({ 'GET /api/eu': logado(membro) })
+    simularApi({ 'GET /api/eu': logado(membro), 'GET /api/publicacoes?pagina=1': { corpo: { itens: [], proxima: null } } })
     emRota('/')
     expect(await screen.findByRole('heading', { name: 'Publicações' })).toBeInTheDocument()
-    expect(screen.getByText('Ainda não há publicações')).toBeInTheDocument()
+    expect(await screen.findByText('Ainda não há publicações')).toBeInTheDocument()
   })
 })
 

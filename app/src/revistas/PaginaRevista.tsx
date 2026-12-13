@@ -1,5 +1,6 @@
 // Página de uma revista (RF-034): dados, prazos e editores; para os editores dela, os revisores e autores convidados.
 import { Link, useParams } from 'react-router'
+import { caminhoDaRevista } from '@poc/compartilhado/publicacoes.ts'
 import { revista as esquemaRevista, type Revista } from '@poc/compartilhado/revistas.ts'
 import { buttonVariants } from '@/components/ui/button'
 import { dataCurta, EstadoDaLista, useLista } from '@/gestao/lista'
@@ -27,6 +28,7 @@ export function PaginaRevista() {
       {revista.souEditor && (
         <Link to={`/r/${encodeURIComponent(revista.sigla)}/painel`} className="block underline">Painel dos manuscritos</Link>
       )}
+      <a href={caminhoDaRevista(revista.sigla)} className="block underline">Página pública da revista, aberta a qualquer pessoa</a>
       {revista.descricao && <p className="whitespace-pre-line">{revista.descricao}</p>}
       <Detalhes revista={revista} />
       {revista.souEditor && <MembrosDaRevista sigla={revista.sigla} />}

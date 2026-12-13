@@ -1,5 +1,5 @@
 {
   "extends": "./tsconfig.base.json",
   "compilerOptions": { "noUncheckedIndexedAccess": false, "verbatimModuleSyntax": false },
-  "include": ["db/**/*.ts", "vitest.config.ts", "scripts/**/*.ts"]
+  "include": ["db/**/*.ts", "vitest.config.ts", "scripts/**/*.ts", "tests/**/*.ts"]
 }

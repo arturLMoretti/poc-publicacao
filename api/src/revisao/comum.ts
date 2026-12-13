@@ -16,6 +16,7 @@ export interface NovoEvento {
   versao?: number | null
   rodada?: number | null
   motivo?: string | null
+  publicacaoId?: string | null
 }
 
 export async function registrarEvento(trx: Transacao, manuscritoId: string, e: NovoEvento) {
@@ -31,13 +32,14 @@ export async function registrarEvento(trx: Transacao, manuscritoId: string, e: N
       versao_numero: e.versao ?? null,
       rodada_numero: e.rodada ?? null,
       motivo: e.motivo ?? null,
+      publicacao_id: e.publicacaoId ?? null,
     })
     .execute()
 }
 
 export const resumir = (titulo: string) => (titulo.length > 120 ? `${titulo.slice(0, 117)}...` : titulo)
 
-async function autoresDe(trx: Transacao, manuscritoId: string) {
+export async function autoresDe(trx: Transacao, manuscritoId: string) {
   const linhas = await trx
     .selectFrom('acesso')
     .select('usuario_id')

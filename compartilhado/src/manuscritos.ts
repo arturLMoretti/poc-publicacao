@@ -187,6 +187,8 @@ export const manuscrito = manuscritoResumo.extend({
   cienciaDadosPublicosEm: data.nullable(),
   versoes: z.array(z.object({ numero: z.int(), criadaEm: data })),
   eventos: z.array(evento),
+  // Sufixo do registro (2026.00042) depois de publicado: a página pública fica em /REQ/2026.00042 (RF-020).
+  registro: z.string().nullable().default(null),
 })
 
 export const versao = z.object({

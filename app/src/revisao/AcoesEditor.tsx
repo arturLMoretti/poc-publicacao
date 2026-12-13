@@ -27,6 +27,7 @@ export function AcoesEditor({ m, recarregar }: { m: Manuscrito; recarregar: () =
       {(m.etapa === 'em_revisao' || m.etapa === 'decisao_editor') && (
         <Link to={`/m/${m.id}/decisao`} className={buttonVariants()}>Decidir</Link>
       )}
+      {m.etapa === 'aceito' && <Link to={`/m/${m.id}/publicar`} className={buttonVariants()}>Publicar</Link>}
     </div>
   )
 }
