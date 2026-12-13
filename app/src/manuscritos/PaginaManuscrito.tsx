@@ -1,6 +1,7 @@
 // Manuscrito (FL-002): etapa atual com quem está e o prazo, a linha do tempo do papel de quem abre e as versões
 // fixas. O editor tria, convida e decide daqui (FL-006, FL-007); o revisor abre o parecer; autor e editor leem
-// os pareceres depois da decisão (RF-012).
+// os pareceres depois da decisão (RF-012). Na revisão pelo autor, ele prepara a nova versão e a carta (RF-013); com
+// duas versões ou mais, todos comparam as versões e leem as cartas de resposta (RF-004, RF-027).
 import { Link, useLocation, useParams } from 'react-router'
 import { manuscrito as esquemaManuscrito, type Manuscrito } from '@poc/compartilhado/manuscritos.ts'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
@@ -34,10 +35,23 @@ export function PaginaManuscrito() {
         <>
           {m.meuPapel === 'editor' && <AcoesEditor m={m} recarregar={carregar} />}
           {m.meuPapel === 'revisor' && <Link to={`/m/${m.id}/parecer`} className="underline">Abrir meu parecer</Link>}
+          {m.meuPapel === 'autor' && m.etapa === 'revisao_autor' && (
+            <Link to={`/m/${m.id}/reenviar`} className="underline">Preparar a nova versão e a carta de resposta</Link>
+          )}
+          {m.versoes.length > 1 && <LinksDaSegundaRodada id={m.id} />}
           <Abas m={m} />
         </>
       )}
     </section>
+  )
+}
+
+function LinksDaSegundaRodada({ id }: { id: string }) {
+  return (
+    <div className="flex flex-wrap gap-4">
+      <Link to={`/m/${id}/comparar`} className="underline">Comparar versões</Link>
+      <Link to={`/m/${id}/cartas`} className="underline">Cartas de resposta</Link>
+    </div>
   )
 }
 

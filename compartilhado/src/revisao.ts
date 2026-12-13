@@ -18,6 +18,10 @@ export const ROTULO_RECOMENDACAO = new Map<Recomendacao, string>([
 
 export const tiposPonto = ['maior', 'menor', 'duvida', 'elogio'] as const
 export const tipoPonto = z.enum(tiposPonto)
+// Marca do revisor da rodada anterior em cada ponto dele, na nova rodada (RF-015).
+export const marcas = ['atendido', 'parcial', 'nao_atendido'] as const
+export const marca = z.enum(marcas)
+export const atendimento = z.object({ rotulo: z.string(), marca })
 export const situacaoConvite = z.enum(['pendente', 'aceito', 'recusado', 'cancelado'])
 export const alertaConflito = z.enum(['mesma_afiliacao', 'coautoria_anterior', 'ambos'])
 
@@ -99,7 +103,7 @@ export const meuParecer = z.object({
 })
 
 // Parecer liberado ao autor depois da decisão: sem nome, sem id e sem nota confidencial.
-export const parecerLiberado = z.object({ numeroRevisor: z.int(), ...camposParecer, pontos: z.array(ponto) })
+export const parecerLiberado = z.object({ numeroRevisor: z.int(), ...camposParecer, pontos: z.array(ponto), atendimentos: z.array(atendimento).default([]) })
 
 // ---------- convite, visto pelo revisor (RF-009) ----------
 export const meuConvite = z.object({

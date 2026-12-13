@@ -21,7 +21,7 @@ export function secoesDoModelo(textos: { chave: string; texto: string }[]) {
   }))
 }
 
-function secoesGravadas(json: unknown) {
+export function secoesGravadas(json: unknown) {
   const lista = Array.isArray(json) ? json : []
   return secoesDoModelo(
     lista.flatMap((s: unknown) =>

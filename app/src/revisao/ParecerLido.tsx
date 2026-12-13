@@ -1,5 +1,7 @@
 // Um parecer entregue, só leitura: recomendação, campos e pontos com o trecho. A nota ao editor só vem para o editor.
+// Na segunda rodada em diante, mostra também como o revisor marcou o atendimento dos pontos dele (RF-015).
 import type { ParecerLiberado, Ponto } from '@poc/compartilhado/revisao.ts'
+import { rotuloMarca } from '@/carta/textos'
 import { nomeSecao, rotuloRecomendacao, rotuloTipo } from './textos'
 
 const CAMPOS = [
@@ -30,6 +32,14 @@ export function ParecerLido({ parecer, nota }: { parecer: ParecerLiberado; nota?
         </section>
       )}
       <ListaPontos pontos={parecer.pontos} />
+      {parecer.atendimentos.length > 0 && (
+        <section>
+          <h4 className="text-sm font-medium">Atendimento dos pontos da rodada anterior</h4>
+          <ul className="text-sm">
+            {parecer.atendimentos.map((a) => <li key={a.rotulo}>{a.rotulo} · {rotuloMarca(a.marca)}</li>)}
+          </ul>
+        </section>
+      )}
     </article>
   )
 }

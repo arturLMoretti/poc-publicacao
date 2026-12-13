@@ -23,7 +23,7 @@ export default function Shell() {
     <div className="max-md:overflow-x-clip md:flex">
       <nav
         aria-label="Principal"
-        className="fixed inset-x-0 bottom-0 z-10 flex justify-around border-t border-border bg-background pb-[env(safe-area-inset-bottom)] md:sticky md:top-0 md:h-dvh md:w-60 md:flex-col md:justify-start md:gap-1 md:border-t-0 md:border-r md:p-3"
+        className="fixed inset-x-0 bottom-0 z-10 flex print:hidden justify-around border-t border-border bg-background pb-[env(safe-area-inset-bottom)] md:sticky md:top-0 md:h-dvh md:w-60 md:flex-col md:justify-start md:gap-1 md:border-t-0 md:border-r md:p-3"
       >
         <p className="hidden px-3 py-6 text-xl font-semibold md:block">Publicação científica</p>
         {itens.map((item) => (

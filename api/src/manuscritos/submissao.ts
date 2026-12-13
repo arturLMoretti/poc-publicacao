@@ -29,20 +29,31 @@ export function hashDaVersao(conteudo: ReturnType<typeof conteudoDaVersao>): str
   return createHash('sha256').update(JSON.stringify(conteudo)).digest('hex')
 }
 
-function conferirEnvio(m: LinhaManuscrito, rascunho: RascunhoSalvo) {
-  if (m.etapa !== 'rascunho') throw new ErroApi('conflito', [{ campo: 'etapa', mensagem: 'Este manuscrito já foi enviado.' }])
-  if (m.revista_situacao !== 'ativa') throw revistaEncerrada()
+export function conferirFaltas(rascunho: RascunhoSalvo) {
   const faltas = faltasParaEnviar(rascunho)
   if (faltas.length > 0) throw new ErroApi('entrada_invalida', faltas.map((mensagem) => ({ campo: 'manuscrito', mensagem })))
 }
 
-async function gravarVersao(trx: Transacao, m: LinhaManuscrito, rascunho: RascunhoSalvo, usuarioId: string) {
+function conferirEnvio(m: LinhaManuscrito, rascunho: RascunhoSalvo) {
+  if (m.etapa !== 'rascunho') throw new ErroApi('conflito', [{ campo: 'etapa', mensagem: 'Este manuscrito já foi enviado.' }])
+  if (m.revista_situacao !== 'ativa') throw revistaEncerrada()
+  conferirFaltas(rascunho)
+}
+
+export interface NovaVersao {
+  numero: number
+  usuarioId: string
+  resumoMudancas?: string | null
+}
+
+// Grava uma versão fixa a partir do texto em edição; devolve o id. A V1 sai do envio e as seguintes do reenvio (RF-013).
+export async function gravarVersao(trx: Transacao, m: LinhaManuscrito, rascunho: RascunhoSalvo, nova: NovaVersao) {
   const conteudo = conteudoDaVersao(rascunho, rascunho.autores.map((a) => ({ ...a, correspondente: a.eu })))
-  await trx
+  const { id } = await trx
     .insertInto('versoes')
     .values({
       manuscrito_id: m.id,
-      numero: 1,
+      numero: nova.numero,
       secoes: JSON.stringify(conteudo.secoes),
       titulo: conteudo.titulo,
       resumo: conteudo.resumo,
@@ -51,10 +62,13 @@ async function gravarVersao(trx: Transacao, m: LinhaManuscrito, rascunho: Rascun
       declaracao_conflito_autores: conteudo.declaracaoConflito,
       resumo_simples: conteudo.resumoSimples,
       autores: JSON.stringify(conteudo.autores),
+      resumo_mudancas: nova.resumoMudancas ?? null,
       hash_sha256: hashDaVersao(conteudo),
-      enviada_por: usuarioId,
+      enviada_por: nova.usuarioId,
     })
-    .execute()
+    .returning('id')
+    .executeTakeFirstOrThrow()
+  return id
 }
 
 async function registrarEventos(trx: Transacao, m: LinhaManuscrito, usuarioId: string, agora: Date) {
@@ -92,7 +106,7 @@ export async function submeter(trx: Transacao, usuario: Usuario, id: string) {
   const rascunho = await lerRascunho(trx, m)
   conferirEnvio(m, rascunho)
   const agora = new Date()
-  await gravarVersao(trx, m, rascunho, usuario.id)
+  await gravarVersao(trx, m, rascunho, { numero: 1, usuarioId: usuario.id })
   await trx
     .updateTable('manuscritos')
     .set({

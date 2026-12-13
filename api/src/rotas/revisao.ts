@@ -2,13 +2,13 @@
 // Os convites de revisão ficam em /api/revisoes porque /api/convites já é dos convites de conta (lote 0b).
 import type { FastifyPluginAsyncZod } from 'fastify-type-provider-zod'
 import { z } from 'zod'
+import { meuParecerConferido as meuParecer } from '@poc/compartilhado/carta.ts'
 import { id } from '@poc/compartilhado/contas.ts'
 import { manuscrito } from '@poc/compartilhado/manuscritos.ts'
 import {
   buscaCandidatos,
   candidato,
   meuConvite,
-  meuParecer,
   painel,
   pedidoConviteRevisao,
   pedidoDecisao,
