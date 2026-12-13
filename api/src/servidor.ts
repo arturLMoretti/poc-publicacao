@@ -20,6 +20,7 @@ import { enviarErro, tratarErro } from './erros.ts'
 import { opcoesLog } from './log.ts'
 import { CachePaginas } from './publico/cache.ts'
 import { exigirOrigem } from './origem.ts'
+import { rotasAvisos } from './rotas/avisos.ts'
 import { rotasConvites } from './rotas/convites.ts'
 import { rotasEu } from './rotas/eu.ts'
 import { rotasPessoas } from './rotas/pessoas.ts'
@@ -77,6 +78,7 @@ export async function criarServidor({ config, banco, destinoLog, senhaVazada = s
   await app.register(rotasSaude(banco))
   await app.register(rotasSessao(ctx))
   await app.register(rotasEu(ctx))
+  await app.register(rotasAvisos(ctx))
   await app.register(rotasConvites(ctx))
   await app.register(rotasPessoas(ctx))
   await app.register(rotasRevistas(ctx))

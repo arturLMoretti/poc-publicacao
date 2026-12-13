@@ -214,7 +214,7 @@ export async function lerRetirada(trx: Transacao, usuario: Usuario, sufixo: stri
   }
 }
 
-// Rotina diária (agendada no lote 7): fecha os 15 dias de manifestação e avisa o autor e os admins quando o pedido
+// Rotina diária (rotina/diaria.ts): fecha os 15 dias de manifestação e avisa o autor e os admins quando o pedido
 // passa de 30 dias sem decisão. Cada pedido é avisado uma vez só (aviso_atraso_em).
 export async function atualizarRetiradas(trx: Transacao) {
   const vencidas = await consultaPedidos(trx).where('rt.situacao', '=', 'aberto').where('rt.prazo_manifestacao_em', '<=', sql<Date>`now()`).execute()

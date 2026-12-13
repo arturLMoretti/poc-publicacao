@@ -1,6 +1,7 @@
 // Rotas do app. Cada lote acrescenta as telas que cria (plano de implementação, docs/07-plano-implementacao.md).
 // Entrar, aceitar convite e trocar senha por link ficam fora da porta de sessão; o resto exige sessão.
 import { Route, Routes } from 'react-router'
+import { Atividade } from './atividade/Atividade'
 import { Cartas } from './carta/Cartas'
 import { Reenviar } from './carta/Reenviar'
 import { Comparar } from './comparar/Comparar'
@@ -42,6 +43,7 @@ export function Rotas() {
           <Route element={<Shell />}>
             <Route index element={<Inicio />} />
             <Route path="/conta" element={<MinhaConta />} />
+            <Route path="/atividade" element={<Atividade />} />
             <Route path={CAMINHO_SEGUNDO_FATOR} element={<LigarSegundoFator />} />
             <Route path="/revistas" element={<Revistas />} />
             <Route path="/r/:sigla" element={<PaginaRevista />} />
