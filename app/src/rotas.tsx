@@ -20,6 +20,7 @@ import { EditarRascunho } from './manuscritos/EditarRascunho'
 import { MeusManuscritos } from './manuscritos/MeusManuscritos'
 import { Metricas } from './metricas/Metricas'
 import { PaginaManuscrito } from './manuscritos/PaginaManuscrito'
+import { CartaoDivulgacao } from './publicacao/CartaoDivulgacao'
 import { Corrigir } from './publicacao/Corrigir'
 import { Publicar } from './publicacao/Publicar'
 import { Retirada } from './publicacao/Retirada'
@@ -66,6 +67,7 @@ export function Rotas() {
             <Route path="/m/:id/corrigir" element={<Corrigir />} />
             <Route path="/m/:id/retratar" element={<Retratar />} />
             <Route path="/m/:id/retirada" element={<Retirada />} />
+            <Route path="/m/:id/cartao" element={<CartaoDivulgacao />} />
             <Route path="/r/:sigla/painel" element={<Painel />} />
             <Route path="/r/:sigla/metricas" element={<Metricas />} />
             <Route path="/revisoes" element={<MinhasRevisoes />} />

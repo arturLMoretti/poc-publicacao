@@ -2,7 +2,8 @@
 // fixas. O editor tria, convida e decide daqui (FL-006, FL-007); o revisor abre o parecer; autor e editor leem
 // os pareceres depois da decisão (RF-012). Na revisão pelo autor, ele prepara a nova versão e a carta (RF-013); com
 // duas versões ou mais, todos comparam as versões e leem as cartas de resposta (RF-004, RF-027). Depois de publicado,
-// o editor corrige ou retrata e autor e editor abrem a retirada (RF-023, RF-033).
+// o editor corrige ou retrata, autor e editor abrem a retirada e o autor gera o cartão de divulgação (RF-023, RF-025,
+// RF-033).
 import { Link, useLocation, useParams } from 'react-router'
 import { manuscrito as esquemaManuscrito, type Manuscrito } from '@poc/compartilhado/manuscritos.ts'
 import { caminhoDoRegistro, codigoDe } from '@poc/compartilhado/publicacoes.ts'
@@ -62,7 +63,8 @@ function LinhaRegistro({ sufixo }: { sufixo: string | null }) {
   )
 }
 
-// Depois de publicado (RF-023, RF-033): o editor corrige ou retrata; autor e editor abrem o pedido de retirada.
+// Depois de publicado (RF-023, RF-025, RF-033): o editor corrige ou retrata; autor e editor abrem o pedido de
+// retirada; o autor gera o cartão de divulgação.
 function AcoesDaPublicacao({ m }: { m: Manuscrito }) {
   if (!m.registro || (m.meuPapel !== 'editor' && m.meuPapel !== 'autor')) return null
   return (
@@ -70,6 +72,7 @@ function AcoesDaPublicacao({ m }: { m: Manuscrito }) {
       {m.meuPapel === 'editor' && <Link to={`/m/${m.id}/corrigir`} className="underline">Corrigir a publicação</Link>}
       {m.meuPapel === 'editor' && <Link to={`/m/${m.id}/retratar`} className="underline">Retratar</Link>}
       <Link to={`/m/${m.id}/retirada`} className="underline">{m.meuPapel === 'editor' ? 'Pedido de retirada' : 'Retirada'}</Link>
+      {m.meuPapel === 'autor' && <Link to={`/m/${m.id}/cartao`} className="underline">Cartão de divulgação</Link>}
     </div>
   )
 }
