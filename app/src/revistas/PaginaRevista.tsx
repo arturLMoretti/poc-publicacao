@@ -3,9 +3,22 @@ import { Link, useParams } from 'react-router'
 import { caminhoDaRevista } from '@poc/compartilhado/publicacoes.ts'
 import { revista as esquemaRevista, type Revista } from '@poc/compartilhado/revistas.ts'
 import { buttonVariants } from '@/components/ui/button'
+import { useSessao } from '@/conta/sessao'
 import { dataCurta, EstadoDaLista, useLista } from '@/gestao/lista'
 import { nomeLicenca, ROTULOS_PRAZO } from './campos'
 import { MembrosDaRevista } from './MembrosDaRevista'
+
+// Painel para os editores; métricas para os editores e o admin (matriz do TRD).
+function LinksDaGestao({ revista }: { revista: Revista }) {
+  const { eu } = useSessao()
+  const base = `/r/${encodeURIComponent(revista.sigla)}`
+  return (
+    <>
+      {revista.souEditor && <Link to={`${base}/painel`} className="block underline">Painel dos manuscritos</Link>}
+      {(revista.souEditor || eu?.papel === 'admin') && <Link to={`${base}/metricas`} className="block underline">Métricas de uso</Link>}
+    </>
+  )
+}
 
 export function PaginaRevista() {
   const { sigla = '' } = useParams()
@@ -25,9 +38,7 @@ export function PaginaRevista() {
           Submeter manuscrito
         </Link>
       )}
-      {revista.souEditor && (
-        <Link to={`/r/${encodeURIComponent(revista.sigla)}/painel`} className="block underline">Painel dos manuscritos</Link>
-      )}
+      <LinksDaGestao revista={revista} />
       <a href={caminhoDaRevista(revista.sigla)} className="block underline">Página pública da revista, aberta a qualquer pessoa</a>
       {revista.descricao && <p className="whitespace-pre-line">{revista.descricao}</p>}
       <Detalhes revista={revista} />

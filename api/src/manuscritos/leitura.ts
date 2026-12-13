@@ -7,6 +7,7 @@ import type { Banco } from '../banco.ts'
 import { ErroApi } from '../erros.ts'
 import { abrirManuscrito, type LinhaManuscrito, type PapelNoManuscrito } from './acesso.ts'
 import { lerRascunho } from './rascunho.ts'
+import { podeResponderTransparencia } from '../metricas/transparencia.ts'
 
 type Etapa = ManuscritoResumo['etapa']
 type Resumivel = Pick<LinhaManuscrito, 'id' | 'titulo' | 'revista_sigla' | 'revista_nome' | 'etapa' | 'etapa_desde' | 'prazo_em' | 'versao_atual' | 'updated_at'>
@@ -95,6 +96,7 @@ export async function lerManuscrito(banco: Banco, usuario: Usuario, id: string):
     versoes: versoes.map((v) => ({ numero: v.numero, criadaEm: v.created_at.toISOString() })),
     eventos: await eventosVisiveis(banco, id, { papel, numeroRevisor }),
     registro: await registroDe(banco, id),
+    perguntarTransparencia: papel === 'autor' && podeResponderTransparencia(m),
   }
 }
 

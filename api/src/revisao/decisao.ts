@@ -11,6 +11,7 @@ import { fecharConvite } from './convites.ts'
 import { emDias, mudarEtapa } from './etapas.ts'
 import { atendimentosDe } from './conferencia.ts'
 import { pontosDe } from './parecer.ts'
+import { contar } from '../metricas/contar.ts'
 
 type Leitor = Banco | Transacao
 type Recomendacao = ParecerLiberado['recomendacao']
@@ -176,6 +177,7 @@ export async function decidir(trx: Transacao, usuario: Usuario, id: string, pedi
     .where('id', '=', rodada.id)
     .execute()
   await mudarEtapa(trx, m, etapa, prazo)
+  await contar(trx, { tipo: 'decisao_tomada', revistaId: m.revista_id, detalhe: pedido.decisao }, agora)
   await registrarEvento(trx, id, { tipo: 'decisao_editor', papel: 'editor', ator: usuario.id, visivelPara: ['autor', 'editor', 'revisor'], rodada: rodada.numero, versao: rodada.versao })
   await avisarAutores(trx, m, 'decisao_editor', `'${resumir(m.titulo)}' ${TEXTO_DA_DECISAO.get(pedido.decisao) ?? ''}. Leia a decisão e os pareceres.`)
 }

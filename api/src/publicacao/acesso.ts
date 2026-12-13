@@ -11,7 +11,7 @@ function consultaPublicacao(trx: Transacao) {
     .selectFrom('publicacoes as p')
     .innerJoin('registros as r', 'r.id', 'p.registro_id')
     .innerJoin('versoes_publicadas as vp', (j) => j.onRef('vp.publicacao_id', '=', 'p.id').onRef('vp.numero', '=', 'p.versao_publicada_atual'))
-    .select(['p.id', 'p.manuscrito_id', 'p.situacao', 'p.versao_publicada_atual', 'r.sufixo', 'vp.titulo'])
+    .select(['p.id', 'p.manuscrito_id', 'p.revista_id', 'p.registro_id', 'p.situacao', 'p.versao_publicada_atual', 'r.sufixo', 'vp.titulo'])
 }
 
 async function manuscritoDa(trx: Transacao, sufixo: string) {

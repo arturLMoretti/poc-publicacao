@@ -70,3 +70,53 @@ describe('compartilhar', () => {
     expect(aviso()).toBe('Link copiado.')
   })
 })
+
+// Métricas sem cookie (ADR-008): o script só manda o registro, o formato e o canal.
+describe('contagem de cópias e compartilhamentos', () => {
+  const COM_REGISTRO = `<p id="cit-apa">FICTÍCIA, A. Título.</p><button data-copiar="cit-apa" data-mensagem="Citação copiada." data-registro="2026.00042" data-formato="apa" hidden>Copiar</button>
+<span id="endereco">https://app.teste/REQ/2026.00042</span><button id="compartilhar" data-titulo="Título fictício" data-registro="2026.00042" hidden>Compartilhar</button>
+<p id="aviso"></p>`
+  const corpos = (fetch: ReturnType<typeof vi.fn>) => fetch.mock.calls.map((c) => JSON.parse(String((c[1] as RequestInit).body)) as unknown)
+
+  beforeEach(() => {
+    document.body.innerHTML = COM_REGISTRO
+  })
+
+  it('copiar a citação conta o formato; cópia que falha não conta', async () => {
+    const fetch = vi.fn(() => Promise.resolve(new Response(null, { status: 204 })))
+    vi.stubGlobal('fetch', fetch)
+    Object.defineProperty(navigator, 'clipboard', { value: { writeText: vi.fn(() => Promise.resolve()) }, configurable: true })
+    rodar()
+    botao('[data-copiar]').click()
+    await esperar()
+    expect(fetch).toHaveBeenCalledWith('/api/publico/metricas', expect.objectContaining({ method: 'POST', keepalive: true }))
+    expect(corpos(fetch)).toEqual([{ evento: 'citacao_copiada', registro: '2026.00042', detalhe: 'apa' }])
+
+    Object.defineProperty(navigator, 'clipboard', { value: { writeText: () => Promise.reject(new Error('negado')) }, configurable: true })
+    botao('[data-copiar]').click()
+    await esperar()
+    expect(fetch).toHaveBeenCalledTimes(1)
+  })
+
+  it('compartilhar pelo menu conta "menu"; pelo copiar, "copiar"; cancelar o menu não conta', async () => {
+    const fetch = vi.fn(() => Promise.reject(new Error('sem rede')))
+    vi.stubGlobal('fetch', fetch)
+    let cancelar = false
+    Object.defineProperty(navigator, 'share', { value: vi.fn(() => (cancelar ? Promise.reject(new Error('cancelado')) : Promise.resolve())), configurable: true })
+    rodar()
+    botao('#compartilhar').click()
+    await esperar()
+    cancelar = true
+    botao('#compartilhar').click()
+    await esperar()
+    expect(corpos(fetch)).toEqual([{ evento: 'link_compartilhado', registro: '2026.00042', detalhe: 'menu' }])
+
+    Object.defineProperty(navigator, 'share', { value: undefined, configurable: true })
+    Object.defineProperty(navigator, 'clipboard', { value: { writeText: vi.fn(() => Promise.resolve()) }, configurable: true })
+    document.body.innerHTML = COM_REGISTRO
+    rodar()
+    botao('#compartilhar').click()
+    await esperar()
+    expect(corpos(fetch).at(-1)).toEqual({ evento: 'link_compartilhado', registro: '2026.00042', detalhe: 'copiar' })
+  })
+})

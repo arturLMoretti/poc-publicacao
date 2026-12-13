@@ -1,6 +1,7 @@
 // Rotas do app. Cada lote acrescenta as telas que cria (plano de implementação, docs/07-plano-implementacao.md).
 // Entrar, aceitar convite e trocar senha por link ficam fora da porta de sessão; o resto exige sessão.
 import { Route, Routes } from 'react-router'
+import { Atividade } from './atividade/Atividade'
 import { Cartas } from './carta/Cartas'
 import { Reenviar } from './carta/Reenviar'
 import { Comparar } from './comparar/Comparar'
@@ -15,6 +16,7 @@ import { Gestao } from './gestao/Gestao'
 import { Inicio } from './Inicio'
 import { EditarRascunho } from './manuscritos/EditarRascunho'
 import { MeusManuscritos } from './manuscritos/MeusManuscritos'
+import { Metricas } from './metricas/Metricas'
 import { PaginaManuscrito } from './manuscritos/PaginaManuscrito'
 import { Corrigir } from './publicacao/Corrigir'
 import { Publicar } from './publicacao/Publicar'
@@ -42,6 +44,7 @@ export function Rotas() {
           <Route element={<Shell />}>
             <Route index element={<Inicio />} />
             <Route path="/conta" element={<MinhaConta />} />
+            <Route path="/atividade" element={<Atividade />} />
             <Route path={CAMINHO_SEGUNDO_FATOR} element={<LigarSegundoFator />} />
             <Route path="/revistas" element={<Revistas />} />
             <Route path="/r/:sigla" element={<PaginaRevista />} />
@@ -60,6 +63,7 @@ export function Rotas() {
             <Route path="/m/:id/retratar" element={<Retratar />} />
             <Route path="/m/:id/retirada" element={<Retirada />} />
             <Route path="/r/:sigla/painel" element={<Painel />} />
+            <Route path="/r/:sigla/metricas" element={<Metricas />} />
             <Route path="/revisoes" element={<MinhasRevisoes />} />
             <Route path="/revisoes/:cid" element={<ResponderConvite />} />
             <Route element={<ExigeAdmin />}>

@@ -3,6 +3,7 @@
 import type { Etapa } from '@poc/compartilhado/manuscritos.ts'
 import type { Transacao } from '../banco.ts'
 import { ErroApi } from '../erros.ts'
+import { contar } from '../metricas/contar.ts'
 
 export const TRANSICOES = new Map<Etapa, readonly Etapa[]>([
   ['rascunho', ['submetido']],
@@ -24,7 +25,13 @@ export async function mudarEtapa(trx: Transacao, m: { id: string; etapa: string 
   if (!podeMudar(m.etapa as Etapa, para)) {
     throw new ErroApi('conflito', [{ campo: 'etapa', mensagem: 'O manuscrito não está numa etapa que permita esta ação.' }])
   }
-  await trx.updateTable('manuscritos').set({ etapa: para, etapa_desde: agora, prazo_em: prazo, updated_at: agora }).where('id', '=', m.id).execute()
+  const { revista_id } = await trx
+    .updateTable('manuscritos')
+    .set({ etapa: para, etapa_desde: agora, prazo_em: prazo, updated_at: agora })
+    .where('id', '=', m.id)
+    .returning('revista_id')
+    .executeTakeFirstOrThrow()
+  await contar(trx, { tipo: 'etapa_mudou', revistaId: revista_id, detalhe: `${m.etapa}>${para}` }, agora)
   m.etapa = para
 }
 

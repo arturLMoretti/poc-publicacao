@@ -1,13 +1,22 @@
 // Sobe a API. Em produção roda com `node src/index.ts` (Node 24 remove os tipos sozinho).
 import { criarBanco } from './banco.ts'
 import { lerConfig } from './config.ts'
+import { agendarRotina } from './rotina/agendador.ts'
+import { rodarRotinaDiaria } from './rotina/diaria.ts'
 import { criarServidor } from './servidor.ts'
 
 const config = lerConfig(process.env)
 const banco = criarBanco(config.DATABASE_URL)
 const app = await criarServidor({ config, banco })
 
+// Só contagens no log, nunca quem recebeu o aviso (AM-022).
+const pararRotina = agendarRotina(
+  async () => app.log.info({ rotina: await rodarRotinaDiaria(banco) }, 'rotina diária'),
+  (erro) => app.log.error({ err: erro }, 'rotina diária falhou'),
+)
+
 const encerrar = async () => {
+  pararRotina()
   await app.close()
   await banco.destroy()
   process.exit(0)

@@ -8,6 +8,7 @@ import type { Transacao } from '../banco.ts'
 import { ErroApi } from '../erros.ts'
 import { abrirComoAutor, type LinhaManuscrito } from './acesso.ts'
 import { lerRascunho, revistaEncerrada } from './rascunho.ts'
+import { contar } from '../metricas/contar.ts'
 
 const DIA_MS = 24 * 60 * 60 * 1000
 
@@ -121,4 +122,5 @@ export async function submeter(trx: Transacao, usuario: Usuario, id: string) {
     .execute()
   await registrarEventos(trx, m, usuario.id, agora)
   await avisarEditores(trx, m, usuario.id)
+  await contar(trx, { tipo: 'manuscrito_submetido', revistaId: m.revista_id }, agora)
 }
