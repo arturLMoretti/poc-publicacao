@@ -19,7 +19,7 @@ App web para uma revista científica com revisão por pares e registro permanent
 
 | Camada | Tecnologia e versão |
 | --- | --- |
-| Servidor | Oracle Cloud Always Free, São Paulo; Oracle Linux 9 Arm; Docker Compose; Caddy 2.11 |
+| Servidor | Oracle Cloud Always Free, US East (Ashburn); Oracle Linux 9 Arm; Docker Compose; Caddy 2.11 |
 | API | Node.js 24, TypeScript estrito, Fastify 5.12, @fastify/cookie 11.1, @fastify/rate-limit 11.3 |
 | Validação | zod 4.6, o mesmo esquema no app e na API |
 | Banco | PostgreSQL 18, Kysely 0.29 com driver pg 8.23, migrações Kysely |

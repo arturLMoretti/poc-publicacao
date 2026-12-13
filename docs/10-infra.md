@@ -8,7 +8,7 @@ Os cliques no console e os comandos na VM são seus. Os scripts ficam em `infra/
 
 ## 1. Resumo
 
-Duas VMs Arm iguais em São Paulo, homologação primeiro e produção depois. Cada uma roda Caddy, API e PostgreSQL com Docker Compose (`infra/oracle/compose.yml`). O acesso de administração é só pelo OCI Bastion; da internet, só as portas 80 e 443 respondem. Os segredos ficam no OCI Vault, e a VM lê só os do seu ambiente. Na produção, o banco fica num volume em bloco, com cópia noturna criptografada com a sua chave para o Object Storage e cópia semanal do volume.
+Duas VMs Arm iguais na região US East (Ashburn, `us-ashburn-1`), a região de origem da conta, homologação primeiro e produção depois. Cada uma roda Caddy, API e PostgreSQL com Docker Compose (`infra/oracle/compose.yml`). O acesso de administração é só pelo OCI Bastion; da internet, só as portas 80 e 443 respondem. Os segredos ficam no OCI Vault, e a VM lê só os do seu ambiente. Na produção, o banco fica num volume em bloco, com cópia noturna criptografada com a sua chave para o Object Storage e cópia semanal do volume.
 
 ## 2. Custo
 
@@ -45,9 +45,13 @@ Ao passar a conta para pagamento conforme o uso, a Oracle pode fazer uma verific
 
 O ADR-009 diz que a imagem é montada no seu computador e enviada por ssh. Esta proposta monta as imagens na própria VM, a partir do código do GitHub, porque o repositório é público, as imagens base têm versão Arm e assim nada precisa atravessar o Bastion além do comando. O `publicar.sh` só aceita commit que já está no `main` com o CI todo verde. Decidido pelo responsável em 13/12/2026: montar na VM.
 
+## 4a. Mudança de região
+
+O TRD previa São Paulo. A região de origem da conta Oracle é a US East (Ashburn), e as VMs Arm só são grátis na região de origem, então tudo fica lá. Decidido pelo responsável em 13/12/2026. Com isso, os dados pessoais passam a ficar nos Estados Unidos, o que é transferência internacional pela LGPD (art. 33) e precisa estar registrado antes de entrarem dados reais na produção (ver o ponto em aberto na §8). A homologação só tem dados fictícios.
+
 ## 5. Passo a passo
 
-Cada passo diz onde fica no console. Os nomes de menu são os do console em inglês.
+Tudo é criado na região US East (Ashburn), que é a de origem da conta: as VMs Arm só são grátis na região de origem. Confira a região no alto do console antes de cada passo. Cada passo diz onde fica no console. Os nomes de menu são os do console em inglês.
 
 ### Parte A · Conta (uma vez)
 
@@ -159,7 +163,7 @@ sudo /opt/req/app/infra/oracle/preparar-volume.sh
 ```
 Allow dynamic-group 'Default'/'req-prod' to read secret-bundles in compartment poc-publicacao where target.secret.name = /prod-*/
 Allow dynamic-group 'Default'/'req-prod' to manage objects in compartment poc-publicacao where all {target.bucket.name = 'req-copias-prod', request.permission = 'OBJECT_CREATE'}
-Allow service objectstorage-sa-saopaulo-1 to manage object-family in compartment poc-publicacao
+Allow service objectstorage-us-ashburn-1 to manage object-family in compartment poc-publicacao
 ```
 
 A segunda linha deixa a VM só criar cópias: ela não lê, não lista e não apaga (AM-025). A terceira deixa a própria Oracle apagar as cópias com mais de 30 dias.
@@ -213,5 +217,7 @@ Ficam para uma etapa seguinte, porque nada aqui depende deles para subir:
 
 - **Teste de restauração:** a segurança §6 pede restaurar a cópia na homologação todo mês, mas o AM-026 diz que a homologação nunca recebe cópia de produção. Esta versão faz só a conferência do passo 17, que abre a cópia sem gravar dados em lugar nenhum. A decisão entre as duas regras é sua.
 - **Ociosidade:** a Oracle pode recuperar VM grátis com CPU, rede e memória abaixo de 20% por 7 dias. A documentação não diz se isso vale para conta com pagamento conforme o uso. Se a Oracle avisar, a saída é manter a VM com mais uso.
+- **Dados fora do Brasil:** com a região US East, contas, manuscritos, pareceres, logs e cópias ficam nos Estados Unidos. Antes de dados reais na produção, registrar a transferência internacional (LGPD art. 33) e levar ao jurídico junto com a retirada (P4). A decisão de seguir assim ou mudar é sua.
+- **Capacidade de VM Arm:** a US East costuma ficar sem A1 livre por períodos. Se a criação falhar com "Out of host capacity", tente outro domínio de disponibilidade (AD-1, AD-2 ou AD-3) ou mais tarde.
 - **IP reservado:** o limite de IPs reservados aparece só no console da sua conta (passo 7).
 - **Segredos no disco da VM:** os valores ficam em `/run/req` (memória) e também na configuração dos contêineres, que só o root lê. Isso fica aceito para a POC.
