@@ -258,9 +258,10 @@ describe('parecer e pontos (RF-010, RF-011)', () => {
   it('quem não é revisor do manuscrito não escreve parecer', async () => {
     const c = await cenario()
     await convidar(c, c.r1)
-    for (const p of [c.r1, c.autor, c.editor]) {
+    for (const p of [c.r1, c.autor, c.editor, await membro(), admin]) {
       expect((await pedir(p.cookie, 'GET', `/api/manuscritos/${c.id}/parecer`)).statusCode).toBe(404)
       expect((await pedir(p.cookie, 'PUT', `/api/manuscritos/${c.id}/parecer`, parecerCompleto)).statusCode).toBe(404)
+      expect((await pedir(p.cookie, 'POST', `/api/manuscritos/${c.id}/parecer/entregar`)).statusCode).toBe(404)
     }
   })
 })

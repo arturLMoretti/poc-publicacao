@@ -30,7 +30,7 @@ afterEach(() => {
   vi.useRealTimers()
 })
 
-const { mensagens, etapaDe, avisosDe, cenario, aceitar, entregue } = ajudantesDeRevisao(() => ({ app, banco, dono, admin, pedir }))
+const { membro, mensagens, etapaDe, avisosDe, cenario, aceitar, entregue } = ajudantesDeRevisao(() => ({ app, banco, dono, admin, pedir }))
 
 type Json = Record<string, unknown>
 type Carta = { pontos: { rotulo: string; resposta: Json | null }[]; avisos: { tipo: string; mensagem: string; ponto: string | null }[]; prazoRespostaEm: string | null; decisao: string }
@@ -178,6 +178,15 @@ describe('reenvio e checagens (RF-013, RF-014)', () => {
     const enviada = await dono.selectFrom('cartas_resposta as c').innerJoin('rodadas as r', 'r.id', 'c.rodada_id').select(['c.id']).where('r.manuscrito_id', '=', c.id).executeTakeFirstOrThrow()
     await expect(dono.updateTable('cartas_resposta').set({ avisos_ignorados: '[]' }).where('id', '=', enviada.id).execute()).rejects.toThrow(/carta enviada não muda/)
     await expect(dono.updateTable('respostas_ponto').set({ texto: 'Outro.' }).where('carta_id', '=', enviada.id).execute()).rejects.toThrow(/resposta de carta enviada não muda/)
+  })
+
+  it('só o autor guarda a carta e reenvia; editor, revisor, outro membro e admin não (matriz do TRD)', async () => {
+    const c = await decidido()
+    for (const p of [c.editor, c.r1, await membro(), admin]) {
+      expect((await pedir(p.cookie, 'PUT', `/api/manuscritos/${c.id}/carta`, { texto: textoNovo(), respostas: [] })).statusCode).toBe(404)
+      expect((await pedir(p.cookie, 'POST', `/api/manuscritos/${c.id}/versoes`, { resumoMudancas: 'Fictício.', confirmarAvisos: true })).statusCode).toBe(404)
+    }
+    expect(await etapaDe(c.id)).toBe('revisao_autor')
   })
 
   it('fora de "Revisão do autor" a carta não abre', async () => {
