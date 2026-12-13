@@ -205,12 +205,12 @@ describe('rotina diária', () => {
     expect((await avisosDe(ana.id)).map((a) => a.texto).sort()).toEqual(['Lido há 10 dias.', 'Não lido há 200 dias.'])
   })
 
-  it('roda lembretes, retiradas e a guarda dos avisos e devolve só contagens', async () => {
+  it('roda lembretes, retiradas, a guarda dos avisos e as exportações e devolve só contagens', async () => {
     const c = await cenario()
     const cid = await convidar(c, c.r1)
     await dono.updateTable('convites_revisao').set({ prazo_aceite_em: emDias(2) }).where('id', '=', cid).execute()
     const resultado = await rodarRotinaDiaria(banco)
-    expect(Object.keys(resultado).sort()).toEqual(['atrasados', 'avisosApagados', 'lembretes', 'prontos'])
+    expect(Object.keys(resultado).sort()).toEqual(['atrasados', 'avisosApagados', 'exportacoesApagadas', 'exportacoesGeradas', 'lembretes', 'prontos'])
     expect(resultado.lembretes).toBeGreaterThanOrEqual(1)
     expect((await lembretesDe(c.r1.id)).map((a) => a.tipo)).toEqual(['lembrete_aceite'])
   })
