@@ -9,6 +9,7 @@ import { abrirComoEditor, abrirManuscrito, type LinhaManuscrito } from '../manus
 import { avisarAutores, contarEntregues, convitesEmAberto, registrarEvento, resumir, rodadaAberta } from './comum.ts'
 import { fecharConvite } from './convites.ts'
 import { emDias, mudarEtapa } from './etapas.ts'
+import { atendimentosDe } from './conferencia.ts'
 import { pontosDe } from './parecer.ts'
 
 type Leitor = Banco | Transacao
@@ -32,7 +33,9 @@ async function pareceresEntregues(banco: Leitor, rodadaId: string) {
 type LinhaParecer = Awaited<ReturnType<typeof pareceresEntregues>>[number]
 
 async function liberados(banco: Leitor, linhas: LinhaParecer[]) {
-  const pontos = await pontosDe(banco, linhas.map((l) => l.id))
+  const ids = linhas.map((l) => l.id)
+  const pontos = await pontosDe(banco, ids)
+  const atendimentos = await atendimentosDe(banco, ids)
   return linhas.map((l) => ({
     linha: l,
     parecer: {
@@ -43,6 +46,7 @@ async function liberados(banco: Leitor, linhas: LinhaParecer[]) {
       pontosFortes: l.pontos_fortes,
       recomendacao: l.recomendacao as Recomendacao,
       pontos: pontos.filter((p) => p.parecerId === l.id).map(({ parecerId: _, ...p }) => p),
+      atendimentos: atendimentos.filter((a) => a.parecerId === l.id).map(({ parecerId: _, ...a }) => a),
     } satisfies ParecerLiberado,
   }))
 }

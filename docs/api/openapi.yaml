@@ -3486,6 +3486,24 @@ paths:
                                   - texto
                                   - versao
                                 additionalProperties: false
+                            atendimentos:
+                              default: []
+                              type: array
+                              items:
+                                type: object
+                                properties:
+                                  rotulo:
+                                    type: string
+                                  marca:
+                                    type: string
+                                    enum:
+                                      - atendido
+                                      - parcial
+                                      - nao_atendido
+                                required:
+                                  - rotulo
+                                  - marca
+                                additionalProperties: false
                             notaEditor:
                               nullable: true
                               type: string
@@ -3501,6 +3519,7 @@ paths:
                             - pontosFortes
                             - recomendacao
                             - pontos
+                            - atendimentos
                             - notaEditor
                             - entregueEm
                           additionalProperties: false
@@ -3715,6 +3734,24 @@ paths:
                                   - texto
                                   - versao
                                 additionalProperties: false
+                            atendimentos:
+                              default: []
+                              type: array
+                              items:
+                                type: object
+                                properties:
+                                  rotulo:
+                                    type: string
+                                  marca:
+                                    type: string
+                                    enum:
+                                      - atendido
+                                      - parcial
+                                      - nao_atendido
+                                required:
+                                  - rotulo
+                                  - marca
+                                additionalProperties: false
                             notaEditor:
                               nullable: true
                               type: string
@@ -3730,6 +3767,7 @@ paths:
                             - pontosFortes
                             - recomendacao
                             - pontos
+                            - atendimentos
                             - notaEditor
                             - entregueEm
                           additionalProperties: false
@@ -3931,6 +3969,24 @@ paths:
                                   - texto
                                   - versao
                                 additionalProperties: false
+                            atendimentos:
+                              default: []
+                              type: array
+                              items:
+                                type: object
+                                properties:
+                                  rotulo:
+                                    type: string
+                                  marca:
+                                    type: string
+                                    enum:
+                                      - atendido
+                                      - parcial
+                                      - nao_atendido
+                                required:
+                                  - rotulo
+                                  - marca
+                                additionalProperties: false
                             notaEditor:
                               nullable: true
                               type: string
@@ -3946,6 +4002,7 @@ paths:
                             - pontosFortes
                             - recomendacao
                             - pontos
+                            - atendimentos
                             - notaEditor
                             - entregueEm
                           additionalProperties: false
@@ -4657,6 +4714,115 @@ paths:
                         - texto
                         - versao
                       additionalProperties: false
+                  conferencia:
+                    default: null
+                    nullable: true
+                    type: object
+                    properties:
+                      versaoAnterior:
+                        type: integer
+                        minimum: -9007199254740991
+                        maximum: 9007199254740991
+                      secoes:
+                        type: array
+                        items:
+                          type: object
+                          properties:
+                            chave:
+                              type: string
+                            titulo:
+                              type: string
+                            mudou:
+                              type: boolean
+                          required:
+                            - chave
+                            - titulo
+                            - mudou
+                          additionalProperties: false
+                      pontos:
+                        type: array
+                        items:
+                          type: object
+                          properties:
+                            rotulo:
+                              type: string
+                            numeroRevisor:
+                              type: integer
+                              minimum: -9007199254740991
+                              maximum: 9007199254740991
+                            numero:
+                              type: integer
+                              minimum: -9007199254740991
+                              maximum: 9007199254740991
+                            tipo:
+                              type: string
+                              enum:
+                                - maior
+                                - menor
+                                - duvida
+                                - elogio
+                            secao:
+                              type: string
+                            trecho:
+                              type: string
+                            texto:
+                              type: string
+                            versao:
+                              type: integer
+                              minimum: -9007199254740991
+                              maximum: 9007199254740991
+                            resposta:
+                              nullable: true
+                              type: object
+                              properties:
+                                acao:
+                                  type: string
+                                  enum:
+                                    - alterei
+                                    - discordo
+                                    - esclareci
+                                texto:
+                                  nullable: true
+                                  type: string
+                                secao:
+                                  nullable: true
+                                  type: string
+                                trecho:
+                                  nullable: true
+                                  type: string
+                              required:
+                                - acao
+                                - texto
+                                - secao
+                                - trecho
+                              additionalProperties: false
+                            marca:
+                              nullable: true
+                              type: string
+                              enum:
+                                - atendido
+                                - parcial
+                                - nao_atendido
+                            trechoMudou:
+                              type: boolean
+                          required:
+                            - rotulo
+                            - numeroRevisor
+                            - numero
+                            - tipo
+                            - secao
+                            - trecho
+                            - texto
+                            - versao
+                            - resposta
+                            - marca
+                            - trechoMudou
+                          additionalProperties: false
+                    required:
+                      - versaoAnterior
+                      - secoes
+                      - pontos
+                    additionalProperties: false
                 required:
                   - resumoTrabalho
                   - pontosMaiores
@@ -4672,6 +4838,7 @@ paths:
                   - prazoParecerEm
                   - manuscrito
                   - pontos
+                  - conferencia
                 additionalProperties: false
     put:
       summary: Guarda o rascunho do parecer (revisor, antes da entrega)
@@ -4840,6 +5007,115 @@ paths:
                         - texto
                         - versao
                       additionalProperties: false
+                  conferencia:
+                    default: null
+                    nullable: true
+                    type: object
+                    properties:
+                      versaoAnterior:
+                        type: integer
+                        minimum: -9007199254740991
+                        maximum: 9007199254740991
+                      secoes:
+                        type: array
+                        items:
+                          type: object
+                          properties:
+                            chave:
+                              type: string
+                            titulo:
+                              type: string
+                            mudou:
+                              type: boolean
+                          required:
+                            - chave
+                            - titulo
+                            - mudou
+                          additionalProperties: false
+                      pontos:
+                        type: array
+                        items:
+                          type: object
+                          properties:
+                            rotulo:
+                              type: string
+                            numeroRevisor:
+                              type: integer
+                              minimum: -9007199254740991
+                              maximum: 9007199254740991
+                            numero:
+                              type: integer
+                              minimum: -9007199254740991
+                              maximum: 9007199254740991
+                            tipo:
+                              type: string
+                              enum:
+                                - maior
+                                - menor
+                                - duvida
+                                - elogio
+                            secao:
+                              type: string
+                            trecho:
+                              type: string
+                            texto:
+                              type: string
+                            versao:
+                              type: integer
+                              minimum: -9007199254740991
+                              maximum: 9007199254740991
+                            resposta:
+                              nullable: true
+                              type: object
+                              properties:
+                                acao:
+                                  type: string
+                                  enum:
+                                    - alterei
+                                    - discordo
+                                    - esclareci
+                                texto:
+                                  nullable: true
+                                  type: string
+                                secao:
+                                  nullable: true
+                                  type: string
+                                trecho:
+                                  nullable: true
+                                  type: string
+                              required:
+                                - acao
+                                - texto
+                                - secao
+                                - trecho
+                              additionalProperties: false
+                            marca:
+                              nullable: true
+                              type: string
+                              enum:
+                                - atendido
+                                - parcial
+                                - nao_atendido
+                            trechoMudou:
+                              type: boolean
+                          required:
+                            - rotulo
+                            - numeroRevisor
+                            - numero
+                            - tipo
+                            - secao
+                            - trecho
+                            - texto
+                            - versao
+                            - resposta
+                            - marca
+                            - trechoMudou
+                          additionalProperties: false
+                    required:
+                      - versaoAnterior
+                      - secoes
+                      - pontos
+                    additionalProperties: false
                 required:
                   - resumoTrabalho
                   - pontosMaiores
@@ -4855,6 +5131,7 @@ paths:
                   - prazoParecerEm
                   - manuscrito
                   - pontos
+                  - conferencia
                 additionalProperties: false
   /api/manuscritos/{id}/pontos:
     post:
@@ -5104,6 +5381,115 @@ paths:
                         - texto
                         - versao
                       additionalProperties: false
+                  conferencia:
+                    default: null
+                    nullable: true
+                    type: object
+                    properties:
+                      versaoAnterior:
+                        type: integer
+                        minimum: -9007199254740991
+                        maximum: 9007199254740991
+                      secoes:
+                        type: array
+                        items:
+                          type: object
+                          properties:
+                            chave:
+                              type: string
+                            titulo:
+                              type: string
+                            mudou:
+                              type: boolean
+                          required:
+                            - chave
+                            - titulo
+                            - mudou
+                          additionalProperties: false
+                      pontos:
+                        type: array
+                        items:
+                          type: object
+                          properties:
+                            rotulo:
+                              type: string
+                            numeroRevisor:
+                              type: integer
+                              minimum: -9007199254740991
+                              maximum: 9007199254740991
+                            numero:
+                              type: integer
+                              minimum: -9007199254740991
+                              maximum: 9007199254740991
+                            tipo:
+                              type: string
+                              enum:
+                                - maior
+                                - menor
+                                - duvida
+                                - elogio
+                            secao:
+                              type: string
+                            trecho:
+                              type: string
+                            texto:
+                              type: string
+                            versao:
+                              type: integer
+                              minimum: -9007199254740991
+                              maximum: 9007199254740991
+                            resposta:
+                              nullable: true
+                              type: object
+                              properties:
+                                acao:
+                                  type: string
+                                  enum:
+                                    - alterei
+                                    - discordo
+                                    - esclareci
+                                texto:
+                                  nullable: true
+                                  type: string
+                                secao:
+                                  nullable: true
+                                  type: string
+                                trecho:
+                                  nullable: true
+                                  type: string
+                              required:
+                                - acao
+                                - texto
+                                - secao
+                                - trecho
+                              additionalProperties: false
+                            marca:
+                              nullable: true
+                              type: string
+                              enum:
+                                - atendido
+                                - parcial
+                                - nao_atendido
+                            trechoMudou:
+                              type: boolean
+                          required:
+                            - rotulo
+                            - numeroRevisor
+                            - numero
+                            - tipo
+                            - secao
+                            - trecho
+                            - texto
+                            - versao
+                            - resposta
+                            - marca
+                            - trechoMudou
+                          additionalProperties: false
+                    required:
+                      - versaoAnterior
+                      - secoes
+                      - pontos
+                    additionalProperties: false
                 required:
                   - resumoTrabalho
                   - pontosMaiores
@@ -5119,6 +5505,7 @@ paths:
                   - prazoParecerEm
                   - manuscrito
                   - pontos
+                  - conferencia
                 additionalProperties: false
   /api/manuscritos/{id}/pareceres:
     get:
@@ -5234,6 +5621,24 @@ paths:
                                 - texto
                                 - versao
                               additionalProperties: false
+                          atendimentos:
+                            default: []
+                            type: array
+                            items:
+                              type: object
+                              properties:
+                                rotulo:
+                                  type: string
+                                marca:
+                                  type: string
+                                  enum:
+                                    - atendido
+                                    - parcial
+                                    - nao_atendido
+                              required:
+                                - rotulo
+                                - marca
+                              additionalProperties: false
                         required:
                           - numeroRevisor
                           - resumoTrabalho
@@ -5242,6 +5647,7 @@ paths:
                           - pontosFortes
                           - recomendacao
                           - pontos
+                          - atendimentos
                         additionalProperties: false
                   required:
                     - numero
@@ -5251,3 +5657,1217 @@ paths:
                     - decididaEm
                     - pareceres
                   additionalProperties: false
+  /api/manuscritos/{id}/carta:
+    get:
+      summary: A carta de resposta em edição, com os pontos e os avisos (autor, depois
+        de pedida a revisão)
+      tags: &a4
+        - segunda rodada
+      parameters:
+        - schema:
+            type: string
+            format: uuid
+            pattern: ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$
+          in: path
+          name: id
+          required: true
+      responses:
+        "200":
+          description: Default Response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  rodada:
+                    type: integer
+                    minimum: -9007199254740991
+                    maximum: 9007199254740991
+                  versao:
+                    type: integer
+                    minimum: -9007199254740991
+                    maximum: 9007199254740991
+                  decisao:
+                    type: string
+                    enum:
+                      - aceitar
+                      - revisao_menor
+                      - revisao_maior
+                      - recusar
+                  mensagem:
+                    type: string
+                  prazoRespostaEm:
+                    nullable: true
+                    type: string
+                    format: date-time
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                  texto:
+                    type: object
+                    properties:
+                      titulo:
+                        type: string
+                      resumo:
+                        nullable: true
+                        type: string
+                      palavrasChave:
+                        type: array
+                        items:
+                          type: string
+                      declaracaoConflito:
+                        nullable: true
+                        type: string
+                      resumoSimples:
+                        nullable: true
+                        type: string
+                      secoes:
+                        type: array
+                        items:
+                          type: object
+                          properties:
+                            chave:
+                              type: string
+                            titulo:
+                              type: string
+                            texto:
+                              type: string
+                          required:
+                            - chave
+                            - titulo
+                            - texto
+                          additionalProperties: false
+                    required:
+                      - titulo
+                      - resumo
+                      - palavrasChave
+                      - declaracaoConflito
+                      - resumoSimples
+                      - secoes
+                    additionalProperties: false
+                  secoesAnteriores:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        chave:
+                          type: string
+                        titulo:
+                          type: string
+                        texto:
+                          type: string
+                      required:
+                        - chave
+                        - titulo
+                        - texto
+                      additionalProperties: false
+                  pontos:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        rotulo:
+                          type: string
+                        numeroRevisor:
+                          type: integer
+                          minimum: -9007199254740991
+                          maximum: 9007199254740991
+                        numero:
+                          type: integer
+                          minimum: -9007199254740991
+                          maximum: 9007199254740991
+                        tipo:
+                          type: string
+                          enum:
+                            - maior
+                            - menor
+                            - duvida
+                            - elogio
+                        secao:
+                          type: string
+                        trecho:
+                          type: string
+                        texto:
+                          type: string
+                        versao:
+                          type: integer
+                          minimum: -9007199254740991
+                          maximum: 9007199254740991
+                        inicio:
+                          type: integer
+                          minimum: -9007199254740991
+                          maximum: 9007199254740991
+                        fim:
+                          type: integer
+                          minimum: -9007199254740991
+                          maximum: 9007199254740991
+                        resposta:
+                          nullable: true
+                          type: object
+                          properties:
+                            acao:
+                              type: string
+                              enum:
+                                - alterei
+                                - discordo
+                                - esclareci
+                            texto:
+                              nullable: true
+                              type: string
+                            secao:
+                              nullable: true
+                              type: string
+                            trecho:
+                              nullable: true
+                              type: string
+                          required:
+                            - acao
+                            - texto
+                            - secao
+                            - trecho
+                          additionalProperties: false
+                      required:
+                        - rotulo
+                        - numeroRevisor
+                        - numero
+                        - tipo
+                        - secao
+                        - trecho
+                        - texto
+                        - versao
+                        - inicio
+                        - fim
+                        - resposta
+                      additionalProperties: false
+                  rotulosAnteriores:
+                    type: array
+                    items:
+                      type: string
+                  avisos:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        tipo:
+                          type: string
+                          enum:
+                            - alterei_sem_mudanca
+                            - mesmo_trecho
+                            - sem_resposta
+                            - citacao_inexistente
+                            - mudanca_sem_ponto
+                        mensagem:
+                          type: string
+                        ponto:
+                          nullable: true
+                          type: string
+                        secao:
+                          nullable: true
+                          type: string
+                      required:
+                        - tipo
+                        - mensagem
+                        - ponto
+                        - secao
+                      additionalProperties: false
+                required:
+                  - rodada
+                  - versao
+                  - decisao
+                  - mensagem
+                  - prazoRespostaEm
+                  - texto
+                  - secoesAnteriores
+                  - pontos
+                  - rotulosAnteriores
+                  - avisos
+                additionalProperties: false
+    put:
+      summary: Guarda o texto da nova versão e as respostas aos pontos (autor)
+      tags: *a4
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                texto:
+                  type: object
+                  properties:
+                    titulo:
+                      type: string
+                      minLength: 1
+                      maxLength: 300
+                    resumo:
+                      nullable: true
+                      type: string
+                      maxLength: 3000
+                    palavrasChave:
+                      maxItems: 6
+                      type: array
+                      items:
+                        type: string
+                        minLength: 1
+                        maxLength: 60
+                    declaracaoConflito:
+                      nullable: true
+                      type: string
+                      maxLength: 1000
+                    resumoSimples:
+                      nullable: true
+                      type: string
+                      maxLength: 600
+                    secoes:
+                      maxItems: 6
+                      type: array
+                      items:
+                        type: object
+                        properties:
+                          chave:
+                            type: string
+                            enum:
+                              - introducao
+                              - metodos
+                              - resultados
+                              - conclusao
+                              - revisao
+                              - agradecimentos
+                          texto:
+                            type: string
+                            maxLength: 20000
+                        required:
+                          - chave
+                          - texto
+                  required:
+                    - titulo
+                    - resumo
+                    - palavrasChave
+                    - declaracaoConflito
+                    - resumoSimples
+                    - secoes
+                respostas:
+                  maxItems: 500
+                  type: array
+                  items:
+                    type: object
+                    properties:
+                      ponto:
+                        type: string
+                        pattern: ^R\d+\.\d+$
+                      acao:
+                        type: string
+                        enum:
+                          - alterei
+                          - discordo
+                          - esclareci
+                      texto:
+                        nullable: true
+                        type: string
+                        maxLength: 5000
+                      secao:
+                        nullable: true
+                        type: string
+                        enum:
+                          - introducao
+                          - metodos
+                          - resultados
+                          - conclusao
+                          - revisao
+                          - agradecimentos
+                      trecho:
+                        nullable: true
+                        type: string
+                        maxLength: 2000
+                    required:
+                      - ponto
+                      - acao
+                      - texto
+                      - secao
+                      - trecho
+              required:
+                - texto
+                - respostas
+      parameters:
+        - schema:
+            type: string
+            format: uuid
+            pattern: ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$
+          in: path
+          name: id
+          required: true
+      responses:
+        "200":
+          description: Default Response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  rodada:
+                    type: integer
+                    minimum: -9007199254740991
+                    maximum: 9007199254740991
+                  versao:
+                    type: integer
+                    minimum: -9007199254740991
+                    maximum: 9007199254740991
+                  decisao:
+                    type: string
+                    enum:
+                      - aceitar
+                      - revisao_menor
+                      - revisao_maior
+                      - recusar
+                  mensagem:
+                    type: string
+                  prazoRespostaEm:
+                    nullable: true
+                    type: string
+                    format: date-time
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                  texto:
+                    type: object
+                    properties:
+                      titulo:
+                        type: string
+                      resumo:
+                        nullable: true
+                        type: string
+                      palavrasChave:
+                        type: array
+                        items:
+                          type: string
+                      declaracaoConflito:
+                        nullable: true
+                        type: string
+                      resumoSimples:
+                        nullable: true
+                        type: string
+                      secoes:
+                        type: array
+                        items:
+                          type: object
+                          properties:
+                            chave:
+                              type: string
+                            titulo:
+                              type: string
+                            texto:
+                              type: string
+                          required:
+                            - chave
+                            - titulo
+                            - texto
+                          additionalProperties: false
+                    required:
+                      - titulo
+                      - resumo
+                      - palavrasChave
+                      - declaracaoConflito
+                      - resumoSimples
+                      - secoes
+                    additionalProperties: false
+                  secoesAnteriores:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        chave:
+                          type: string
+                        titulo:
+                          type: string
+                        texto:
+                          type: string
+                      required:
+                        - chave
+                        - titulo
+                        - texto
+                      additionalProperties: false
+                  pontos:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        rotulo:
+                          type: string
+                        numeroRevisor:
+                          type: integer
+                          minimum: -9007199254740991
+                          maximum: 9007199254740991
+                        numero:
+                          type: integer
+                          minimum: -9007199254740991
+                          maximum: 9007199254740991
+                        tipo:
+                          type: string
+                          enum:
+                            - maior
+                            - menor
+                            - duvida
+                            - elogio
+                        secao:
+                          type: string
+                        trecho:
+                          type: string
+                        texto:
+                          type: string
+                        versao:
+                          type: integer
+                          minimum: -9007199254740991
+                          maximum: 9007199254740991
+                        inicio:
+                          type: integer
+                          minimum: -9007199254740991
+                          maximum: 9007199254740991
+                        fim:
+                          type: integer
+                          minimum: -9007199254740991
+                          maximum: 9007199254740991
+                        resposta:
+                          nullable: true
+                          type: object
+                          properties:
+                            acao:
+                              type: string
+                              enum:
+                                - alterei
+                                - discordo
+                                - esclareci
+                            texto:
+                              nullable: true
+                              type: string
+                            secao:
+                              nullable: true
+                              type: string
+                            trecho:
+                              nullable: true
+                              type: string
+                          required:
+                            - acao
+                            - texto
+                            - secao
+                            - trecho
+                          additionalProperties: false
+                      required:
+                        - rotulo
+                        - numeroRevisor
+                        - numero
+                        - tipo
+                        - secao
+                        - trecho
+                        - texto
+                        - versao
+                        - inicio
+                        - fim
+                        - resposta
+                      additionalProperties: false
+                  rotulosAnteriores:
+                    type: array
+                    items:
+                      type: string
+                  avisos:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        tipo:
+                          type: string
+                          enum:
+                            - alterei_sem_mudanca
+                            - mesmo_trecho
+                            - sem_resposta
+                            - citacao_inexistente
+                            - mudanca_sem_ponto
+                        mensagem:
+                          type: string
+                        ponto:
+                          nullable: true
+                          type: string
+                        secao:
+                          nullable: true
+                          type: string
+                      required:
+                        - tipo
+                        - mensagem
+                        - ponto
+                        - secao
+                      additionalProperties: false
+                required:
+                  - rodada
+                  - versao
+                  - decisao
+                  - mensagem
+                  - prazoRespostaEm
+                  - texto
+                  - secoesAnteriores
+                  - pontos
+                  - rotulosAnteriores
+                  - avisos
+                additionalProperties: false
+  /api/manuscritos/{id}/versoes:
+    post:
+      summary: "Reenvia: cria a nova versão, envia a carta e abre a rodada seguinte
+        (autor)"
+      tags: *a4
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                resumoMudancas:
+                  type: string
+                  minLength: 1
+                  maxLength: 5000
+                confirmarAvisos:
+                  default: false
+                  type: boolean
+              required:
+                - resumoMudancas
+      parameters:
+        - schema:
+            type: string
+            format: uuid
+            pattern: ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$
+          in: path
+          name: id
+          required: true
+      responses:
+        "201":
+          description: Default Response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    type: string
+                    format: uuid
+                    pattern: ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$
+                  titulo:
+                    type: string
+                  revista:
+                    type: object
+                    properties:
+                      sigla:
+                        type: string
+                      nome:
+                        type: string
+                    required:
+                      - sigla
+                      - nome
+                    additionalProperties: false
+                  etapa:
+                    type: string
+                    enum:
+                      - rascunho
+                      - submetido
+                      - triagem
+                      - em_revisao
+                      - decisao_editor
+                      - revisao_autor
+                      - aceito
+                      - recusado
+                      - publicado
+                  etapaDesde:
+                    type: string
+                    format: date-time
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                  prazoEm:
+                    nullable: true
+                    type: string
+                    format: date-time
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                  versaoAtual:
+                    type: integer
+                    minimum: -9007199254740991
+                    maximum: 9007199254740991
+                  atualizadoEm:
+                    type: string
+                    format: date-time
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                  meuPapel:
+                    type: string
+                    enum:
+                      - autor
+                      - editor
+                      - revisor
+                  rascunho:
+                    nullable: true
+                    type: object
+                    properties:
+                      titulo:
+                        type: string
+                      resumo:
+                        nullable: true
+                        type: string
+                      palavrasChave:
+                        type: array
+                        items:
+                          type: string
+                      licenca:
+                        type: string
+                      declaracaoConflito:
+                        nullable: true
+                        type: string
+                      resumoSimples:
+                        nullable: true
+                        type: string
+                      secoes:
+                        type: array
+                        items:
+                          type: object
+                          properties:
+                            chave:
+                              type: string
+                            titulo:
+                              type: string
+                            texto:
+                              type: string
+                          required:
+                            - chave
+                            - titulo
+                            - texto
+                          additionalProperties: false
+                      autores:
+                        type: array
+                        items:
+                          type: object
+                          properties:
+                            nome:
+                              type: string
+                            afiliacao:
+                              nullable: true
+                              type: string
+                            orcid:
+                              nullable: true
+                              type: string
+                            eu:
+                              type: boolean
+                          required:
+                            - nome
+                            - afiliacao
+                            - orcid
+                            - eu
+                          additionalProperties: false
+                    required:
+                      - titulo
+                      - resumo
+                      - palavrasChave
+                      - licenca
+                      - declaracaoConflito
+                      - resumoSimples
+                      - secoes
+                      - autores
+                    additionalProperties: false
+                  cienciaDadosPublicosEm:
+                    nullable: true
+                    type: string
+                    format: date-time
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                  versoes:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        numero:
+                          type: integer
+                          minimum: -9007199254740991
+                          maximum: 9007199254740991
+                        criadaEm:
+                          type: string
+                          format: date-time
+                          pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                      required:
+                        - numero
+                        - criadaEm
+                      additionalProperties: false
+                  eventos:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: string
+                        tipo:
+                          type: string
+                          enum:
+                            - submetido
+                            - ciencia_dados_publicos
+                            - recebido_pelo_editor
+                            - recusado_na_triagem
+                            - enviado_para_revisao
+                            - revisor_convidado
+                            - convite_aceito
+                            - convite_recusado
+                            - convite_cancelado
+                            - convite_vencido
+                            - prazo_prorrogado
+                            - revisor_dispensado
+                            - parecer_entregue
+                            - decisao_editor
+                            - editor_trocado
+                            - reenviado
+                            - nova_versao_conferida
+                            - publicado
+                            - correcao_publicada
+                            - retratado
+                            - correcao_autoria_pedida
+                            - retirada_pedida
+                            - retirada_manifestacao
+                            - retirada_pronta_para_decisao
+                            - retirada_aceita
+                            - retirada_recusada
+                            - retirada_prazo_vencido
+                        papel:
+                          type: string
+                          enum:
+                            - autor
+                            - editor
+                            - revisor
+                            - admin
+                            - sistema
+                        numeroRevisor:
+                          nullable: true
+                          type: integer
+                          minimum: -9007199254740991
+                          maximum: 9007199254740991
+                        versao:
+                          nullable: true
+                          type: integer
+                          minimum: -9007199254740991
+                          maximum: 9007199254740991
+                        rodada:
+                          nullable: true
+                          type: integer
+                          minimum: -9007199254740991
+                          maximum: 9007199254740991
+                        motivo:
+                          nullable: true
+                          type: string
+                        em:
+                          type: string
+                          format: date-time
+                          pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                      required:
+                        - id
+                        - tipo
+                        - papel
+                        - numeroRevisor
+                        - versao
+                        - rodada
+                        - motivo
+                        - em
+                      additionalProperties: false
+                required:
+                  - id
+                  - titulo
+                  - revista
+                  - etapa
+                  - etapaDesde
+                  - prazoEm
+                  - versaoAtual
+                  - atualizadoEm
+                  - meuPapel
+                  - rascunho
+                  - cienciaDadosPublicosEm
+                  - versoes
+                  - eventos
+                additionalProperties: false
+  /api/manuscritos/{id}/cartas:
+    get:
+      summary: Cartas de resposta enviadas (autor e editor; o revisor da rodada
+        seguinte vê só os pontos dele)
+      tags: *a4
+      parameters:
+        - schema:
+            type: string
+            format: uuid
+            pattern: ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$
+          in: path
+          name: id
+          required: true
+      responses:
+        "200":
+          description: Default Response
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    rodada:
+                      type: integer
+                      minimum: -9007199254740991
+                      maximum: 9007199254740991
+                    versaoAnterior:
+                      type: integer
+                      minimum: -9007199254740991
+                      maximum: 9007199254740991
+                    versaoNova:
+                      type: integer
+                      minimum: -9007199254740991
+                      maximum: 9007199254740991
+                    enviadaEm:
+                      type: string
+                      format: date-time
+                      pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                    resumoMudancas:
+                      type: string
+                    avisosIgnorados:
+                      type: array
+                      items:
+                        type: string
+                    itens:
+                      type: array
+                      items:
+                        type: object
+                        properties:
+                          rotulo:
+                            type: string
+                          numeroRevisor:
+                            type: integer
+                            minimum: -9007199254740991
+                            maximum: 9007199254740991
+                          numero:
+                            type: integer
+                            minimum: -9007199254740991
+                            maximum: 9007199254740991
+                          tipo:
+                            type: string
+                            enum:
+                              - maior
+                              - menor
+                              - duvida
+                              - elogio
+                          secao:
+                            type: string
+                          trecho:
+                            type: string
+                          texto:
+                            type: string
+                          versao:
+                            type: integer
+                            minimum: -9007199254740991
+                            maximum: 9007199254740991
+                          resposta:
+                            nullable: true
+                            type: object
+                            properties:
+                              acao:
+                                type: string
+                                enum:
+                                  - alterei
+                                  - discordo
+                                  - esclareci
+                              texto:
+                                nullable: true
+                                type: string
+                              secao:
+                                nullable: true
+                                type: string
+                              trecho:
+                                nullable: true
+                                type: string
+                            required:
+                              - acao
+                              - texto
+                              - secao
+                              - trecho
+                            additionalProperties: false
+                        required:
+                          - rotulo
+                          - numeroRevisor
+                          - numero
+                          - tipo
+                          - secao
+                          - trecho
+                          - texto
+                          - versao
+                          - resposta
+                        additionalProperties: false
+                  required:
+                    - rodada
+                    - versaoAnterior
+                    - versaoNova
+                    - enviadaEm
+                    - resumoMudancas
+                    - avisosIgnorados
+                    - itens
+                  additionalProperties: false
+  /api/manuscritos/{id}/parecer/atendimentos/{numero}:
+    put:
+      summary: Marca o atendimento de um ponto da rodada anterior (revisor, antes da
+        entrega)
+      tags: *a4
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                marca:
+                  type: string
+                  enum:
+                    - atendido
+                    - parcial
+                    - nao_atendido
+              required:
+                - marca
+      parameters:
+        - schema:
+            type: string
+            format: uuid
+            pattern: ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$
+          in: path
+          name: id
+          required: true
+        - schema:
+            type: integer
+            minimum: 1
+            maximum: 100000
+          in: path
+          name: numero
+          required: true
+      responses:
+        "200":
+          description: Default Response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  resumoTrabalho:
+                    nullable: true
+                    type: string
+                  pontosMaiores:
+                    nullable: true
+                    type: string
+                  pontosMenores:
+                    nullable: true
+                    type: string
+                  pontosFortes:
+                    nullable: true
+                    type: string
+                  recomendacao:
+                    nullable: true
+                    type: string
+                    enum:
+                      - aceitar
+                      - revisao_menor
+                      - revisao_maior
+                      - recusar
+                  notaEditor:
+                    nullable: true
+                    type: string
+                  situacao:
+                    type: string
+                    enum:
+                      - rascunho
+                      - entregue
+                  entregueEm:
+                    nullable: true
+                    type: string
+                    format: date-time
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                  salvoEm:
+                    nullable: true
+                    type: string
+                    format: date-time
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                  numeroRevisor:
+                    type: integer
+                    minimum: -9007199254740991
+                    maximum: 9007199254740991
+                  versao:
+                    type: integer
+                    minimum: -9007199254740991
+                    maximum: 9007199254740991
+                  prazoParecerEm:
+                    nullable: true
+                    type: string
+                    format: date-time
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                  manuscrito:
+                    type: object
+                    properties:
+                      id:
+                        type: string
+                        format: uuid
+                        pattern: ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$
+                      titulo:
+                        type: string
+                    required:
+                      - id
+                      - titulo
+                    additionalProperties: false
+                  pontos:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        rotulo:
+                          type: string
+                        numeroRevisor:
+                          type: integer
+                          minimum: -9007199254740991
+                          maximum: 9007199254740991
+                        numero:
+                          type: integer
+                          minimum: -9007199254740991
+                          maximum: 9007199254740991
+                        tipo:
+                          type: string
+                          enum:
+                            - maior
+                            - menor
+                            - duvida
+                            - elogio
+                        secao:
+                          type: string
+                        trecho:
+                          type: string
+                        texto:
+                          type: string
+                        versao:
+                          type: integer
+                          minimum: -9007199254740991
+                          maximum: 9007199254740991
+                      required:
+                        - rotulo
+                        - numeroRevisor
+                        - numero
+                        - tipo
+                        - secao
+                        - trecho
+                        - texto
+                        - versao
+                      additionalProperties: false
+                  conferencia:
+                    default: null
+                    nullable: true
+                    type: object
+                    properties:
+                      versaoAnterior:
+                        type: integer
+                        minimum: -9007199254740991
+                        maximum: 9007199254740991
+                      secoes:
+                        type: array
+                        items:
+                          type: object
+                          properties:
+                            chave:
+                              type: string
+                            titulo:
+                              type: string
+                            mudou:
+                              type: boolean
+                          required:
+                            - chave
+                            - titulo
+                            - mudou
+                          additionalProperties: false
+                      pontos:
+                        type: array
+                        items:
+                          type: object
+                          properties:
+                            rotulo:
+                              type: string
+                            numeroRevisor:
+                              type: integer
+                              minimum: -9007199254740991
+                              maximum: 9007199254740991
+                            numero:
+                              type: integer
+                              minimum: -9007199254740991
+                              maximum: 9007199254740991
+                            tipo:
+                              type: string
+                              enum:
+                                - maior
+                                - menor
+                                - duvida
+                                - elogio
+                            secao:
+                              type: string
+                            trecho:
+                              type: string
+                            texto:
+                              type: string
+                            versao:
+                              type: integer
+                              minimum: -9007199254740991
+                              maximum: 9007199254740991
+                            resposta:
+                              nullable: true
+                              type: object
+                              properties:
+                                acao:
+                                  type: string
+                                  enum:
+                                    - alterei
+                                    - discordo
+                                    - esclareci
+                                texto:
+                                  nullable: true
+                                  type: string
+                                secao:
+                                  nullable: true
+                                  type: string
+                                trecho:
+                                  nullable: true
+                                  type: string
+                              required:
+                                - acao
+                                - texto
+                                - secao
+                                - trecho
+                              additionalProperties: false
+                            marca:
+                              nullable: true
+                              type: string
+                              enum:
+                                - atendido
+                                - parcial
+                                - nao_atendido
+                            trechoMudou:
+                              type: boolean
+                          required:
+                            - rotulo
+                            - numeroRevisor
+                            - numero
+                            - tipo
+                            - secao
+                            - trecho
+                            - texto
+                            - versao
+                            - resposta
+                            - marca
+                            - trechoMudou
+                          additionalProperties: false
+                    required:
+                      - versaoAnterior
+                      - secoes
+                      - pontos
+                    additionalProperties: false
+                required:
+                  - resumoTrabalho
+                  - pontosMaiores
+                  - pontosMenores
+                  - pontosFortes
+                  - recomendacao
+                  - notaEditor
+                  - situacao
+                  - entregueEm
+                  - salvoEm
+                  - numeroRevisor
+                  - versao
+                  - prazoParecerEm
+                  - manuscrito
+                  - pontos
+                  - conferencia
+                additionalProperties: false

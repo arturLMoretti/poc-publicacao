@@ -2,6 +2,7 @@
 // enquanto a rodada está aberta. O rascunho é guardado a cada alteração; depois de entregue nada muda (o banco
 // também trava). Cada ponto ganha o número R{revisor}.{n} e guarda o trecho da versão em revisão.
 import type { z } from 'zod'
+import { textoFaltamMarcas, type Marca, type MeuParecerConferido } from '@poc/compartilhado/carta.ts'
 import type { MeuParecer, Ponto, pedidoParecer, pedidoPonto } from '@poc/compartilhado/revisao.ts'
 import { rotuloPonto } from '@poc/compartilhado/revisao.ts'
 import type { Usuario } from '../autenticacao/sessao.ts'
@@ -9,6 +10,7 @@ import type { Banco, Transacao } from '../banco.ts'
 import { ErroApi } from '../erros.ts'
 import { abrirManuscrito, type LinhaManuscrito } from '../manuscritos/acesso.ts'
 import { avisarEditores, conferirTodosEntregues, registrarEvento, resumir } from './comum.ts'
+import { conferenciaDe, pontosParaConferir } from './conferencia.ts'
 
 type Leitor = Banco | Transacao
 type Secao = { chave: string; titulo: string; texto: string }
@@ -96,7 +98,7 @@ function camposDoParecer(p: LinhaParecer | undefined) {
   }
 }
 
-export async function lerParecer(banco: Banco, usuario: Usuario, id: string): Promise<MeuParecer> {
+export async function lerParecer(banco: Banco, usuario: Usuario, id: string): Promise<MeuParecerConferido> {
   const { manuscrito: m, numeroRevisor, convite } = await abrirComoRevisor(banco, usuario, id)
   const parecer = await banco.selectFrom('pareceres').selectAll().where('convite_id', '=', convite.id).executeTakeFirst()
   const nota = parecer ? await banco.selectFrom('notas_editor').select('texto').where('parecer_id', '=', parecer.id).executeTakeFirst() : undefined
@@ -108,6 +110,7 @@ export async function lerParecer(banco: Banco, usuario: Usuario, id: string): Pr
     prazoParecerEm: convite.prazo_parecer_em?.toISOString() ?? null,
     manuscrito: { id: m.id, titulo: m.titulo },
     pontos: semParecer(parecer ? await pontosDe(banco, [parecer.id]) : []),
+    conferencia: await conferenciaDe(banco, { manuscritoId: m.id, rodada: convite.rodada, secoes: convite.secoes, numeroRevisor, parecerId: parecer?.id ?? null }),
   }
 }
 
@@ -187,12 +190,43 @@ function conferirEntrega(p: { recomendacao: string | null; resumo_trabalho: stri
   if (faltas.length > 0) throw new ErroApi('entrada_invalida', faltas)
 }
 
+// Marca de atendimento de um ponto do revisor na rodada anterior; muda à vontade até a entrega (o banco não trava
+// esta tabela, então a trava é a de abrirParaEscrever).
+export async function marcarAtendimento(trx: Transacao, usuario: Usuario, id: string, { numero, marca }: { numero: number; marca: Marca }) {
+  const { numeroRevisor, convite, parecerId } = await abrirParaEscrever(trx, usuario, id)
+  const pontos = await pontosParaConferir(trx, { manuscritoId: id, rodada: convite.rodada, numeroRevisor })
+  const ponto = pontos.find((p) => p.ponto.numero === numero)
+  if (!ponto) throw new ErroApi('sem_acesso')
+  await trx
+    .insertInto('atendimentos_ponto')
+    .values({ ponto_id: ponto.id, parecer_id: parecerId, marca })
+    .onConflict((oc) => oc.columns(['ponto_id', 'parecer_id']).doUpdateSet({ marca, updated_at: new Date() }))
+    .execute()
+  await trx.updateTable('pareceres').set({ updated_at: new Date() }).where('id', '=', parecerId).execute()
+}
+
+// Na nova rodada, todo ponto da rodada anterior precisa de marca antes da entrega (FL-013). Devolve se havia o que conferir.
+type Aberto = Awaited<ReturnType<typeof abrirParaEscrever>>
+
+async function conferirMarcas(trx: Transacao, { manuscrito, convite, numeroRevisor, parecerId }: Aberto) {
+  const pontos = await pontosParaConferir(trx, { manuscritoId: manuscrito.id, rodada: convite.rodada, numeroRevisor })
+  if (pontos.length === 0) return false
+  const marcados = await trx.selectFrom('atendimentos_ponto').select('ponto_id').where('parecer_id', '=', parecerId).execute()
+  const faltam = pontos.filter((p) => !marcados.some((m) => m.ponto_id === p.id)).length
+  if (faltam > 0) throw new ErroApi('entrada_invalida', [{ campo: 'atendimentos', mensagem: textoFaltamMarcas(faltam) }])
+  return true
+}
+
 export async function entregar(trx: Transacao, usuario: Usuario, id: string) {
-  const { manuscrito: m, numeroRevisor, convite, parecerId } = await abrirParaEscrever(trx, usuario, id)
+  const aberto = await abrirParaEscrever(trx, usuario, id)
+  const { manuscrito: m, numeroRevisor, convite, parecerId } = aberto
   const parecer = await trx.selectFrom('pareceres').select(['recomendacao', 'resumo_trabalho']).where('id', '=', parecerId).executeTakeFirstOrThrow()
   conferirEntrega(parecer)
+  const conferiu = await conferirMarcas(trx, aberto)
   await trx.updateTable('pareceres').set({ situacao: 'entregue', entregue_em: new Date() }).where('id', '=', parecerId).execute()
-  await registrarEvento(trx, m.id, { tipo: 'parecer_entregue', papel: 'revisor', ator: usuario.id, visivelPara: ['autor', 'editor', 'revisor'], numeroRevisor, rodada: convite.rodada, versao: convite.versao })
+  const base = { papel: 'revisor' as const, ator: usuario.id, visivelPara: ['autor', 'editor', 'revisor'] as ('autor' | 'editor' | 'revisor')[], numeroRevisor, rodada: convite.rodada, versao: convite.versao }
+  if (conferiu) await registrarEvento(trx, m.id, { ...base, tipo: 'nova_versao_conferida' })
+  await registrarEvento(trx, m.id, { ...base, tipo: 'parecer_entregue' })
   await avisarEditores(trx, m, 'parecer_entregue', `O Revisor ${numeroRevisor} entregou o parecer de '${resumir(m.titulo)}'.`)
   await conferirTodosEntregues(trx, m as LinhaManuscrito, convite.rodada_id)
 }
