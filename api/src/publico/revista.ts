@@ -36,6 +36,8 @@ interface EnderecosSitemap {
 }
 
 const dataIso = (d: Date | string | null) => (d ? new Date(d).toISOString().slice(0, 10) : null)
+// O endereço passa por escapar() e a data vem de dataIso() (AAAA-MM-DD); o Semgrep não enxerga isso (revisado na fase 8).
+// nosemgrep: html-in-template-string
 const url = (endereco: string, alterado: string | null) => `<url><loc>${escapar(endereco)}</loc>${alterado ? `<lastmod>${alterado}</lastmod>` : ''}</url>`
 
 export function sitemap({ registros, revistas }: EnderecosSitemap, origem: string) {

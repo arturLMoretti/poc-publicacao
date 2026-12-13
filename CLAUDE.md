@@ -29,7 +29,7 @@ App web para uma revista científica com revisão por pares e registro permanent
 | Testes | Vitest e Testing Library no app; Vitest na API contra PostgreSQL em contêiner; Playwright de ponta a ponta |
 
 - Versões fixas no `package-lock.json`. Não suba versão maior sem dizer no PR.
-- Dependência nova: só licença MIT, MIT-0, Apache-2.0, BSD, ISC ou PostgreSQL, com a justificativa no PR. Nada de GPL, LGPL, MPL ou AGPL (por isso web-push, SonarQube e eslint-plugin-sonarjs ficaram de fora).
+- Dependência nova: só licença MIT, MIT-0, Apache-2.0, BSD, ISC ou PostgreSQL, com a justificativa no PR. Nada de GPL, LGPL, MPL ou AGPL (por isso web-push, SonarQube e eslint-plugin-sonarjs ficaram de fora). Exceção aprovada pelo responsável em 13/12/2026: o Semgrep (LGPL-2.1) roda só no CI, nunca entra no app nem no `package.json`.
 - Fica fora da POC: Firebase, CDN, push no celular, analytics de terceiros, cookie que não seja o de sessão.
 
 ## Estrutura de pastas

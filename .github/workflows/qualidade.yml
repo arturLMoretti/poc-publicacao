@@ -1,8 +1,11 @@
-# Roda as metas de qualidade (TRD §9) em todo PR. Ações fixadas pelo commit (AM-033).
+# Roda as metas de qualidade (TRD §9) e as verificações de segurança da fase 8 em todo PR e depois de cada merge na
+# main. Ações, imagens e regras fixadas pelo commit ou pelo digest (AM-033).
 name: qualidade
 
 on:
   pull_request:
+  push:
+    branches: [main]
 
 permissions:
   contents: read
@@ -38,4 +41,65 @@ jobs:
       - run: npm run qualidade
         env:
           TESTE_PG_URL: postgres://postgres:so-para-o-ci@localhost:5432/postgres
-          BASE_QUALIDADE: origin/${{ github.base_ref }}
+          # No PR compara com a base; depois do merge, com o commit que estava na main antes dele.
+          BASE_QUALIDADE: ${{ github.event_name == 'push' && github.event.before || format('origin/{0}', github.base_ref) }}
+
+  segredos:
+    # Gitleaks (MIT) em todo o histórico, para achar senha ou chave que tenha entrado em qualquer commit.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - run: >-
+          docker run --rm -v "$PWD:/repo"
+          zricethezav/gitleaks:v8.30.0@sha256:691af3c7c5a48b16f187ce3446d5f194838f91238f27270ed36eef6359a574d9
+          git /repo --redact --no-banner --exit-code 1
+
+  semgrep:
+    # Regras de segurança de JavaScript e TypeScript do repositório semgrep-rules, fixadas pelo commit e lidas do
+    # disco: sem chamada ao site da Semgrep e sem envio de métricas. Decisão do responsável em 13/12/2026.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: semgrep/semgrep-rules
+          ref: 42b26ef1bb1f6335270e25cc27133deb16edd416
+          path: .regras-semgrep
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+      - run: pip install semgrep==1.189.0
+      - name: Semgrep (só regras de segurança)
+        run: |
+          set -euo pipefail
+          regras=()
+          for pasta in .regras-semgrep/javascript/*/security .regras-semgrep/typescript/*/security; do regras+=(--config "$pasta"); done
+          semgrep scan --metrics=off --disable-version-check --error --exclude .regras-semgrep "${regras[@]}" .
+
+  sbom:
+    # Lista de componentes de produção (CycloneDX) gerada pelo próprio npm, guardada em cada rodada.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24.24.0
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - run: npm sbom --sbom-format cyclonedx --omit dev > sbom.cdx.json
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: sbom
+          path: sbom.cdx.json
+          retention-days: 90
