@@ -20,6 +20,7 @@ import { excluirConta } from '../conta/excluir.ts'
 import { apagarArquivos, gerarExportacoesPendentes, lerArquivoExportacao, lerExportacao, pedirExportacao } from '../conta/exportacao.ts'
 import { lerMeusDados } from '../conta/meus-dados.ts'
 import { exigirSenhaAtual } from '../conta/senha-atual.ts'
+import { resumoDoErro } from '../erros.ts'
 
 const semCorpo = { 204: z.null() }
 const comMensagem = z.object({ mensagem: z.string() })
@@ -64,7 +65,7 @@ export function rotasMeusDados(ctx: ContextoApi): FastifyPluginAsyncZod {
       const anteriores = await emTransacao(ctx.banco, usuario.id, (trx) => pedirExportacao(trx, usuario.id))
       await apagarArquivos(ctx.pastaExportacoes, anteriores)
       // Fora do pedido HTTP; se falhar, a pessoa recebe o aviso e a rotina diária não repete o que já falhou.
-      void gerarExportacoesPendentes(ctx.banco, ctx.pastaExportacoes).catch((erro: unknown) => pedido.log.error({ err: erro }, 'exportação falhou'))
+      void gerarExportacoesPendentes(ctx.banco, ctx.pastaExportacoes).catch((erro: unknown) => pedido.log.error(resumoDoErro(erro), 'exportação falhou'))
       return { mensagem: MENSAGEM_EXPORTACAO_PEDIDA }
     })
 

@@ -1,6 +1,7 @@
 // Logs sem dado pessoal, cookie, token ou texto (AM-022, TRD §8).
 import { describe, expect, it } from 'vitest'
 import { z } from 'zod'
+import { resumoDoErro } from '../src/erros.ts'
 import { bancoDeTeste, capturarLogs, ORIGEM, servidorDeTeste } from './ajudantes.ts'
 
 describe('logs da API', () => {
@@ -28,5 +29,13 @@ describe('logs da API', () => {
     for (const proibido of ['segredo-da-query', 'valor-do-cookie', 'Bearer abc', 'autora@exemplo.org', 'Trecho sigiloso']) {
       expect(texto).not.toContain(proibido)
     }
+  })
+
+  it('o resumo de um erro leva só o código e o nome, sem mensagem, pilha nem detalhe do banco', () => {
+    // Como um erro de chave duplicada do PostgreSQL, que traz o valor gravado na mensagem e no detalhe.
+    const erro = Object.assign(new Error('duplicate key value: autora@exemplo.org'), { code: '23505', detail: 'Key (email)=(autora@exemplo.org) already exists.' })
+    expect(resumoDoErro(erro)).toEqual({ codigoErro: '23505', nomeErro: 'Error' })
+    expect(JSON.stringify(resumoDoErro(erro))).not.toContain('autora@exemplo.org')
+    expect(resumoDoErro('texto solto')).toEqual({ codigoErro: 'sem_codigo', nomeErro: 'string' })
   })
 })

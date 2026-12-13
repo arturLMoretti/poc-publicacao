@@ -57,6 +57,13 @@ export function tratarErro(erro: FastifyError, pedido: FastifyRequest, resposta:
   const conhecido = (erro.code && codigosFastify[erro.code]) || (erro.statusCode === 429 ? 'muitas_tentativas' : undefined)
   if (conhecido) return enviarErro(resposta, conhecido)
   // Erro inesperado: o log leva só o código e a rota, nunca a mensagem, que pode trazer dado do banco.
-  pedido.log.error({ codigoErro: erro.code ?? 'sem_codigo', nomeErro: erro.name }, 'erro inesperado')
+  pedido.log.error(resumoDoErro(erro), 'erro inesperado')
   return enviarErro(resposta, 'erro_interno')
+}
+
+// O que um erro leva ao log: só o código e o nome. A mensagem, a pilha e o detalhe do PostgreSQL ficam de fora,
+// porque podem trazer e-mail, nome ou texto gravado no banco (AM-022). Vale para todo log de erro da API.
+export function resumoDoErro(erro: unknown) {
+  const codigo = typeof erro === 'object' && erro !== null && 'code' in erro && typeof erro.code === 'string' ? erro.code : 'sem_codigo'
+  return { codigoErro: codigo, nomeErro: erro instanceof Error ? erro.name : typeof erro }
 }
