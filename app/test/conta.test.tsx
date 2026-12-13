@@ -50,6 +50,26 @@ describe('minha conta', () => {
   })
 })
 
+describe('dados guardados no navegador (AM-014)', () => {
+  it('sem sessão, o app apaga o que guardou no navegador e deixa o resto', async () => {
+    window.localStorage.setItem('poc:resumo-mudancas:manuscrito-ficticio', 'Resumo fictício das mudanças')
+    window.localStorage.setItem('outro-site', 'fica')
+    let saiu = false
+    simularApi({
+      'GET /api/eu': () => (saiu ? { status: 401, corpo: erro('nao_autenticado', 'Entre para continuar.') } : { corpo: membro }),
+      'DELETE /api/sessao': () => ((saiu = true), { status: 204 }),
+    })
+    emRota('/conta')
+    await screen.findByText('Ana Pesquisadora')
+    expect(window.localStorage.getItem('poc:resumo-mudancas:manuscrito-ficticio')).not.toBeNull()
+    clicar('Sair')
+    expect(await screen.findByText('Entre na sua conta')).toBeInTheDocument()
+    expect(window.localStorage.getItem('poc:resumo-mudancas:manuscrito-ficticio')).toBeNull()
+    expect(window.localStorage.getItem('outro-site')).toBe('fica')
+    window.localStorage.removeItem('outro-site')
+  })
+})
+
 describe('ligar o segundo fator', () => {
   it('confirma a senha, mostra QR, chave e códigos, e liga com o código do app', async () => {
     let ligado = false
