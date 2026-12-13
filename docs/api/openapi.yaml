@@ -1850,6 +1850,10 @@ paths:
                         - motivo
                         - em
                       additionalProperties: false
+                  registro:
+                    default: null
+                    nullable: true
+                    type: string
                 required:
                   - id
                   - titulo
@@ -1864,6 +1868,7 @@ paths:
                   - cienciaDadosPublicosEm
                   - versoes
                   - eventos
+                  - registro
                 additionalProperties: false
   /api/manuscritos/{id}:
     get:
@@ -2104,6 +2109,10 @@ paths:
                         - motivo
                         - em
                       additionalProperties: false
+                  registro:
+                    default: null
+                    nullable: true
+                    type: string
                 required:
                   - id
                   - titulo
@@ -2118,6 +2127,7 @@ paths:
                   - cienciaDadosPublicosEm
                   - versoes
                   - eventos
+                  - registro
                 additionalProperties: false
   /api/manuscritos/{id}/rascunho:
     put:
@@ -2452,6 +2462,10 @@ paths:
                         - motivo
                         - em
                       additionalProperties: false
+                  registro:
+                    default: null
+                    nullable: true
+                    type: string
                 required:
                   - id
                   - titulo
@@ -2466,6 +2480,7 @@ paths:
                   - cienciaDadosPublicosEm
                   - versoes
                   - eventos
+                  - registro
                 additionalProperties: false
   /api/manuscritos/{id}/submeter:
     post:
@@ -2719,6 +2734,10 @@ paths:
                         - motivo
                         - em
                       additionalProperties: false
+                  registro:
+                    default: null
+                    nullable: true
+                    type: string
                 required:
                   - id
                   - titulo
@@ -2733,6 +2752,7 @@ paths:
                   - cienciaDadosPublicosEm
                   - versoes
                   - eventos
+                  - registro
                 additionalProperties: false
   /api/manuscritos/{id}/versoes/{numero}:
     get:
@@ -3233,6 +3253,10 @@ paths:
                         - motivo
                         - em
                       additionalProperties: false
+                  registro:
+                    default: null
+                    nullable: true
+                    type: string
                 required:
                   - id
                   - titulo
@@ -3247,6 +3271,7 @@ paths:
                   - cienciaDadosPublicosEm
                   - versoes
                   - eventos
+                  - registro
                 additionalProperties: false
   /api/manuscritos/{id}/candidatos:
     get:
@@ -4367,6 +4392,10 @@ paths:
                         - motivo
                         - em
                       additionalProperties: false
+                  registro:
+                    default: null
+                    nullable: true
+                    type: string
                 required:
                   - id
                   - titulo
@@ -4381,6 +4410,7 @@ paths:
                   - cienciaDadosPublicosEm
                   - versoes
                   - eventos
+                  - registro
                 additionalProperties: false
   /api/revisoes:
     get:
@@ -6459,6 +6489,10 @@ paths:
                         - motivo
                         - em
                       additionalProperties: false
+                  registro:
+                    default: null
+                    nullable: true
+                    type: string
                 required:
                   - id
                   - titulo
@@ -6473,6 +6507,7 @@ paths:
                   - cienciaDadosPublicosEm
                   - versoes
                   - eventos
+                  - registro
                 additionalProperties: false
   /api/manuscritos/{id}/cartas:
     get:
@@ -6871,3 +6906,522 @@ paths:
                   - pontos
                   - conferencia
                 additionalProperties: false
+  /api/manuscritos/{id}/publicar:
+    post:
+      summary: Publica a versão aceita e emite o registro REQ (editor)
+      tags: &a5
+        - publicação
+      parameters:
+        - schema:
+            type: string
+            format: uuid
+            pattern: ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$
+          in: path
+          name: id
+          required: true
+      responses:
+        "201":
+          description: Default Response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  registro:
+                    type: string
+                  sufixo:
+                    type: string
+                  titulo:
+                    type: string
+                  autores:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        nome:
+                          type: string
+                        afiliacao:
+                          nullable: true
+                          type: string
+                        orcid:
+                          nullable: true
+                          type: string
+                        correspondente:
+                          type: boolean
+                      required:
+                        - nome
+                        - afiliacao
+                        - orcid
+                        - correspondente
+                      additionalProperties: false
+                  revista:
+                    type: object
+                    properties:
+                      sigla:
+                        type: string
+                      nome:
+                        type: string
+                    required:
+                      - sigla
+                      - nome
+                    additionalProperties: false
+                  resumoSimples:
+                    nullable: true
+                    type: string
+                  publicadaEm:
+                    type: string
+                    format: date-time
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                  situacao:
+                    type: string
+                    enum:
+                      - normal
+                      - corrigida
+                      - retratada
+                      - retirada
+                  versao:
+                    type: integer
+                    minimum: -9007199254740991
+                    maximum: 9007199254740991
+                  resumo:
+                    nullable: true
+                    type: string
+                  palavrasChave:
+                    type: array
+                    items:
+                      type: string
+                  licenca:
+                    type: string
+                  doi:
+                    nullable: true
+                    type: string
+                  secoes:
+                    nullable: true
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        chave:
+                          type: string
+                        titulo:
+                          type: string
+                        texto:
+                          type: string
+                      required:
+                        - chave
+                        - titulo
+                        - texto
+                      additionalProperties: false
+                  versoes:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        numero:
+                          type: integer
+                          minimum: -9007199254740991
+                          maximum: 9007199254740991
+                        publicadaEm:
+                          type: string
+                          format: date-time
+                          pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                        nota:
+                          nullable: true
+                          type: string
+                      required:
+                        - numero
+                        - publicadaEm
+                        - nota
+                      additionalProperties: false
+                  endereco:
+                    type: string
+                required:
+                  - registro
+                  - sufixo
+                  - titulo
+                  - autores
+                  - revista
+                  - resumoSimples
+                  - publicadaEm
+                  - situacao
+                  - versao
+                  - resumo
+                  - palavrasChave
+                  - licenca
+                  - doi
+                  - secoes
+                  - versoes
+                  - endereco
+                additionalProperties: false
+  /api/publicacoes:
+    get:
+      summary: Publicações de todas as revistas, da mais nova para a mais antiga
+        (membros)
+      tags: *a5
+      parameters:
+        - schema:
+            default: 1
+            type: integer
+            minimum: 1
+            maximum: 10000
+          in: query
+          name: pagina
+          required: false
+      responses:
+        "200":
+          description: Default Response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  itens:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        registro:
+                          type: string
+                        sufixo:
+                          type: string
+                        titulo:
+                          type: string
+                        autores:
+                          type: array
+                          items:
+                            type: object
+                            properties:
+                              nome:
+                                type: string
+                              afiliacao:
+                                nullable: true
+                                type: string
+                              orcid:
+                                nullable: true
+                                type: string
+                              correspondente:
+                                type: boolean
+                            required:
+                              - nome
+                              - afiliacao
+                              - orcid
+                              - correspondente
+                            additionalProperties: false
+                        revista:
+                          type: object
+                          properties:
+                            sigla:
+                              type: string
+                            nome:
+                              type: string
+                          required:
+                            - sigla
+                            - nome
+                          additionalProperties: false
+                        resumoSimples:
+                          nullable: true
+                          type: string
+                        publicadaEm:
+                          type: string
+                          format: date-time
+                          pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                        situacao:
+                          type: string
+                          enum:
+                            - normal
+                            - corrigida
+                            - retratada
+                            - retirada
+                      required:
+                        - registro
+                        - sufixo
+                        - titulo
+                        - autores
+                        - revista
+                        - resumoSimples
+                        - publicadaEm
+                        - situacao
+                      additionalProperties: false
+                  proxima:
+                    nullable: true
+                    type: integer
+                    minimum: -9007199254740991
+                    maximum: 9007199254740991
+                required:
+                  - itens
+                  - proxima
+                additionalProperties: false
+  /api/publicacoes/{sufixo}:
+    get:
+      summary: Uma publicação pelo registro, como 2026.00042 (aberta a todos)
+      tags: *a5
+      parameters:
+        - schema:
+            type: string
+            pattern: ^(\d{4})\.(\d{5})$
+          in: path
+          name: sufixo
+          required: true
+      responses:
+        "200":
+          description: Default Response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  registro:
+                    type: string
+                  sufixo:
+                    type: string
+                  titulo:
+                    type: string
+                  autores:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        nome:
+                          type: string
+                        afiliacao:
+                          nullable: true
+                          type: string
+                        orcid:
+                          nullable: true
+                          type: string
+                        correspondente:
+                          type: boolean
+                      required:
+                        - nome
+                        - afiliacao
+                        - orcid
+                        - correspondente
+                      additionalProperties: false
+                  revista:
+                    type: object
+                    properties:
+                      sigla:
+                        type: string
+                      nome:
+                        type: string
+                    required:
+                      - sigla
+                      - nome
+                    additionalProperties: false
+                  resumoSimples:
+                    nullable: true
+                    type: string
+                  publicadaEm:
+                    type: string
+                    format: date-time
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                  situacao:
+                    type: string
+                    enum:
+                      - normal
+                      - corrigida
+                      - retratada
+                      - retirada
+                  versao:
+                    type: integer
+                    minimum: -9007199254740991
+                    maximum: 9007199254740991
+                  resumo:
+                    nullable: true
+                    type: string
+                  palavrasChave:
+                    type: array
+                    items:
+                      type: string
+                  licenca:
+                    type: string
+                  doi:
+                    nullable: true
+                    type: string
+                  secoes:
+                    nullable: true
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        chave:
+                          type: string
+                        titulo:
+                          type: string
+                        texto:
+                          type: string
+                      required:
+                        - chave
+                        - titulo
+                        - texto
+                      additionalProperties: false
+                  versoes:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        numero:
+                          type: integer
+                          minimum: -9007199254740991
+                          maximum: 9007199254740991
+                        publicadaEm:
+                          type: string
+                          format: date-time
+                          pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                        nota:
+                          nullable: true
+                          type: string
+                      required:
+                        - numero
+                        - publicadaEm
+                        - nota
+                      additionalProperties: false
+                  endereco:
+                    type: string
+                required:
+                  - registro
+                  - sufixo
+                  - titulo
+                  - autores
+                  - revista
+                  - resumoSimples
+                  - publicadaEm
+                  - situacao
+                  - versao
+                  - resumo
+                  - palavrasChave
+                  - licenca
+                  - doi
+                  - secoes
+                  - versoes
+                  - endereco
+                additionalProperties: false
+  /api/revistas/{sigla}/metadados:
+    get:
+      summary: Arquivo com os metadados de depósito de todas as publicações da revista
+        (editores)
+      tags: *a5
+      parameters:
+        - schema:
+            type: string
+            pattern: ^[A-Z0-9]{2,12}$
+          in: path
+          name: sigla
+          required: true
+      responses:
+        "200":
+          description: Default Response
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    registro:
+                      type: string
+                    sufixo:
+                      type: string
+                    doi:
+                      nullable: true
+                      type: string
+                    titulo:
+                      type: string
+                    autores:
+                      type: array
+                      items:
+                        type: object
+                        properties:
+                          nome:
+                            type: string
+                          afiliacao:
+                            nullable: true
+                            type: string
+                          orcid:
+                            nullable: true
+                            type: string
+                        required:
+                          - nome
+                          - afiliacao
+                          - orcid
+                        additionalProperties: false
+                    dataPublicacao:
+                      type: string
+                      format: date
+                      pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$
+                    revista:
+                      type: string
+                    licenca:
+                      type: string
+                    resumo:
+                      nullable: true
+                      type: string
+                    palavrasChave:
+                      type: array
+                      items:
+                        type: string
+                    versao:
+                      type: integer
+                      minimum: -9007199254740991
+                      maximum: 9007199254740991
+                    endereco:
+                      type: string
+                  required:
+                    - registro
+                    - sufixo
+                    - doi
+                    - titulo
+                    - autores
+                    - dataPublicacao
+                    - revista
+                    - licenca
+                    - resumo
+                    - palavrasChave
+                    - versao
+                    - endereco
+                  additionalProperties: false
+  /REQ/{arquivo}:
+    get:
+      summary: Página do registro, ou o arquivo BibTeX ou RIS com .bib e .ris no fim
+      tags: &a6
+        - páginas públicas
+      parameters:
+        - schema:
+            type: string
+            maxLength: 40
+          in: path
+          name: arquivo
+          required: true
+      responses:
+        "200":
+          description: Default Response
+  /revista/{sigla}:
+    get:
+      summary: Página pública da revista com as publicações, da mais nova para a mais
+        antiga
+      tags: *a6
+      parameters:
+        - schema:
+            default: 1
+            type: integer
+            minimum: 1
+            maximum: 10000
+          in: query
+          name: pagina
+          required: false
+        - schema:
+            type: string
+            maxLength: 20
+          in: path
+          name: sigla
+          required: true
+      responses:
+        "200":
+          description: Default Response
+  /sitemap.xml:
+    get:
+      summary: Sitemap com as páginas dos registros e das revistas
+      tags: *a6
+      responses:
+        "200":
+          description: Default Response
