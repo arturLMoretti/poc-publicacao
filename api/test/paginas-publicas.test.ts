@@ -57,7 +57,7 @@ describe('página do registro (RF-020, RF-024; FL-015)', () => {
     expect(pagina).toContain('https://creativecommons.org/licenses/by/4.0/')
     expect(pagina).toContain('Em linguagem simples')
     expect(pagina).toContain('Texto fictício de Introdução.')
-    expect(pagina).toContain('Versão 1, publicada em')
+    expect(pagina).toContain('Versão 1 (esta), publicada em')
     // Nenhum script ou estilo dentro do HTML: a CSP do Caddy só aceita arquivos do próprio site.
     expect(pagina).not.toMatch(/<script>|<style|style="|onclick=/)
     expect(pagina).toContain('<script src="/api/publico/pagina.js" defer></script>')

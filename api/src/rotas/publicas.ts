@@ -15,8 +15,20 @@ import { paginaDaRevista, sitemap } from '../publico/revista.ts'
 import { consultaPagina } from './publicacoes.ts'
 
 const tags = ['páginas públicas']
-// 2026.00042, com .bib ou .ris para os arquivos de referência.
-const ARQUIVO = /^(\d{4}\.\d{5})(?:\.(bib|ris))?$/
+// 2026.00042, com .bib ou .ris para os arquivos de referência, ou .v1, .v2... para uma versão anterior (RF-023).
+// Em duas expressões simples, sem grupo repetido dentro de grupo opcional.
+const SUFIXO = /^\d{4}\.\d{5}$/
+const VERSAO = /^\.v(\d{1,3})$/
+
+function lerArquivo(arquivo: string): { sufixo: string; formato?: 'bib' | 'ris'; numero?: number } {
+  const sufixo = arquivo.slice(0, 10)
+  const resto = arquivo.slice(10)
+  if (!SUFIXO.test(sufixo)) return { sufixo: '' }
+  if (resto === '') return { sufixo }
+  if (resto === '.bib' || resto === '.ris') return { sufixo, formato: resto === '.bib' ? 'bib' : 'ris' }
+  const versao = VERSAO.exec(resto)?.[1]
+  return versao === undefined ? { sufixo: '' } : { sufixo, numero: Number(versao) }
+}
 const CINCO_MINUTOS = 'public, max-age=300'
 
 const TIPOS = {
@@ -40,10 +52,10 @@ export function rotasPublicas(ctx: ContextoApi): FastifyPluginAsyncZod {
     app.get('/REQ/:arquivo', {
       schema: { summary: 'Página do registro, ou o arquivo BibTeX ou RIS com .bib e .ris no fim', tags, params: z.object({ arquivo: z.string().max(40) }) },
     }, async (pedido, resposta) => {
-      const [, sufixo = '', formato] = ARQUIVO.exec(pedido.params.arquivo) ?? []
-      // A chave é o registro e o formato, nunca o endereço pedido: um parâmetro a mais não cria outra entrada.
-      const corpo = await ctx.paginas.ler(`/REQ/${sufixo}.${formato ?? 'html'}`, async () => {
-        const p = sufixo ? await lerPublicacao(ctx.banco, sufixo, ctx.origemApp) : null
+      const { sufixo, formato, numero } = lerArquivo(pedido.params.arquivo)
+      // A chave é o registro, o formato e a versão, nunca o endereço pedido: um parâmetro a mais não cria outra entrada.
+      const corpo = await ctx.paginas.ler(`/REQ/${sufixo}.${formato ?? 'html'}.${numero ?? 'atual'}`, async () => {
+        const p = sufixo ? await lerPublicacao(ctx.banco, sufixo, ctx.origemApp, numero) : null
         if (!p) return null
         if (formato === 'bib') return bibtex(p)
         if (formato === 'ris') return arquivoRis(p)

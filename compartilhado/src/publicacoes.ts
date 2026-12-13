@@ -28,6 +28,16 @@ export function dataPorExtenso(iso: string) {
   return `${dia} de ${MESES[mes - 1] ?? ''} de ${ano}`
 }
 
+// DD/MM/AAAA no fuso da plataforma, como os avisos de retirada e retratação pedem (FL-005, FL-010).
+export function dataCurta(iso: string) {
+  const { ano, mes, dia } = diaDaPublicacao(iso)
+  const dois = (n: number) => String(n).padStart(2, '0')
+  return `${dois(dia)}/${dois(mes)}/${ano}`
+}
+
+// Página de uma versão anterior: /REQ/2026.00042.v1 (RF-023; FL-010).
+export const caminhoDaVersao = (sufixo: string, numero: number) => `${caminhoDoRegistro(sufixo)}.v${numero}`
+
 // ---------- conferência dos metadados do depósito (RF-019; FL-009) ----------
 type Opcional = string | null | undefined
 interface ParaPublicar {
@@ -79,10 +89,16 @@ export const publicacaoResumo = z.object({
 export const paginaPublicacoes = z.object({ itens: z.array(publicacaoResumo), proxima: z.int().nullable() })
 
 export const versaoPublicada = z.object({ numero: z.int(), publicadaEm: data, nota: z.string().nullable() })
+// Retratação (RF-023) e retirada aceita (RF-033): a data e o motivo aparecem na página, antes do texto.
+export const ocorrencia = z.object({ em: data, motivo: z.string() })
 
 // Tudo o que a página do registro mostra (RF-020). O texto some só depois de uma retirada aceita (RF-033).
+// versao é a versão mostrada; versaoAtual, a mais nova. As duas só diferem na página de uma versão anterior.
 export const publicacao = publicacaoResumo.extend({
   versao: z.int(),
+  versaoAtual: z.int(),
+  retratacao: ocorrencia.nullable(),
+  retirada: ocorrencia.nullable(),
   resumo: z.string().nullable(),
   palavrasChave: z.array(z.string()),
   licenca: z.string(),

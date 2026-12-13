@@ -1,7 +1,8 @@
 // Manuscrito (FL-002): etapa atual com quem está e o prazo, a linha do tempo do papel de quem abre e as versões
 // fixas. O editor tria, convida e decide daqui (FL-006, FL-007); o revisor abre o parecer; autor e editor leem
 // os pareceres depois da decisão (RF-012). Na revisão pelo autor, ele prepara a nova versão e a carta (RF-013); com
-// duas versões ou mais, todos comparam as versões e leem as cartas de resposta (RF-004, RF-027).
+// duas versões ou mais, todos comparam as versões e leem as cartas de resposta (RF-004, RF-027). Depois de publicado,
+// o editor corrige ou retrata (RF-023).
 import { Link, useLocation, useParams } from 'react-router'
 import { manuscrito as esquemaManuscrito, type Manuscrito } from '@poc/compartilhado/manuscritos.ts'
 import { caminhoDoRegistro, codigoDe } from '@poc/compartilhado/publicacoes.ts'
@@ -41,6 +42,7 @@ export function PaginaManuscrito() {
             <Link to={`/m/${m.id}/reenviar`} className="underline">Preparar a nova versão e a carta de resposta</Link>
           )}
           {m.versoes.length > 1 && <LinksDaSegundaRodada id={m.id} />}
+          <AcoesDaPublicacao m={m} />
           <Abas m={m} />
         </>
       )}
@@ -55,6 +57,17 @@ function LinhaRegistro({ sufixo }: { sufixo: string | null }) {
     <p>
       Registro {codigoDe(sufixo)} · <a href={caminhoDoRegistro(sufixo)} className="underline">página pública</a>
     </p>
+  )
+}
+
+// Depois de publicado (RF-023): o editor corrige ou retrata.
+function AcoesDaPublicacao({ m }: { m: Manuscrito }) {
+  if (!m.registro || m.meuPapel !== 'editor') return null
+  return (
+    <div className="flex flex-wrap gap-4">
+      {m.meuPapel === 'editor' && <Link to={`/m/${m.id}/corrigir`} className="underline">Corrigir a publicação</Link>}
+      {m.meuPapel === 'editor' && <Link to={`/m/${m.id}/retratar`} className="underline">Retratar</Link>}
+    </div>
   )
 }
 

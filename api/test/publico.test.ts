@@ -17,6 +17,9 @@ const base: Publicacao = {
   publicadaEm: '2026-12-13T12:00:00.000Z',
   situacao: 'normal',
   versao: 1,
+  versaoAtual: 1,
+  retratacao: null,
+  retirada: null,
   resumo: 'Resumo fictício.',
   palavrasChave: [],
   licenca: 'CC-BY-4.0',
@@ -79,11 +82,30 @@ describe('página do registro', () => {
     expect(pagina).not.toContain('<article')
   })
 
-  it('o histórico marca a versão atual e mostra a nota da correção', () => {
+  it('o histórico liga as outras versões, marca a mostrada e mostra a nota da correção', () => {
     const versoes = [base.versoes[0], { numero: 2, publicadaEm: '2026-12-20T12:00:00.000Z', nota: 'Correção fictícia da tabela.' }].filter((v) => v !== undefined)
-    const pagina = paginaDoRegistro({ ...base, versao: 2, versoes }, ACESSO)
-    expect(pagina).toContain('<li>Versão 1, publicada em 13 de dezembro de 2026</li>')
-    expect(pagina).toContain('<li>Versão 2, publicada em 20 de dezembro de 2026: Correção fictícia da tabela. (esta)</li>')
+    const pagina = paginaDoRegistro({ ...base, versao: 2, versaoAtual: 2, versoes }, ACESSO)
+    expect(pagina).toContain('<li><a href="/REQ/2026.00042.v1">Versão 1</a>, publicada em 13 de dezembro de 2026</li>')
+    expect(pagina).toContain('<li>Versão 2 (esta), publicada em 20 de dezembro de 2026: Correção fictícia da tabela.</li>')
+    expect(pagina).toContain('Versão corrigida em 20/12/2026: Correção fictícia da tabela.')
+    expect(pagina).toContain('href="/REQ/2026.00042.v1">Ver a versão anterior.</a>')
+  })
+
+  it('a página de uma versão anterior avisa e liga a versão atual', () => {
+    const versoes = [base.versoes[0], { numero: 2, publicadaEm: '2026-12-20T12:00:00.000Z', nota: 'Correção fictícia da tabela.' }].filter((v) => v !== undefined)
+    const pagina = paginaDoRegistro({ ...base, versao: 1, versaoAtual: 2, situacao: 'corrigida', versoes }, ACESSO)
+    expect(pagina).toContain('Esta é a versão 1')
+    expect(pagina).toContain('<li><a href="/REQ/2026.00042">Versão 2</a>, publicada em 20 de dezembro de 2026: Correção fictícia da tabela.</li>')
+    expect(pagina).not.toContain('Versão corrigida em')
+  })
+
+  it('retratação e retirada aparecem antes do texto, com data e motivo', () => {
+    const retratada = paginaDoRegistro({ ...base, situacao: 'retratada', retratacao: { em: '2026-12-21T12:00:00.000Z', motivo: 'Dados fictícios inconsistentes' } }, ACESSO)
+    expect(retratada).toContain('Esta publicação foi retratada em 21/12/2026. Motivo: Dados fictícios inconsistentes.')
+    expect(retratada.indexOf('retratada em')).toBeLessThan(retratada.indexOf('<article'))
+    const retirada = paginaDoRegistro({ ...base, situacao: 'retirada', secoes: null, retirada: { em: '2026-12-22T12:00:00.000Z', motivo: 'Pedido fictício' } }, ACESSO)
+    expect(retirada).toContain('Retirado a pedido do autor em 22/12/2026. Motivo: Pedido fictício.')
+    expect(retirada).not.toContain('<article')
   })
 })
 

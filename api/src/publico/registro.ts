@@ -2,7 +2,8 @@
 // destaque, metadados, resumos, texto, histórico de versões, como citar e compartilhar. As metatags citation_*
 // servem ao Google Acadêmico (RNF-012) e as Open Graph à prévia do link em rede social (RF-024).
 import { citacaoAbnt, citacaoApa } from '@poc/compartilhado/citacao.ts'
-import { caminhoDaRevista, dataPorExtenso, diaDaPublicacao, type Publicacao } from '@poc/compartilhado/publicacoes.ts'
+import { avisoDeRetirada, avisoDeRetratacao, notaDaCorrecao } from '@poc/compartilhado/correcao.ts'
+import { caminhoDaRevista, caminhoDaVersao, caminhoDoRegistro, dataPorExtenso, diaDaPublicacao, type Publicacao } from '@poc/compartilhado/publicacoes.ts'
 import { cortar, documento, h, type Html, licencaLegivel, paragrafos } from './html.ts'
 
 const meta = (nome: string, conteudo: string | null | undefined) => (conteudo ? h`<meta name="${nome}" content="${conteudo}">` : null)
@@ -61,6 +62,16 @@ function compartilhar(p: Publicacao) {
 <button type="button" id="compartilhar" data-titulo="${p.titulo}" hidden>Compartilhar</button></section>`
 }
 
+// Avisos antes do texto (RF-023, RF-033; FL-010): retirada, retratação, versão anterior e correção, nessa ordem.
+function avisos(p: Publicacao) {
+  const versao = p.versoes.find((v) => v.numero === p.versao)
+  const anterior = versao?.nota && p.versao > 1 ? h` <a href="${caminhoDaVersao(p.sufixo, p.versao - 1)}">Ver a versão anterior.</a>` : null
+  return h`${p.retirada ? h`<p class="alerta" role="note">${avisoDeRetirada(p.retirada)}</p>` : null}
+${p.retratacao ? h`<p class="alerta" role="note">${avisoDeRetratacao(p.retratacao)}</p>` : null}
+${p.versao !== p.versaoAtual && versao ? h`<p class="faixa">Esta é a versão ${p.versao}, publicada em ${dataPorExtenso(versao.publicadaEm)}. <a href="${caminhoDoRegistro(p.sufixo)}">Ver a versão atual.</a></p>` : null}
+${versao?.nota ? h`<p class="faixa">${notaDaCorrecao(versao.publicadaEm, versao.nota)}${anterior}</p>` : null}`
+}
+
 function texto(p: Publicacao) {
   if (!p.secoes) return null
   return h`<article aria-label="Texto completo">${p.secoes.filter((s) => s.texto.trim() !== '').map((s) => h`<h2>${s.titulo}</h2>${paragrafos(s.texto)}`)}</article>`
@@ -68,7 +79,12 @@ function texto(p: Publicacao) {
 
 function historico(p: Publicacao) {
   return h`<section aria-labelledby="t-versoes"><h2 id="t-versoes">Versões publicadas</h2><ol>${p.versoes.map(
-    (v) => h`<li>Versão ${v.numero}, publicada em ${dataPorExtenso(v.publicadaEm)}${v.nota ? h`: ${v.nota}` : null}${v.numero === p.versao ? ' (esta)' : null}</li>`,
+    (v) => {
+      const rotulo = `Versão ${v.numero}`
+      const destino = v.numero === p.versaoAtual ? caminhoDoRegistro(p.sufixo) : caminhoDaVersao(p.sufixo, v.numero)
+      const nome = v.numero === p.versao ? h`${rotulo} (esta)` : h`<a href="${destino}">${rotulo}</a>`
+      return h`<li>${nome}, publicada em ${dataPorExtenso(v.publicadaEm)}${v.nota ? h`: ${v.nota}` : null}</li>`
+    },
   )}</ol></section>`
 }
 
@@ -76,6 +92,6 @@ export function paginaDoRegistro(p: Publicacao, agora = new Date()) {
   return documento({
     titulo: `${p.titulo} · ${p.registro}`,
     cabeca: metatags(p),
-    corpo: h`${cabecalho(p)}${resumos(p)}${compartilhar(p)}${citar(p, agora)}${texto(p)}${historico(p)}<p id="aviso" role="status" aria-live="polite"></p>`,
+    corpo: h`${cabecalho(p)}${avisos(p)}${resumos(p)}${compartilhar(p)}${citar(p, agora)}${texto(p)}${historico(p)}<p id="aviso" role="status" aria-live="polite"></p>`,
   })
 }

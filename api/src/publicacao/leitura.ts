@@ -23,8 +23,11 @@ function consultaPublicacoes(banco: Banco) {
     .innerJoin('revistas as rv', 'rv.id', 'p.revista_id')
     .innerJoin('versoes_publicadas as vp', (j) => j.onRef('vp.publicacao_id', '=', 'p.id').onRef('vp.numero', '=', 'p.versao_publicada_atual'))
     .select(['p.id', 'p.situacao', 'p.publicada_em', 'p.doi', 'p.versao_publicada_atual', 'r.sufixo', 'rv.sigla', 'vp.revista_nome'])
-    .select(['vp.id as versao_publicada_id', 'vp.titulo', 'vp.resumo', 'vp.resumo_simples', 'vp.palavras_chave', 'vp.licenca', 'vp.autores'])
+    .select(['p.retratada_em', 'p.motivo_retratacao', 'p.retirada_em', 'p.motivo_retirada'])
+    .select(['vp.id as versao_publicada_id', 'vp.numero as versao_numero', 'vp.titulo', 'vp.resumo', 'vp.resumo_simples', 'vp.palavras_chave', 'vp.licenca', 'vp.autores'])
 }
+
+const CAMPOS_DA_VERSAO = ['id as versao_publicada_id', 'numero as versao_numero', 'titulo', 'resumo', 'resumo_simples', 'palavras_chave', 'licenca', 'autores'] as const
 
 type Linha = Awaited<ReturnType<ReturnType<typeof consultaPublicacoes>['executeTakeFirstOrThrow']>>
 
@@ -62,9 +65,19 @@ export async function lerRevistaPublica(banco: Banco, sigla: string) {
 
 export const listarDaRevista = (banco: Banco, revistaId: string, numero: number) => pagina(consultaPublicacoes(banco).where('p.revista_id', '=', revistaId), numero)
 
-// Uma publicação pelo sufixo do registro, com as versões publicadas e o texto da versão atual.
-export async function lerPublicacao(banco: Banco, sufixo: string, origem: string): Promise<Publicacao | null> {
-  const l = await consultaPublicacoes(banco).where('r.sufixo', '=', sufixo).executeTakeFirst()
+// A versão pedida no lugar da atual (página de uma versão anterior, RF-023). A data da publicação é sempre a da primeira.
+async function comVersao(banco: Banco, l: Linha, numero: number | undefined): Promise<Linha | null> {
+  if (numero === undefined || numero === l.versao_numero) return l
+  const v = await banco.selectFrom('versoes_publicadas').select(CAMPOS_DA_VERSAO).where('publicacao_id', '=', l.id).where('numero', '=', numero).executeTakeFirst()
+  return v ? { ...l, ...v } : null
+}
+
+const ocorrencia = (em: Date | null, motivo: string | null) => (em && motivo ? { em: em.toISOString(), motivo } : null)
+
+// Uma publicação pelo sufixo do registro, com as versões publicadas e o texto da versão atual ou da pedida.
+export async function lerPublicacao(banco: Banco, sufixo: string, origem: string, numero?: number): Promise<Publicacao | null> {
+  const atual = await consultaPublicacoes(banco).where('r.sufixo', '=', sufixo).executeTakeFirst()
+  const l = atual ? await comVersao(banco, atual, numero) : null
   if (!l) return null
   const versoes = await banco
     .selectFrom('versoes_publicadas')
@@ -75,7 +88,10 @@ export async function lerPublicacao(banco: Banco, sufixo: string, origem: string
   const texto = await banco.selectFrom('textos_publicados').select('secoes').where('versao_publicada_id', '=', l.versao_publicada_id).executeTakeFirst()
   return {
     ...paraResumo(l),
-    versao: l.versao_publicada_atual,
+    versao: l.versao_numero,
+    versaoAtual: l.versao_publicada_atual,
+    retratacao: ocorrencia(l.retratada_em, l.motivo_retratacao),
+    retirada: ocorrencia(l.retirada_em, l.motivo_retirada),
     resumo: l.resumo,
     palavrasChave: l.palavras_chave ?? [],
     licenca: l.licenca,
