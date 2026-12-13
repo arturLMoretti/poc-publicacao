@@ -25,6 +25,7 @@ import { rotasAvisos } from './rotas/avisos.ts'
 import { rotasMetricas } from './rotas/metricas.ts'
 import { rotasConvites } from './rotas/convites.ts'
 import { rotasEu } from './rotas/eu.ts'
+import { rotasMeusDados } from './rotas/meus-dados.ts'
 import { rotasPessoas } from './rotas/pessoas.ts'
 import { rotasManuscritos } from './rotas/manuscritos.ts'
 import { rotasCarta } from './rotas/carta.ts'
@@ -83,6 +84,7 @@ export async function criarServidor({ config, banco, destinoLog, senhaVazada = s
   await app.register(rotasSaude(banco))
   await app.register(rotasSessao(ctx))
   await app.register(rotasEu(ctx))
+  await app.register(rotasMeusDados(ctx))
   await app.register(rotasAvisos(ctx))
   await app.register(rotasMetricas(ctx))
   await app.register(rotasConvites(ctx))

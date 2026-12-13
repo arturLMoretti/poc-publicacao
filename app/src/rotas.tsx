@@ -9,6 +9,8 @@ import { AceitarConvite } from './conta/AceitarConvite'
 import { Entrar } from './conta/Entrar'
 import { LigarSegundoFator } from './conta/LigarSegundoFator'
 import { MinhaConta } from './conta/MinhaConta'
+import { ExcluirConta } from './conta/ExcluirConta'
+import { MeusDados } from './conta/MeusDados'
 import { CAMINHO_SEGUNDO_FATOR, ExigeAdmin, ExigeSessao, ProvedorSessao } from './conta/sessao'
 import { TrocarSenhaPorLink } from './conta/TrocarSenhaPorLink'
 import { SemAcesso } from './estados'
@@ -44,6 +46,8 @@ export function Rotas() {
           <Route element={<Shell />}>
             <Route index element={<Inicio />} />
             <Route path="/conta" element={<MinhaConta />} />
+            <Route path="/meus-dados" element={<MeusDados />} />
+            <Route path="/meus-dados/excluir" element={<ExcluirConta />} />
             <Route path="/atividade" element={<Atividade />} />
             <Route path={CAMINHO_SEGUNDO_FATOR} element={<LigarSegundoFator />} />
             <Route path="/revistas" element={<Revistas />} />

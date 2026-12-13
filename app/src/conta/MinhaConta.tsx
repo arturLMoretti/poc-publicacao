@@ -1,4 +1,4 @@
-// Minha conta: dados, troca de senha, segundo fator e sair.
+// Minha conta: dados, troca de senha, segundo fator, meus dados (RF-029 a RF-032) e sair.
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { SENHA_MINIMO } from '@poc/compartilhado/contas.ts'
@@ -26,6 +26,7 @@ export function MinhaConta() {
         <h1 id="titulo-conta" className="text-xl font-semibold">Minha conta</h1>
         <p className="mt-2">{eu.nome}</p>
         <p className="text-muted-foreground">{eu.email}{eu.papel === 'admin' && ' · admin'}</p>
+        <Link to="/meus-dados" className={`${buttonVariants({ variant: 'outline' })} mt-3`}>Meus dados</Link>
       </div>
       <div className="space-y-2">
         <h2 className="font-medium">Segundo fator</h2>
