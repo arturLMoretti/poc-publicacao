@@ -32,7 +32,8 @@ Status possíveis: pendente · em PR · no main.
 | RNF-005 (lote 5) | Registro sem buraco nem repetição: 10 publicações ao mesmo tempo, falha no meio não gasta número; o banco recusa apagar ou trocar o registro | `api/test/publicacao.test.ts` | #7 | no main |
 | RNF-012 (lote 5) | Metatags `citation_*` e sitemap para o Google Acadêmico | `api/test/paginas-publicas.test.ts` | #7 | no main |
 | TRD §9 (lote 5) | Playwright do envio à página pública, pronto para rodar na homologação | `tests/e2e/publicacao.spec.ts` | #7 | no main (não roda no CI) |
-| AM-009 (lote 6) | O estado do pedido de retirada, a decisão e os avisos do autor não levam id, nome ou nota de revisor; revisor não vê nem pede retirada | `api/test/retirada.test.ts` | lote 6 | em PR |
+| AM-009 (lote 6) | O estado do pedido de retirada, a decisão e os avisos do autor não levam id, nome ou nota de revisor; revisor não vê nem pede retirada | `api/test/retirada.test.ts` | #8 | no main |
+| ADR-008 | Métricas de uso sem cookie: só contagens por dia, sem pessoa; robôs fora; eventos públicos limitados a 60 por hora; painel só para editor da revista e admin, com segundo fator; pergunta de transparência uma vez ao autor | `api/test/metricas.test.ts`, `api/test/pagina-js.test.ts`, `app/test/metricas.test.tsx` | lote 7 | em PR |
 | AM-011 | Editor que submete não tria o próprio manuscrito; outro editor tria | `api/test/revisao.test.ts` | #5 | no main |
 | AM-019 | Tabela de transições de etapa, com um teste por transição proibida; parecer entregue travado no banco | `api/test/revisao.test.ts` | #5 | no main |
 | Decisão C | Comando do primeiro admin (convite de uso único por 7 dias) | `api/test/primeiro-admin.test.ts` | #2 | no main |
@@ -57,13 +58,13 @@ Status possíveis: pendente · em PR · no main.
 | RF-014 | Checagens da carta de resposta | Should | 4 | `compartilhado/test/carta.test.ts`, `api/test/segunda-rodada.test.ts`, `app/test/segunda-rodada.test.tsx` | #6 | no main |
 | RF-015 | Revisor confere a nova versão | Should | 4 | `api/test/segunda-rodada.test.ts`, `app/test/segunda-rodada.test.tsx` | #6 | no main |
 | RF-016 | Painel do editor | Should | 3 | `api/test/revisao.test.ts`, `app/test/revisao.test.tsx` | #5 | no main |
-| RF-017 | Avisos e lembretes | Should | 7 | | | pendente |
+| RF-017 | Avisos e lembretes | Should | 7 | `api/test/avisos.test.ts`, `api/test/agendador.test.ts`, `app/test/avisos.test.tsx` | lote 7 | em PR |
 | RF-018 | Publicar e emitir o registro | Must | 5 | `api/test/publicacao.test.ts`, `app/test/publicacao.test.tsx`, `tests/e2e/publicacao.spec.ts` | #7 | no main |
 | RF-019 | Formato do registro pronto para DOI | Must | 5 | `api/test/publicacao.test.ts`, `compartilhado/test/publicacoes.test.ts`, `app/test/publicacao.test.tsx` | #7 | no main |
 | RF-020 | Página do registro | Must | 5 | `api/test/paginas-publicas.test.ts`, `api/test/publico.test.ts`, `app/test/publicacao.test.tsx` | #7 | no main |
 | RF-021 | Como citar | Should | 5 | `compartilhado/test/publicacoes.test.ts`, `api/test/paginas-publicas.test.ts`, `api/test/pagina-js.test.ts` | #7 | no main |
 | RF-022 | Exportar metadados para depósito | Should | 5 | `api/test/publicacao.test.ts`, `app/test/publicacao.test.tsx` | #7 | no main |
-| RF-023 | Correção e retratação | Should | 6 | `api/test/correcao.test.ts`, `api/test/publico.test.ts`, `compartilhado/test/correcao.test.ts`, `app/test/correcao-retirada.test.tsx` | lote 6 | em PR |
+| RF-023 | Correção e retratação | Should | 6 | `api/test/correcao.test.ts`, `api/test/publico.test.ts`, `compartilhado/test/correcao.test.ts`, `app/test/correcao-retirada.test.tsx` | #8 | no main |
 | RF-024 | Compartilhar para divulgação | Should | 5 | `api/test/paginas-publicas.test.ts`, `api/test/pagina-js.test.ts` | #7 | no main |
 | RF-025 | Cartão de divulgação | Could | 9 | | | pendente |
 | RF-026 | Roteiro de revisão por seção | Could | 9 | | | pendente |
@@ -73,5 +74,5 @@ Status possíveis: pendente · em PR · no main.
 | RF-030 | Corrigir meus dados | Must | 8 | | | pendente |
 | RF-031 | Exportar meus dados | Must | 8 | | | pendente |
 | RF-032 | Excluir minha conta | Must | 8 | | | pendente |
-| RF-033 | Pedido de retirada de publicação | Must | 6 | `api/test/retirada.test.ts`, `api/test/publico.test.ts`, `compartilhado/test/correcao.test.ts`, `app/test/correcao-retirada.test.tsx` (oferta ao excluir conta: lote 8) | lote 6 | em PR |
+| RF-033 | Pedido de retirada de publicação | Must | 6 | `api/test/retirada.test.ts`, `api/test/publico.test.ts`, `compartilhado/test/correcao.test.ts`, `app/test/correcao-retirada.test.tsx` (oferta ao excluir conta: lote 8) | #8 | no main |
 | RF-034 | Gerenciar revistas | Must | 1 | `api/test/revistas.test.ts`, `app/test/revistas.test.tsx` | #3 | no main |
