@@ -53,6 +53,8 @@ export function rotasRevistas(ctx: ContextoApi): FastifyPluginAsyncZod {
     }, async (pedido, resposta) => {
       const admin = await exigirAdmin(ctx, pedido, resposta)
       await emTransacao(ctx.banco, admin.id, async (trx) => editarRevista(trx, await travarRevista(trx, pedido.params.sigla), pedido.body))
+      // Nome e descrição aparecem na página pública da revista e nas dos registros.
+      ctx.paginas.limpar()
       return revistaVisivel(ctx.banco, admin, pedido.params.sigla)
     })
 
@@ -61,6 +63,7 @@ export function rotasRevistas(ctx: ContextoApi): FastifyPluginAsyncZod {
     }, async (pedido, resposta) => {
       const admin = await exigirAdmin(ctx, pedido, resposta)
       await emTransacao(ctx.banco, admin.id, async (trx) => encerrarRevista(trx, await travarRevista(trx, pedido.params.sigla)))
+      ctx.paginas.limpar()
       return revistaVisivel(ctx.banco, admin, pedido.params.sigla)
     })
 
