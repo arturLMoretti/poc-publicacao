@@ -24,6 +24,7 @@ import { ErroApi } from '../erros.ts'
 import { travarManuscrito } from '../manuscritos/acesso.ts'
 import { autoresDe, avisarEditores, registrarEvento, resumir } from '../revisao/comum.ts'
 import { abrirPublicacaoAutorOuEditor, abrirPublicacaoComo, conflito, type LinhaPublicacao, sufixoDaRetirada } from './acesso.ts'
+import { contar } from '../metricas/contar.ts'
 
 type DecisaoRetirada = z.infer<typeof entradaDecisaoRetirada>
 const JA_DECIDIDO = 'Este pedido já foi decidido.'
@@ -98,6 +99,7 @@ export async function pedirRetirada(trx: Transacao, usuario: Usuario, sufixo: st
     .returning(['id', 'prazo_manifestacao_em'])
     .executeTakeFirstOrThrow()
   await registrarEvento(trx, p.manuscrito_id, { tipo: 'retirada_pedida', papel: 'autor', ator: usuario.id, visivelPara: visivel, motivo: e.motivo, publicacaoId: p.id })
+  await contar(trx, { tipo: 'retirada_pedida', revistaId: p.revista_id, registroId: p.registro_id })
   const titulo = resumir(p.titulo)
   for (const coautor of coautores) {
     await avisarComLink(trx, coautor, {
@@ -147,6 +149,7 @@ export async function decidirRetirada(trx: Transacao, usuario: Usuario, retirada
     await trx.updateTable('retiradas').set({ situacao: 'aceito', decidido_por: usuario.id, decidido_em: sql`now()` }).where('id', '=', r.id).execute()
     await sql`SELECT aplicar_retirada(${r.id})`.execute(trx)
     await registrarEvento(trx, p.manuscrito_id, { tipo: 'retirada_aceita', papel: 'editor', ator: usuario.id, visivelPara: visivel, publicacaoId: p.id })
+    await contar(trx, { tipo: 'retirada_decidida', revistaId: p.revista_id, registroId: p.registro_id, detalhe: 'aceita' })
     await avisarAutores(trx, p, 'retirada_aceita', `A retirada de "${titulo}" foi aceita. O texto completo saiu do ar e a página do registro mostra o aviso.`)
     return
   }
@@ -156,6 +159,7 @@ export async function decidirRetirada(trx: Transacao, usuario: Usuario, retirada
     .where('id', '=', r.id)
     .execute()
   await registrarEvento(trx, p.manuscrito_id, { tipo: 'retirada_recusada', papel: 'editor', ator: usuario.id, visivelPara: visivel, motivo: d.motivo, publicacaoId: p.id })
+  await contar(trx, { tipo: 'retirada_decidida', revistaId: p.revista_id, registroId: p.registro_id, detalhe: 'recusada' })
   await avisarAutores(trx, p, 'retirada_recusada', avisoDeRecusa(titulo, frase(d.motivo)))
 }
 

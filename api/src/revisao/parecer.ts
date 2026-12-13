@@ -11,6 +11,7 @@ import { ErroApi } from '../erros.ts'
 import { abrirManuscrito, type LinhaManuscrito } from '../manuscritos/acesso.ts'
 import { avisarEditores, conferirTodosEntregues, registrarEvento, resumir } from './comum.ts'
 import { conferenciaDe, pontosParaConferir } from './conferencia.ts'
+import { contar } from '../metricas/contar.ts'
 
 type Leitor = Banco | Transacao
 type Secao = { chave: string; titulo: string; texto: string }
@@ -223,7 +224,10 @@ export async function entregar(trx: Transacao, usuario: Usuario, id: string) {
   const parecer = await trx.selectFrom('pareceres').select(['recomendacao', 'resumo_trabalho']).where('id', '=', parecerId).executeTakeFirstOrThrow()
   conferirEntrega(parecer)
   const conferiu = await conferirMarcas(trx, aberto)
-  await trx.updateTable('pareceres').set({ situacao: 'entregue', entregue_em: new Date() }).where('id', '=', parecerId).execute()
+  const agora = new Date()
+  await trx.updateTable('pareceres').set({ situacao: 'entregue', entregue_em: agora }).where('id', '=', parecerId).execute()
+  const noPrazo = convite.prazo_parecer_em === null || agora <= convite.prazo_parecer_em
+  await contar(trx, { tipo: 'parecer_entregue', revistaId: m.revista_id, detalhe: noPrazo ? 'no_prazo' : 'atrasado' }, agora)
   const base = { papel: 'revisor' as const, ator: usuario.id, visivelPara: ['autor', 'editor', 'revisor'] as ('autor' | 'editor' | 'revisor')[], numeroRevisor, rodada: convite.rodada, versao: convite.versao }
   if (conferiu) await registrarEvento(trx, m.id, { ...base, tipo: 'nova_versao_conferida' })
   await registrarEvento(trx, m.id, { ...base, tipo: 'parecer_entregue' })

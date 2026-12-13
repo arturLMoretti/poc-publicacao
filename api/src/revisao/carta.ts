@@ -15,6 +15,7 @@ import { conferirFaltas, gravarVersao } from '../manuscritos/submissao.ts'
 import { avisarEditores, registrarEvento, resumir } from './comum.ts'
 import { emDias, mudarEtapa } from './etapas.ts'
 import { pontosDaRodada, rotulosAntesDe, type PontoDaRodada } from './pontos.ts'
+import { contar } from '../metricas/contar.ts'
 
 type Leitor = Banco | Transacao
 type Secao = { chave: string; titulo: string; texto: string }
@@ -184,7 +185,12 @@ export async function reenviar(trx: Transacao, usuario: Usuario, id: string, ped
   const base = { papel: 'autor' as const, ator: usuario.id, versao: numero, rodada: c.rodada.numero + 1 }
   await registrarEvento(trx, m.id, { ...base, tipo: 'reenviado', visivelPara: ['autor', 'editor', 'revisor'], motivo: resumoDosAvisos(avisos) })
   await avisarEditores(trx, m, 'manuscrito_reenviado', `Nova versão (V${numero}) de '${resumir(m.titulo)}' para a rodada ${c.rodada.numero + 1}.`)
+  await contar(trx, { tipo: 'carta_enviada', revistaId: m.revista_id, detalhe: detalheDaCarta(c) }, agora)
 }
+
+// Metas do PRD: nenhum ponto sem resposta no envio e ao menos um ponto ligado a um trecho mudado.
+const detalheDaCarta = (c: Awaited<ReturnType<typeof montarCarta>>) =>
+  `${c.avisos.some((a) => a.tipo === 'sem_resposta') ? 'pendentes' : 'respondidos'}_${c.itens.some((i) => i.resposta?.trecho) ? 'ligado' : 'sem_ligacao'}`
 
 // ---------- leitura da carta enviada ----------
 

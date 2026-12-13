@@ -189,6 +189,8 @@ export const manuscrito = manuscritoResumo.extend({
   eventos: z.array(evento),
   // Sufixo do registro (2026.00042) depois de publicado: a página pública fica em /REQ/2026.00042 (RF-020).
   registro: z.string().nullable().default(null),
+  // Pergunta de transparência ao autor, em Publicado ou Recusado, enquanto ninguém respondeu (PRD seção 2).
+  perguntarTransparencia: z.boolean().default(false),
 })
 
 export const versao = z.object({

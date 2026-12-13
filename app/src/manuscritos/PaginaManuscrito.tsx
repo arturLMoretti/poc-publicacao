@@ -8,6 +8,7 @@ import { manuscrito as esquemaManuscrito, type Manuscrito } from '@poc/compartil
 import { caminhoDoRegistro, codigoDe } from '@poc/compartilhado/publicacoes.ts'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { EstadoDaLista, useLista } from '@/gestao/lista'
+import { PerguntaTransparencia } from '@/metricas/PerguntaTransparencia'
 import { AcoesEditor } from '@/revisao/AcoesEditor'
 import { Pareceres } from '@/revisao/Pareceres'
 import { caminhoDoManuscrito, SeloAtraso } from './MeusManuscritos'
@@ -42,6 +43,7 @@ export function PaginaManuscrito() {
             <Link to={`/m/${m.id}/reenviar`} className="underline">Preparar a nova versão e a carta de resposta</Link>
           )}
           {m.versoes.length > 1 && <LinksDaSegundaRodada id={m.id} />}
+          <PerguntaTransparencia m={m} />
           <AcoesDaPublicacao m={m} />
           <Abas m={m} />
         </>

@@ -12,6 +12,7 @@ import { ErroApi } from '../erros.ts'
 import { abrirComoEditor, type LinhaManuscrito } from '../manuscritos/acesso.ts'
 import { autoresDe, registrarEvento, resumir } from '../revisao/comum.ts'
 import { mudarEtapa } from '../revisao/etapas.ts'
+import { contar } from '../metricas/contar.ts'
 
 type AutorVersao = z.infer<typeof autorVersao>
 const lista = (json: unknown): unknown[] => (Array.isArray(json) ? json : [])
@@ -65,6 +66,7 @@ export async function publicar(trx: Transacao, usuario: Usuario, id: string) {
     .executeTakeFirstOrThrow()
   await trx.insertInto('textos_publicados').values({ versao_publicada_id: vp.id, secoes: JSON.stringify(v.secoes) }).execute()
   await mudarEtapa(trx, m, 'publicado', null)
+  await contar(trx, { tipo: 'publicacao_emitida', revistaId: m.revista_id, registroId: registro.id, detalhe: v.resumo_simples ? 'com_resumo_simples' : 'sem_resumo_simples' })
   await registrarEvento(trx, m.id, { tipo: 'publicado', papel: 'editor', ator: usuario.id, visivelPara: ['autor', 'editor', 'revisor'], versao: v.numero, publicacaoId: pub.id })
   const codigo = codigoDe(registro.sufixo)
   for (const autor of await autoresDe(trx, m.id)) {

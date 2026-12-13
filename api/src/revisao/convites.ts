@@ -11,6 +11,7 @@ import { ErroApi } from '../erros.ts'
 import { abrirComoEditor, abrirManuscrito, type LinhaManuscrito, travarManuscrito } from '../manuscritos/acesso.ts'
 import { avisarEditores, conferirTodosEntregues, registrarEvento, resumir, rodadaAberta } from './comum.ts'
 import { emDias, mudarEtapa } from './etapas.ts'
+import { contar } from '../metricas/contar.ts'
 
 type Leitor = Banco | Transacao
 type Alerta = Candidato['alerta']
@@ -239,8 +240,10 @@ export async function responder(trx: Transacao, usuario: Usuario, conviteId: str
     await registrarEvento(trx, m.id, { tipo: 'convite_recusado', papel: 'revisor', ator: usuario.id, visivelPara: ['autor', 'editor'], rodada: convite.rodada })
     await avisarEditores(trx, m, 'convite_recusado', `${usuario.nome} recusou o convite para revisar '${resumir(m.titulo)}'. Motivo: ${resumir(resposta.motivo)}`)
     await conferirTodosEntregues(trx, m, convite.rodada_id)
+    await contar(trx, { tipo: 'convite_respondido', revistaId: m.revista_id, detalhe: 'recusado' }, agora)
     return
   }
+  await contar(trx, { tipo: 'convite_respondido', revistaId: m.revista_id, detalhe: 'aceito' }, agora)
   const prazoParecer = emDias(m.prazo_parecer_dias, agora)
   await trx
     .updateTable('convites_revisao')

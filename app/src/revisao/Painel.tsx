@@ -20,7 +20,10 @@ export function Painel() {
     <section aria-labelledby="titulo-painel" className="space-y-4">
       <div>
         <h1 id="titulo-painel" className="text-xl font-semibold">Painel · {p.revista.nome}</h1>
-        <Link to={`/r/${encodeURIComponent(p.revista.sigla)}`} className="text-sm underline">Página da revista</Link>
+        <p className="flex gap-4 text-sm">
+          <Link to={`/r/${encodeURIComponent(p.revista.sigla)}`} className="underline">Página da revista</Link>
+          <Link to={`/r/${encodeURIComponent(p.revista.sigla)}/metricas`} className="underline">Métricas</Link>
+        </p>
       </div>
       <ExportarMetadados sigla={p.revista.sigla} />
       {p.manuscritos.length === 0 ? (

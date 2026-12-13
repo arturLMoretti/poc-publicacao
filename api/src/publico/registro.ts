@@ -49,17 +49,18 @@ ${p.resumo ? h`<section aria-labelledby="t-resumo"><h2 id="t-resumo">Resumo</h2>
 }
 
 function citar(p: Publicacao, agora: Date) {
-  const botao = (alvo: string, rotulo: string) => h`<button type="button" data-copiar="${alvo}" data-mensagem="Citação copiada." hidden>${rotulo}</button>`
+  const botao = (formato: 'abnt' | 'apa', rotulo: string) =>
+    h`<button type="button" data-copiar="cit-${formato}" data-mensagem="Citação copiada." data-registro="${p.sufixo}" data-formato="${formato}" hidden>${rotulo}</button>`
   return h`<section class="acoes" aria-labelledby="t-citar"><h2 id="t-citar">Como citar</h2>
-<div class="caixa"><p class="suave">ABNT</p><p id="cit-abnt">${citacaoAbnt(p, agora)}</p>${botao('cit-abnt', 'Copiar ABNT')}</div>
-<div class="caixa"><p class="suave">APA</p><p id="cit-apa">${citacaoApa(p)}</p>${botao('cit-apa', 'Copiar APA')}</div>
+<div class="caixa"><p class="suave">ABNT</p><p id="cit-abnt">${citacaoAbnt(p, agora)}</p>${botao('abnt', 'Copiar ABNT')}</div>
+<div class="caixa"><p class="suave">APA</p><p id="cit-apa">${citacaoApa(p)}</p>${botao('apa', 'Copiar APA')}</div>
 <p>Baixar referência: <a href="/REQ/${p.sufixo}.bib" download>BibTeX</a> · <a href="/REQ/${p.sufixo}.ris" download>RIS</a></p></section>`
 }
 
 function compartilhar(p: Publicacao) {
   return h`<section class="acoes" aria-labelledby="t-compartilhar"><h2 id="t-compartilhar">Compartilhar</h2>
 <p>Endereço permanente: <span id="endereco">${p.endereco}</span></p>
-<button type="button" id="compartilhar" data-titulo="${p.titulo}" hidden>Compartilhar</button></section>`
+<button type="button" id="compartilhar" data-titulo="${p.titulo}" data-registro="${p.sufixo}" hidden>Compartilhar</button></section>`
 }
 
 // Avisos antes do texto (RF-023, RF-033; FL-010): retirada, retratação, versão anterior e correção, nessa ordem.
