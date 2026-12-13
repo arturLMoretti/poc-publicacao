@@ -3,6 +3,7 @@
 import type { FastifyPluginAsyncZod } from 'fastify-type-provider-zod'
 import { z } from 'zod'
 import { id } from '@poc/compartilhado/contas.ts'
+import { pedidoRoteiro, roteiro } from '@poc/compartilhado/revisao.ts'
 import {
   membroRevista,
   papelNaRevista,
@@ -20,6 +21,7 @@ import { listarRevistas, revistaVisivel, travarRevista } from '../revistas/consu
 import { gravarEditores } from '../revistas/editores.ts'
 import { apagarRevista, criarRevista, editarRevista, encerrarRevista } from '../revistas/gestao.ts'
 import { adicionarMembro, listarMembros, removerMembro } from '../revistas/membros.ts'
+import { gravarRoteiro, lerRoteiro } from '../revistas/roteiro.ts'
 
 const params = z.object({ sigla })
 const tags = ['revistas']
@@ -84,6 +86,7 @@ export function rotasRevistas(ctx: ContextoApi): FastifyPluginAsyncZod {
     })
 
     rotasMembros(ctx, app)
+    rotasRoteiro(ctx, app)
   }
 }
 
@@ -117,5 +120,27 @@ function rotasMembros(ctx: ContextoApi, app: App) {
     const { papel, usuarioId } = pedido.params
     await emTransacao(ctx.banco, usuario.id, async (trx) => removerMembro(trx, await travarRevista(trx, pedido.params.sigla), papel, usuarioId))
     return resposta.status(204).send(null)
+  })
+}
+
+// Roteiro de revisão por seção (RF-026; FL-014): só o admin lê e grava aqui; o revisor recebe junto do parecer.
+function rotasRoteiro(ctx: ContextoApi, app: App) {
+  app.get('/api/revistas/:sigla/roteiro', {
+    schema: { summary: 'Roteiro de revisão por seção da revista (só admin)', tags, params, response: { 200: roteiro } },
+  }, async (pedido, resposta) => {
+    const admin = await exigirAdmin(ctx, pedido, resposta)
+    return lerRoteiro(ctx.banco, (await revistaVisivel(ctx.banco, admin, pedido.params.sigla)).id)
+  })
+
+  app.put('/api/revistas/:sigla/roteiro', {
+    schema: { summary: 'Troca o roteiro de revisão; seção vazia sai do roteiro (só admin)', tags, params, body: pedidoRoteiro, response: { 200: roteiro } },
+  }, async (pedido, resposta) => {
+    const admin = await exigirAdmin(ctx, pedido, resposta)
+    const revistaId = await emTransacao(ctx.banco, admin.id, async (trx) => {
+      const revista = await travarRevista(trx, pedido.params.sigla)
+      await gravarRoteiro(trx, revista.id, pedido.body)
+      return revista.id
+    })
+    return lerRoteiro(ctx.banco, revistaId)
   })
 }

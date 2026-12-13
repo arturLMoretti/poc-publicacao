@@ -1,4 +1,5 @@
-// Aba Revistas da Gestão (só admin): criar, mudar dados e editores, encerrar e apagar (RF-034, FL-014).
+// Aba Revistas da Gestão (só admin): criar, mudar dados e editores, encerrar e apagar (RF-034, FL-014), e o
+// roteiro de revisão por seção (RF-026).
 import { useState, type ReactNode } from 'react'
 import { z } from 'zod'
 import { pessoa, type Pessoa } from '@poc/compartilhado/contas.ts'
@@ -10,11 +11,12 @@ import { semCorpo } from '@/conta/sessao'
 import { EstadoDaLista, useLista } from '@/gestao/lista'
 import { EditoresDaRevista } from './EditoresDaRevista'
 import { FormRevista } from './FormRevista'
+import { RoteiroDaRevista } from './RoteiroDaRevista'
 
 const listaRevistas = z.array(esquemaRevista)
 const listaPessoas = z.array(pessoa)
 
-type Modo = { tipo: 'nova' } | { tipo: 'dados' | 'editores'; revista: Revista } | null
+type Modo = { tipo: 'nova' } | { tipo: 'dados' | 'editores' | 'roteiro'; revista: Revista } | null
 
 export function GestaoRevistas() {
   const { itens, erro, carregar } = useLista(listaRevistas, '/api/revistas')
@@ -36,7 +38,7 @@ export function GestaoRevistas() {
     <div className="space-y-6">
       {aviso && <p className="rounded-lg border border-border p-3">{aviso}</p>}
       {modo ? (
-        <PainelDoModo modo={modo} pessoas={pessoas ?? []} aoVoltar={() => setModo(null)} aoSalvar={() => void pronto('Revista salva.')} />
+        <PainelDoModo modo={modo} pessoas={pessoas ?? []} aoVoltar={() => setModo(null)} aoSalvar={(texto) => void pronto(texto)} />
       ) : (
         <Button onClick={() => abrir({ tipo: 'nova' })}>Nova revista</Button>
       )}
@@ -51,11 +53,15 @@ export function GestaoRevistas() {
   )
 }
 
-function PainelDoModo(props: { modo: NonNullable<Modo>; pessoas: Pessoa[]; aoVoltar: () => void; aoSalvar: () => void }) {
-  const { modo, pessoas, aoSalvar } = props
+function PainelDoModo(props: { modo: NonNullable<Modo>; pessoas: Pessoa[]; aoVoltar: () => void; aoSalvar: (texto: string) => void }) {
+  const { modo, pessoas } = props
+  const aoSalvar = () => props.aoSalvar('Revista salva.')
   let titulo = 'Nova revista'
   let conteudo: ReactNode = <FormRevista pessoas={pessoas} aoSalvar={aoSalvar} />
-  if (modo.tipo === 'dados') {
+  if (modo.tipo === 'roteiro') {
+    titulo = `Roteiro de revisão de ${modo.revista.nome}`
+    conteudo = <RoteiroDaRevista revista={modo.revista} aoSalvar={() => props.aoSalvar('Roteiro salvo.')} />
+  } else if (modo.tipo === 'dados') {
     titulo = `Dados de ${modo.revista.nome}`
     conteudo = <FormRevista revista={modo.revista} pessoas={pessoas} aoSalvar={aoSalvar} />
   } else if (modo.tipo === 'editores') {
@@ -83,7 +89,7 @@ const pergunta = (acao: Acao, nome: string) =>
     : `Encerrar ${nome}? Novas submissões param; manuscritos em andamento seguem até a decisão.`
 const feito = (acao: Acao) => (acao === 'apagar' ? 'Revista apagada.' : 'Revista encerrada.')
 
-function ItemRevista(props: { revista: Revista; aoAbrir: (tipo: 'dados' | 'editores') => void; aoMudar: (texto: string) => Promise<void> }) {
+function ItemRevista(props: { revista: Revista; aoAbrir: (tipo: 'dados' | 'editores' | 'roteiro') => void; aoMudar: (texto: string) => Promise<void> }) {
   const { revista: r } = props
   const [confirmando, setConfirmando] = useState<Acao | null>(null)
   const [erro, setErro] = useState<string[] | null>(null)
@@ -112,6 +118,7 @@ function ItemRevista(props: { revista: Revista; aoAbrir: (tipo: 'dados' | 'edito
         <div className="flex flex-wrap gap-2">
           <Button size="sm" variant="outline" onClick={() => props.aoAbrir('dados')} aria-label={`Mudar dados de ${r.nome}`}>Dados</Button>
           <Button size="sm" variant="outline" onClick={() => props.aoAbrir('editores')} aria-label={`Mudar editores de ${r.nome}`}>Editores</Button>
+          <Button size="sm" variant="outline" onClick={() => props.aoAbrir('roteiro')} aria-label={`Roteiro de revisão de ${r.nome}`}>Roteiro</Button>
           {r.situacao === 'ativa' && (
             <Button size="sm" variant="outline" onClick={() => setConfirmando('encerrar')} aria-label={`Encerrar ${r.nome}`}>Encerrar</Button>
           )}
