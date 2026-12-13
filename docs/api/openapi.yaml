@@ -2339,6 +2339,107 @@ paths:
                 nullable: true
                 enum:
                   - null
+  /api/revistas/{sigla}/roteiro:
+    get:
+      summary: Roteiro de revisão por seção da revista (só admin)
+      tags: *a3
+      parameters:
+        - schema:
+            type: string
+            pattern: ^[A-Z0-9]{2,12}$
+          in: path
+          name: sigla
+          required: true
+      responses:
+        "200":
+          description: Default Response
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    secao:
+                      type: string
+                      enum:
+                        - introducao
+                        - metodos
+                        - resultados
+                        - conclusao
+                        - revisao
+                        - agradecimentos
+                    orientacao:
+                      type: string
+                  required:
+                    - secao
+                    - orientacao
+                  additionalProperties: false
+    put:
+      summary: Troca o roteiro de revisão; seção vazia sai do roteiro (só admin)
+      tags: *a3
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                secoes:
+                  maxItems: 6
+                  type: array
+                  items:
+                    type: object
+                    properties:
+                      secao:
+                        type: string
+                        enum:
+                          - introducao
+                          - metodos
+                          - resultados
+                          - conclusao
+                          - revisao
+                          - agradecimentos
+                      orientacao:
+                        type: string
+                        maxLength: 2000
+                    required:
+                      - secao
+                      - orientacao
+              required:
+                - secoes
+      parameters:
+        - schema:
+            type: string
+            pattern: ^[A-Z0-9]{2,12}$
+          in: path
+          name: sigla
+          required: true
+      responses:
+        "200":
+          description: Default Response
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    secao:
+                      type: string
+                      enum:
+                        - introducao
+                        - metodos
+                        - resultados
+                        - conclusao
+                        - revisao
+                        - agradecimentos
+                    orientacao:
+                      type: string
+                  required:
+                    - secao
+                    - orientacao
+                  additionalProperties: false
   /api/manuscritos:
     get:
       summary: Meus manuscritos, rascunhos incluídos
@@ -5575,6 +5676,27 @@ paths:
                         - texto
                         - versao
                       additionalProperties: false
+                  roteiro:
+                    default: []
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        secao:
+                          type: string
+                          enum:
+                            - introducao
+                            - metodos
+                            - resultados
+                            - conclusao
+                            - revisao
+                            - agradecimentos
+                        orientacao:
+                          type: string
+                      required:
+                        - secao
+                        - orientacao
+                      additionalProperties: false
                   conferencia:
                     default: null
                     nullable: true
@@ -5699,6 +5821,7 @@ paths:
                   - prazoParecerEm
                   - manuscrito
                   - pontos
+                  - roteiro
                   - conferencia
                 additionalProperties: false
     put:
@@ -5868,6 +5991,27 @@ paths:
                         - texto
                         - versao
                       additionalProperties: false
+                  roteiro:
+                    default: []
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        secao:
+                          type: string
+                          enum:
+                            - introducao
+                            - metodos
+                            - resultados
+                            - conclusao
+                            - revisao
+                            - agradecimentos
+                        orientacao:
+                          type: string
+                      required:
+                        - secao
+                        - orientacao
+                      additionalProperties: false
                   conferencia:
                     default: null
                     nullable: true
@@ -5992,6 +6136,7 @@ paths:
                   - prazoParecerEm
                   - manuscrito
                   - pontos
+                  - roteiro
                   - conferencia
                 additionalProperties: false
   /api/manuscritos/{id}/pontos:
@@ -6242,6 +6387,27 @@ paths:
                         - texto
                         - versao
                       additionalProperties: false
+                  roteiro:
+                    default: []
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        secao:
+                          type: string
+                          enum:
+                            - introducao
+                            - metodos
+                            - resultados
+                            - conclusao
+                            - revisao
+                            - agradecimentos
+                        orientacao:
+                          type: string
+                      required:
+                        - secao
+                        - orientacao
+                      additionalProperties: false
                   conferencia:
                     default: null
                     nullable: true
@@ -6366,6 +6532,7 @@ paths:
                   - prazoParecerEm
                   - manuscrito
                   - pontos
+                  - roteiro
                   - conferencia
                 additionalProperties: false
   /api/manuscritos/{id}/pareceres:
@@ -7615,6 +7782,27 @@ paths:
                         - texto
                         - versao
                       additionalProperties: false
+                  roteiro:
+                    default: []
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        secao:
+                          type: string
+                          enum:
+                            - introducao
+                            - metodos
+                            - resultados
+                            - conclusao
+                            - revisao
+                            - agradecimentos
+                        orientacao:
+                          type: string
+                      required:
+                        - secao
+                        - orientacao
+                      additionalProperties: false
                   conferencia:
                     default: null
                     nullable: true
@@ -7739,6 +7927,7 @@ paths:
                   - prazoParecerEm
                   - manuscrito
                   - pontos
+                  - roteiro
                   - conferencia
                 additionalProperties: false
   /api/manuscritos/{id}/publicar:
