@@ -4,13 +4,15 @@
 import { useState } from 'react'
 import { Link, useParams } from 'react-router'
 import { versao as esquemaVersao, type Versao } from '@poc/compartilhado/manuscritos.ts'
-import { meuParecer, ponto as esquemaPonto, type MeuParecer, type Recomendacao } from '@poc/compartilhado/revisao.ts'
+import { meuParecerConferido as meuParecer, type MeuParecerConferido as MeuParecer } from '@poc/compartilhado/carta.ts'
+import { ponto as esquemaPonto, type Recomendacao } from '@poc/compartilhado/revisao.ts'
 import { mensagemDeErro, pedir } from '@/api'
 import { Button } from '@/components/ui/button'
 import { ErroForm, Formulario, texto } from '@/conta/Formulario'
 import { semCorpo } from '@/conta/sessao'
 import { dataCurta, EstadoDaLista, useLista } from '@/gestao/lista'
 import { CampoLongo, Escolha } from '@/revistas/campos'
+import { Conferir } from '@/carta/Conferir'
 import { ListaPontos, ParecerLido } from './ParecerLido'
 import { horaCurta, opcoesRecomendacao, opcoesSecao, opcoesTipo } from './textos'
 
@@ -34,10 +36,13 @@ function Entregue({ parecer: p }: { parecer: MeuParecer }) {
   return (
     <div className="space-y-2">
       <p role="status">Parecer entregue em {p.entregueEm ? dataCurta(p.entregueEm) : ''}. Ele não pode mais ser alterado.</p>
-      <ParecerLido parecer={p} nota={p.notaEditor} />
+      <ParecerLido parecer={{ ...p, atendimentos: marcasDe(p) }} nota={p.notaEditor} />
     </div>
   )
 }
+
+// As marcas da conferência, como o editor e o autor as leem no parecer liberado.
+const marcasDe = (p: MeuParecer) => p.conferencia?.pontos.flatMap((pt) => (pt.marca ? [{ rotulo: pt.rotulo, marca: pt.marca }] : [])) ?? []
 
 type Trecho = { secao: string; trecho: string }
 
@@ -46,6 +51,7 @@ function Escrita({ parecer, recarregar }: { parecer: MeuParecer; recarregar: () 
   const [trecho, setTrecho] = useState<Trecho>({ secao: 'introducao', trecho: '' })
   return (
     <div className="space-y-6">
+      {parecer.conferencia && <Conferir id={parecer.manuscrito.id} versao={parecer.versao} conferencia={parecer.conferencia} recarregar={recarregar} />}
       {v && <TextoDaVersao versao={v} aoSelecionar={setTrecho} />}
       <section aria-labelledby="titulo-pontos" className="space-y-3">
         <h2 id="titulo-pontos" className="font-medium">Pontos no texto</h2>
