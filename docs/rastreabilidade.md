@@ -21,7 +21,7 @@ Status possíveis: pendente · em PR · no main.
 | AM-003 | Links de convite (7 dias) e troca de senha (24 h) de uso único, só o hash no banco | `api/test/convites.test.ts`, `api/test/troca-senha.test.ts` | #2 | no main |
 | AM-004 | Link de troca de senha gerado pelo admin: auditoria, aviso no sino, segundo fator continua | `api/test/troca-senha.test.ts` | #2 | no main |
 | AM-005 | Segundo fator obrigatório para admin e editores, com códigos de recuperação | `api/test/segundo-fator.test.ts`, `app/test/sessao.test.tsx` | #2 | no main |
-| AM-006 | Senha atual antes de trocar a senha e de ligar o segundo fator (excluir conta e exportar dados chegam no lote 8) | `api/test/troca-senha.test.ts`, `api/test/segundo-fator.test.ts` | #2 | no main |
+| AM-006 | Senha atual antes de trocar a senha, de ligar o segundo fator, de baixar os próprios dados e de excluir a conta | `api/test/troca-senha.test.ts`, `api/test/segundo-fator.test.ts`, `api/test/meus-dados.test.ts` (lote 8) | #2 | no main (baixar e excluir: lote 8 em PR) |
 | AM-007 | Mesma resposta para e-mail que existe e que não existe; link inválido e usado com a mesma mensagem | `api/test/sessao.test.ts`, `api/test/convites.test.ts` | #2 | no main |
 | Decisão B | Migração 0012: lista fechada dos tipos de evento | `api/test/manuscritos.test.ts` | #4 | no main |
 | AM-009 | O autor nunca recebe id, nome, e-mail ou nota de revisor em respostas e avisos (cresce até o lote 6) | `api/test/revisao.test.ts` | #5 | no main |
@@ -33,7 +33,8 @@ Status possíveis: pendente · em PR · no main.
 | RNF-012 (lote 5) | Metatags `citation_*` e sitemap para o Google Acadêmico | `api/test/paginas-publicas.test.ts` | #7 | no main |
 | TRD §9 (lote 5) | Playwright do envio à página pública, pronto para rodar na homologação | `tests/e2e/publicacao.spec.ts` | #7 | no main (não roda no CI) |
 | AM-009 (lote 6) | O estado do pedido de retirada, a decisão e os avisos do autor não levam id, nome ou nota de revisor; revisor não vê nem pede retirada | `api/test/retirada.test.ts` | #8 | no main |
-| ADR-008 | Métricas de uso sem cookie: só contagens por dia, sem pessoa; robôs fora; eventos públicos limitados a 60 por hora; painel só para editor da revista e admin, com segundo fator; pergunta de transparência uma vez ao autor | `api/test/metricas.test.ts`, `api/test/pagina-js.test.ts`, `app/test/metricas.test.tsx` | lote 7 | em PR |
+| ADR-008 | Métricas de uso sem cookie: só contagens por dia, sem pessoa; robôs fora; eventos públicos limitados a 60 por hora; painel só para editor da revista e admin, com segundo fator; pergunta de transparência uma vez ao autor | `api/test/metricas.test.ts`, `api/test/pagina-js.test.ts`, `app/test/metricas.test.tsx` | #9 | no main |
+| AM-023 (lote 8) | Arquivo de exportação fora de pasta servida, nome aleatório, modo 600, só o dono baixa com a senha, apagado 7 dias depois e ao excluir a conta | `api/test/meus-dados.test.ts`, `api/Dockerfile`, `docker-compose.yml` | lote 8 | em PR |
 | AM-011 | Editor que submete não tria o próprio manuscrito; outro editor tria | `api/test/revisao.test.ts` | #5 | no main |
 | AM-019 | Tabela de transições de etapa, com um teste por transição proibida; parecer entregue travado no banco | `api/test/revisao.test.ts` | #5 | no main |
 | Decisão C | Comando do primeiro admin (convite de uso único por 7 dias) | `api/test/primeiro-admin.test.ts` | #2 | no main |
@@ -58,7 +59,7 @@ Status possíveis: pendente · em PR · no main.
 | RF-014 | Checagens da carta de resposta | Should | 4 | `compartilhado/test/carta.test.ts`, `api/test/segunda-rodada.test.ts`, `app/test/segunda-rodada.test.tsx` | #6 | no main |
 | RF-015 | Revisor confere a nova versão | Should | 4 | `api/test/segunda-rodada.test.ts`, `app/test/segunda-rodada.test.tsx` | #6 | no main |
 | RF-016 | Painel do editor | Should | 3 | `api/test/revisao.test.ts`, `app/test/revisao.test.tsx` | #5 | no main |
-| RF-017 | Avisos e lembretes | Should | 7 | `api/test/avisos.test.ts`, `api/test/agendador.test.ts`, `app/test/avisos.test.tsx` | lote 7 | em PR |
+| RF-017 | Avisos e lembretes | Should | 7 | `api/test/avisos.test.ts`, `api/test/agendador.test.ts`, `app/test/avisos.test.tsx` | #9 | no main |
 | RF-018 | Publicar e emitir o registro | Must | 5 | `api/test/publicacao.test.ts`, `app/test/publicacao.test.tsx`, `tests/e2e/publicacao.spec.ts` | #7 | no main |
 | RF-019 | Formato do registro pronto para DOI | Must | 5 | `api/test/publicacao.test.ts`, `compartilhado/test/publicacoes.test.ts`, `app/test/publicacao.test.tsx` | #7 | no main |
 | RF-020 | Página do registro | Must | 5 | `api/test/paginas-publicas.test.ts`, `api/test/publico.test.ts`, `app/test/publicacao.test.tsx` | #7 | no main |
@@ -70,9 +71,9 @@ Status possíveis: pendente · em PR · no main.
 | RF-026 | Roteiro de revisão por seção | Could | 9 | | | pendente |
 | RF-027 | Exportar a carta de resposta | Could | 4 | `api/test/segunda-rodada.test.ts`, `app/test/segunda-rodada.test.tsx` | #6 | no main |
 | RF-028 | Página pública da revista | Could | 5 | `api/test/paginas-publicas.test.ts`, `api/test/publico.test.ts`, `app/test/publicacao.test.tsx` | #7 | no main |
-| RF-029 | Acessar meus dados | Must | 8 | | | pendente |
-| RF-030 | Corrigir meus dados | Must | 8 | | | pendente |
-| RF-031 | Exportar meus dados | Must | 8 | | | pendente |
-| RF-032 | Excluir minha conta | Must | 8 | | | pendente |
-| RF-033 | Pedido de retirada de publicação | Must | 6 | `api/test/retirada.test.ts`, `api/test/publico.test.ts`, `compartilhado/test/correcao.test.ts`, `app/test/correcao-retirada.test.tsx` (oferta ao excluir conta: lote 8) | #8 | no main |
+| RF-029 | Acessar meus dados | Must | 8 | `api/test/meus-dados.test.ts`, `app/test/meus-dados.test.tsx` | lote 8 | em PR |
+| RF-030 | Corrigir meus dados | Must | 8 | `api/test/meus-dados.test.ts`, `app/test/meus-dados.test.tsx` | lote 8 | em PR |
+| RF-031 | Exportar meus dados | Must | 8 | `api/test/meus-dados.test.ts`, `app/test/meus-dados.test.tsx`, `api/test/avisos.test.ts` (rotina) | lote 8 | em PR |
+| RF-032 | Excluir minha conta | Must | 8 | `api/test/meus-dados.test.ts`, `app/test/meus-dados.test.tsx` | lote 8 | em PR |
+| RF-033 | Pedido de retirada de publicação | Must | 6 | `api/test/retirada.test.ts`, `api/test/publico.test.ts`, `compartilhado/test/correcao.test.ts`, `app/test/correcao-retirada.test.tsx` (oferta ao excluir conta: `app/test/meus-dados.test.tsx`, lote 8 em PR) | #8 | no main |
 | RF-034 | Gerenciar revistas | Must | 1 | `api/test/revistas.test.ts`, `app/test/revistas.test.tsx` | #3 | no main |
