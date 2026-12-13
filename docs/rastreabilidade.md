@@ -24,10 +24,13 @@ Status possíveis: pendente · em PR · no main.
 | AM-006 | Senha atual antes de trocar a senha e de ligar o segundo fator (excluir conta e exportar dados chegam no lote 8) | `api/test/troca-senha.test.ts`, `api/test/segundo-fator.test.ts` | #2 | no main |
 | AM-007 | Mesma resposta para e-mail que existe e que não existe; link inválido e usado com a mesma mensagem | `api/test/sessao.test.ts`, `api/test/convites.test.ts` | #2 | no main |
 | Decisão B | Migração 0012: lista fechada dos tipos de evento | `api/test/manuscritos.test.ts` | #4 | no main |
-| AM-009 | O autor nunca recebe id, nome, e-mail ou nota de revisor em respostas e avisos (cresce até o lote 6) | `api/test/revisao.test.ts` | lote 3 | em PR |
-| AM-010 | Revisor só lê a versão da rodada aceita, o próprio parecer e nunca a nota de outro | `api/test/revisao.test.ts` | lote 3 | em PR |
-| AM-011 | Editor que submete não tria o próprio manuscrito; outro editor tria | `api/test/revisao.test.ts` | lote 3 | em PR |
-| AM-019 | Tabela de transições de etapa, com um teste por transição proibida; parecer entregue travado no banco | `api/test/revisao.test.ts` | lote 3 | em PR |
+| AM-009 | O autor nunca recebe id, nome, e-mail ou nota de revisor em respostas e avisos (cresce até o lote 6) | `api/test/revisao.test.ts` | #5 | no main |
+| AM-009 (lote 4) | A carta, as cartas enviadas e a conferência também não levam id, nome ou nota de revisor | `api/test/segunda-rodada.test.ts` | lote 4 | em PR |
+| AM-010 | Revisor só lê a versão da rodada aceita, o próprio parecer e nunca a nota de outro | `api/test/revisao.test.ts` | #5 | no main |
+| AM-010 (lote 4) | Revisor só lê a carta da rodada que aceitou, só com os próprios pontos e sem os avisos | `api/test/segunda-rodada.test.ts` | lote 4 | em PR |
+| RNF-003 | Comparar duas seções de 20 mil caracteres em menos de 1 s, num Web Worker (ADR-007) | `app/test/comparar.test.tsx` | lote 4 | em PR |
+| AM-011 | Editor que submete não tria o próprio manuscrito; outro editor tria | `api/test/revisao.test.ts` | #5 | no main |
+| AM-019 | Tabela de transições de etapa, com um teste por transição proibida; parecer entregue travado no banco | `api/test/revisao.test.ts` | #5 | no main |
 | Decisão C | Comando do primeiro admin (convite de uso único por 7 dias) | `api/test/primeiro-admin.test.ts` | #2 | no main |
 
 ## Requisitos do PRD
@@ -37,19 +40,19 @@ Status possíveis: pendente · em PR · no main.
 | RF-001 | Submeter manuscrito | Must | 2 | `api/test/manuscritos.test.ts`, `app/test/manuscritos.test.tsx` | #4 | no main |
 | RF-002 | Aviso de dados públicos e permanentes | Must | 2 | `api/test/manuscritos.test.ts`, `app/test/manuscritos.test.tsx` | #4 | no main |
 | RF-003 | Versões fixas | Must | 2 | `api/test/manuscritos.test.ts`, `app/test/manuscritos.test.tsx` | #4 | no main |
-| RF-004 | Comparar versões | Must | 4 | | | pendente |
+| RF-004 | Comparar versões | Must | 4 | `app/test/comparar.test.tsx`, `app/test/segunda-rodada.test.tsx` | lote 4 | em PR |
 | RF-005 | Linha do tempo e etapas | Must | 2 | `api/test/manuscritos.test.ts`, `app/test/manuscritos.test.tsx` | #4 | no main |
 | RF-006 | Anonimato do revisor | Must | 2 | `api/test/manuscritos.test.ts`, `app/test/manuscritos.test.tsx` | #4 | no main |
-| RF-007 | Triagem pelo editor | Must | 3 | `api/test/revisao.test.ts`, `app/test/revisao.test.tsx` | lote 3 | em PR |
-| RF-008 | Convidar revisores | Must | 3 | `api/test/revisao.test.ts`, `app/test/revisao.test.tsx` | lote 3 | em PR |
-| RF-009 | Responder ao convite | Must | 3 | `api/test/revisao.test.ts`, `app/test/revisao.test.tsx` | lote 3 | em PR |
-| RF-010 | Parecer estruturado | Must | 3 | `api/test/revisao.test.ts`, `app/test/revisao.test.tsx` | lote 3 | em PR |
-| RF-011 | Pontos presos ao trecho | Must | 3 | `api/test/revisao.test.ts`, `app/test/revisao.test.tsx` | lote 3 | em PR |
-| RF-012 | Decisão do editor | Must | 3 | `api/test/revisao.test.ts`, `app/test/revisao.test.tsx` | lote 3 | em PR |
-| RF-013 | Reenviar com carta de resposta | Must | 4 | | | pendente |
-| RF-014 | Checagens da carta de resposta | Should | 4 | | | pendente |
-| RF-015 | Revisor confere a nova versão | Should | 4 | | | pendente |
-| RF-016 | Painel do editor | Should | 3 | `api/test/revisao.test.ts`, `app/test/revisao.test.tsx` | lote 3 | em PR |
+| RF-007 | Triagem pelo editor | Must | 3 | `api/test/revisao.test.ts`, `app/test/revisao.test.tsx` | #5 | no main |
+| RF-008 | Convidar revisores | Must | 3 | `api/test/revisao.test.ts`, `app/test/revisao.test.tsx` | #5 | no main |
+| RF-009 | Responder ao convite | Must | 3 | `api/test/revisao.test.ts`, `app/test/revisao.test.tsx` | #5 | no main |
+| RF-010 | Parecer estruturado | Must | 3 | `api/test/revisao.test.ts`, `app/test/revisao.test.tsx` | #5 | no main |
+| RF-011 | Pontos presos ao trecho | Must | 3 | `api/test/revisao.test.ts`, `app/test/revisao.test.tsx` | #5 | no main |
+| RF-012 | Decisão do editor | Must | 3 | `api/test/revisao.test.ts`, `app/test/revisao.test.tsx` | #5 | no main |
+| RF-013 | Reenviar com carta de resposta | Must | 4 | `api/test/segunda-rodada.test.ts`, `app/test/segunda-rodada.test.tsx` | lote 4 | em PR |
+| RF-014 | Checagens da carta de resposta | Should | 4 | `compartilhado/test/carta.test.ts`, `api/test/segunda-rodada.test.ts`, `app/test/segunda-rodada.test.tsx` | lote 4 | em PR |
+| RF-015 | Revisor confere a nova versão | Should | 4 | `api/test/segunda-rodada.test.ts`, `app/test/segunda-rodada.test.tsx` | lote 4 | em PR |
+| RF-016 | Painel do editor | Should | 3 | `api/test/revisao.test.ts`, `app/test/revisao.test.tsx` | #5 | no main |
 | RF-017 | Avisos e lembretes | Should | 7 | | | pendente |
 | RF-018 | Publicar e emitir o registro | Must | 5 | | | pendente |
 | RF-019 | Formato do registro pronto para DOI | Must | 5 | | | pendente |
@@ -60,7 +63,7 @@ Status possíveis: pendente · em PR · no main.
 | RF-024 | Compartilhar para divulgação | Should | 5 | | | pendente |
 | RF-025 | Cartão de divulgação | Could | 9 | | | pendente |
 | RF-026 | Roteiro de revisão por seção | Could | 9 | | | pendente |
-| RF-027 | Exportar a carta de resposta | Could | 4 | | | pendente |
+| RF-027 | Exportar a carta de resposta | Could | 4 | `api/test/segunda-rodada.test.ts`, `app/test/segunda-rodada.test.tsx` | lote 4 | em PR |
 | RF-028 | Página pública da revista | Could | 5 | | | pendente |
 | RF-029 | Acessar meus dados | Must | 8 | | | pendente |
 | RF-030 | Corrigir meus dados | Must | 8 | | | pendente |
