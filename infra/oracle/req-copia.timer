@@ -1,0 +1,11 @@
+# Toda noite às 3h30 de Brasília (6h30 UTC; a VM fica em UTC). Persistent: se a VM estava desligada, roda ao ligar.
+[Unit]
+Description=Cópia noturna do banco da POC
+
+[Timer]
+OnCalendar=*-*-* 06:30:00 UTC
+Persistent=true
+RandomizedDelaySec=10min
+
+[Install]
+WantedBy=timers.target

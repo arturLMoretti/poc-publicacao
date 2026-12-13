@@ -1,6 +1,6 @@
 #!/bin/sh
-# Só no desenvolvimento: cria o dono das tabelas e o banco na primeira subida do contêiner.
-# Na VM, quem faz isso é o script de publicação, com as senhas do OCI Vault.
+# Cria o dono das tabelas e o banco na primeira subida do contêiner, com o volume de dados vazio.
+# Serve ao desenvolvimento e às VMs (infra/oracle/compose.yml); na VM, as senhas vêm do OCI Vault.
 set -eu
 psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" \
   -v senha="$REQ_DONO_SENHA" <<'SQL'
