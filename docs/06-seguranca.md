@@ -99,7 +99,7 @@ Impacto: **Alto** quebra sigilo, permanência ou conta; **Médio** expõe dado p
 | Web | CSP `default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'`; `X-Content-Type-Options: nosniff`; `Referrer-Policy: strict-origin-when-cross-origin`; `Permissions-Policy` fechando câmera, microfone e localização; escape em toda página montada pela API. HSTS só funciona com domínio: o navegador ignora HSTS quando o endereço é um IP, então ele entra no Caddy no dia em que houver domínio |
 | Mobile | Não se aplica: a POC não tem app nativo (PRD §9). No navegador do celular valem as regras de Web e o AM-014 |
 | Segredos | OCI Vault (gerenciamento de segredos gratuito), lido na subida dos contêineres; `.env` só no computador de quem programa e fora do Git; gitleaks barra a entrega; senhas diferentes por ambiente; trocar na hora o que vazar (seção 5) |
-| Dependências | `package-lock.json` com versões fixas; `npm audit` na entrega e toda segunda-feira; license-checker; imagens Docker fixadas pelo digest; alertas do Dependabot ligados no repositório (gratuitos em repositório privado) |
+| Dependências | `package-lock.json` com versões fixas; `npm audit` na entrega e toda segunda-feira; license-checker; imagens Docker fixadas pelo digest; alertas do Dependabot ligados no repositório (gratuitos) |
 | Logs | pino em JSON com `redact`; nada de e-mail, senha, token, cookie ou texto de manuscrito; logs guardados 30 dias no OCI Logging; `auditoria` guarda quem mudou dado pessoal ou revista, com o nome das colunas e nunca os valores (esquema §4) |
 | Servidor | Oracle Linux 9 com atualizações de segurança automáticas e SELinux; Security List e firewall só com 80 e 443; ssh pelo OCI Bastion, só com chave e sem root (decisão 1); contêineres sem root; IP público reservado para o link do registro não mudar |
 
@@ -130,7 +130,7 @@ MASVS (mobile) não se aplica, porque não há app nativo.
 | Prazo para avisar o controlador | Imediato. Em até 24 horas você decide se o incidente atingiu dados pessoais |
 | Comunicação à ANPD e titulares | Responsabilidade do controlador: até 3 dias úteis depois de saber que o incidente atingiu dados pessoais, se houver risco ou dano relevante (Resolução CD/ANPD nº 15/2024). Vazamento da identidade de revisor, de manuscrito em avaliação ou de e-mails conta como risco relevante para esta POC |
 | Primeiros passos | 1) Conter: tirar o app do ar ou fechar a rota afetada; encerrar todas as sessões; trocar senhas do banco e segredos do Vault. 2) Guardar evidências: logs, `auditoria`, `eventos`, sessões do Bastion. 3) Avaliar quem e quais dados foram atingidos. 4) Comunicar, se for o caso. 5) Corrigir com teste que reproduz a falha. 6) Registrar |
-| Registro do incidente | Em `docs/incidentes.md`, no repositório privado, com data, o que aconteceu, dados atingidos (por tipo e quantidade, sem nomes), decisão de comunicar e correção. Mantido por no mínimo 5 anos |
+| Registro do incidente | Fora do repositório, que é público desde 13/12/2026: num documento privado do responsável (proposta: um Google Doc "Registro de incidentes" na pasta da POC no Drive, que não é compartilhada), com data, o que aconteceu, dados atingidos (por tipo e quantidade, sem nomes), decisão de comunicar e correção. Mantido por no mínimo 5 anos |
 | Treino | Uma vez antes de sair do grupo fechado: simular a troca de todos os segredos e a restauração da cópia na homologação |
 
 ## 6. Checklist do revisor (fase 8)
