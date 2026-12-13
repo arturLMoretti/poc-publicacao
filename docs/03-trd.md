@@ -4,15 +4,15 @@
 
 Cópia do Claude Doc https://claude.ai/artifact/FfLZrgTNbhjwe24LedJS6Y, que é a versão principal. Copiada em 12/12/2026.
 
-Versão 0.2 da fase 3, aprovada por você em 11/12/2026 (Gate 3). Esta versão troca o Firebase pelo plano gratuito da Oracle Cloud (Always Free), com tudo na região de São Paulo. A POC vira um app próprio, que reaproveita as telas em React do rede-social-eq e roda numa máquina virtual com proxy, API e banco PostgreSQL. As seis decisões da seção 12 foram tomadas por você, e os nove ADRs estão aceitos. Base: PRD 0.2 (34 RF) e fluxos de usuário 1.0 (18 fluxos). Limites do plano gratuito conferidos na documentação da Oracle em 11/12/2026.
+Versão 0.2 da fase 3, aprovada por você em 11/12/2026 (Gate 3). Esta versão troca o Firebase pelo plano gratuito da Oracle Cloud (Always Free), com tudo na região de origem da conta, US East (Ashburn) desde 13/12/2026 (antes previsto em São Paulo). A POC vira um app próprio, que reaproveita as telas em React do rede-social-eq e roda numa máquina virtual com proxy, API e banco PostgreSQL. As seis decisões da seção 12 foram tomadas por você, e os nove ADRs estão aceitos. Base: PRD 0.2 (34 RF) e fluxos de usuário 1.0 (18 fluxos). Limites do plano gratuito conferidos na documentação da Oracle em 11/12/2026.
 
 ## 1. Arquitetura
 
-[Desenho no Claude Doc: arquitetura da POC na Oracle · uma VM em São Paulo com proxy, API e banco]
+[Desenho no Claude Doc: arquitetura da POC na Oracle · uma VM na Oracle com proxy, API e banco]
 
 Membros e visitantes chegam pelo mesmo endereço com HTTPS, que por enquanto é o IP público da VM, sem domínio. O Caddy entrega as telas e repassa o resto para a API, que é a única que fala com o banco.
 
-A POC roda numa máquina virtual Arm (Ampere A1) da Oracle em São Paulo. O plano gratuito dá 2 OCPU e 12 GB de memória no total desde 15/06/2026, e a POC divide isso em duas máquinas iguais, uma de produção e uma de homologação. Cada máquina roda os mesmos três contêineres com Docker Compose.
+A POC roda numa máquina virtual Arm (Ampere A1) da Oracle na região US East (Ashburn). O plano gratuito dá 2 OCPU e 12 GB de memória no total desde 15/06/2026, e a POC divide isso em duas máquinas iguais, uma de produção e uma de homologação. Cada máquina roda os mesmos três contêineres com Docker Compose.
 
 | Componente | Papel na POC | Onde roda |
 | --- | --- | --- |
@@ -20,8 +20,8 @@ A POC roda numa máquina virtual Arm (Ampere A1) da Oracle em São Paulo. O plan
 | Caddy | HTTPS automático com Let's Encrypt, entrega da SPA, compressão e repasse de `/api`, `/REQ` e `/revista` para a API | Contêiner na VM |
 | API | Rotas REST de revistas, manuscritos, revisão, publicação, retirada e meus dados; páginas públicas em HTML; rotina diária | Contêiner Node na VM |
 | Banco | Todas as tabelas, com versões, eventos e registros que só aceitam inserção | Contêiner PostgreSQL na VM, dados num volume em bloco |
-| Cópias de segurança | `pg_dump` toda noite e cópia semanal do volume | Object Storage e backup de volume da Oracle, São Paulo |
-| E-mail | Convites, prazos, lembretes e troca de senha | Nenhum até haver domínio; depois OCI Email Delivery, São Paulo |
+| Cópias de segurança | `pg_dump` toda noite e cópia semanal do volume | Object Storage e backup de volume da Oracle, US East |
+| E-mail | Convites, prazos, lembretes e troca de senha | Nenhum até haver domínio; depois OCI Email Delivery, US East |
 | Monitoramento | Métricas da VM, logs da API, checagem da página do registro e alarmes | OCI Monitoring, Logging e APM |
 
 Três regras de desenho valem para todo o código novo:
@@ -38,7 +38,7 @@ As versões abaixo foram conferidas no npm e nos sites oficiais em 11/12/2026 e 
 
 | Camada | Tecnologia | Versão | Licença | ADR |
 | --- | --- | --- | --- | --- |
-| Nuvem | Oracle Cloud, plano Always Free, região São Paulo (`sa-saopaulo-1`) | 2 VMs Ampere A1 de 1 OCPU e 6 GB | Serviço | ADR-001 |
+| Nuvem | Oracle Cloud, plano Always Free, região US East (Ashburn, `us-ashburn-1`), a de origem da conta | 2 VMs Ampere A1 de 1 OCPU e 6 GB | Serviço | ADR-001 |
 | Sistema e contêineres | Oracle Linux 9 para Arm, Docker Engine e Docker Compose | versões estáveis da distribuição | GPL (sistema), Apache-2.0 | ADR-009 |
 | Proxy e HTTPS | Caddy | 2.11 | Apache-2.0 | ADR-009 |
 | Web | React + TypeScript + Vite, react-router, Tailwind + shadcn sobre Base UI, copiados do rede-social-eq | as do rede-social-eq (React 19) | MIT | ADR-001 |
@@ -137,24 +137,24 @@ Cada célula “não” da matriz vira um teste que chama a rota com aquele perf
 
 ## 5. Integrações externas
 
-Com a troca, os dados pessoais ficam todos em São Paulo. Saem do Brasil só o IP do servidor, para o certificado, e o que já é público. O Crossref (DOI real) fica para depois, e o formato do registro já nasce pronto para essa troca (ADR-005).
+Os dados pessoais ficam todos na Oracle, na região US East (Ashburn), nos Estados Unidos (mudança de 13/12/2026: a região de origem da conta é essa, e só nela as VMs Arm são grátis). Isso é transferência internacional pela LGPD (art. 33): antes de dados reais na produção, ela precisa estar registrada e passar pelo jurídico. O Crossref (DOI real) fica para depois, e o formato do registro já nasce pronto para essa troca (ADR-005).
 
 | Serviço | Para quê | Dados pessoais que passam | Onde ficam |
 | --- | --- | --- | --- |
-| Oracle Compute e volume em bloco | API, banco e arquivos | Tudo: contas, manuscritos, pareceres, notas, histórico | São Paulo |
-| Oracle Object Storage | Cópias noturnas do banco | As mesmas do banco, criptografadas pela Oracle | São Paulo |
-| OCI Email Delivery | E-mails de convite, prazo, lembrete e troca de senha, só depois do domínio | E-mail e nome da pessoa e o texto curto do aviso, sem título de manuscrito em avaliação | São Paulo |
-| OCI Logging, Monitoring e APM | Logs, métricas e checagem da página do registro | Id da pessoa e mensagem de erro, sem texto de manuscrito | São Paulo |
+| Oracle Compute e volume em bloco | API, banco e arquivos | Tudo: contas, manuscritos, pareceres, notas, histórico | Estados Unidos (US East) |
+| Oracle Object Storage | Cópias noturnas do banco | As mesmas do banco, criptografadas pela Oracle | Estados Unidos (US East) |
+| OCI Email Delivery | E-mails de convite, prazo, lembrete e troca de senha, só depois do domínio | E-mail e nome da pessoa e o texto curto do aviso, sem título de manuscrito em avaliação | Estados Unidos (US East) |
+| OCI Logging, Monitoring e APM | Logs, métricas e checagem da página do registro | Id da pessoa e mensagem de erro, sem texto de manuscrito | Estados Unidos (US East) |
 | Let's Encrypt | Certificado HTTPS | Nenhum: só o IP do servidor | Estados Unidos |
 | Google Acadêmico e buscadores | Ler a página pública do registro | Só o que já é público | Não se aplica |
 
-O aviso no celular (push) sai da POC. Ele exigiria um serviço de envio fora do Brasil, e a biblioteca comum para isso tem licença MPL-2.0. Sem domínio também não há e-mail, porque o Email Delivery da Oracle só envia de um domínio com SPF e DKIM e não aceita Gmail ou Hotmail como remetente. Os avisos ficam no sino do app, e convite e troca de senha viram links de uso único que o admin copia no app e manda por fora. Quando houver domínio, o e-mail de um manuscrito em avaliação diz só “Você tem uma revisão nova”, sem o título.
+O aviso no celular (push) sai da POC. Ele exigiria mais um serviço de envio de terceiros, e a biblioteca comum para isso tem licença MPL-2.0. Sem domínio também não há e-mail, porque o Email Delivery da Oracle só envia de um domínio com SPF e DKIM e não aceita Gmail ou Hotmail como remetente. Os avisos ficam no sino do app, e convite e troca de senha viram links de uso único que o admin copia no app e manda por fora. Quando houver domínio, o e-mail de um manuscrito em avaliação diz só “Você tem uma revisão nova”, sem o título.
 
 ## 6. Requisitos não funcionais
 
 | RNF | Meta do PRD | Como atende | Como mede |
 | --- | --- | --- | --- |
-| RNF-001 | Página do registro em até 2 s (p95, 4G) | HTML pronto, sem React, montado pela API em São Paulo, com cache em memória de 5 minutos | Lighthouse com 4G simulado na página do registro, antes de cada entrega |
+| RNF-001 | Página do registro em até 2 s (p95, 4G) | HTML pronto, sem React, montado pela API na Oracle, com cache em memória de 5 minutos | Lighthouse com 4G simulado na página do registro, antes de cada entrega |
 | RNF-002 | Submeter, entregar parecer, decidir e publicar em até 1,5 s (p95) | API sempre ligada, sem partida a frio; consultas com índice | Tempo de cada rota no log, p95 calculado toda semana |
 | RNF-003 | Comparar 20 mil caracteres em menos de 1 s | jsdiff por palavra num Web Worker, sem travar a tela (ADR-007) | Teste com texto de 20 mil caracteres e limite de tempo |
 | RNF-004 | 99,5% no ar | Reinício automático dos contêineres e da VM; alarme quando a página cai | Checagem sintética do APM a cada 10 minutos |
@@ -175,8 +175,8 @@ O RNF-004 fica em risco, porque depende de uma única VM e o plano gratuito não
 | Ambiente | Onde | Dados permitidos | Como sobe |
 | --- | --- | --- | --- |
 | Desenvolvimento | Computador de quem programa, com Docker Compose | Só fictícios, criados pelos testes e pelo script de carga | `docker compose up` e `npm test` |
-| Homologação | VM A1 de 1 OCPU e 6 GB, São Paulo | Só fictícios; nenhum manuscrito real | `npm run publicar:homolog`: script que envia a imagem por ssh e reinicia os contêineres |
-| Produção | VM A1 de 1 OCPU e 6 GB, São Paulo | Reais | `npm run publicar`, o mesmo script com outro destino |
+| Homologação | VM A1 de 1 OCPU e 6 GB, US East | Só fictícios; nenhum manuscrito real | `npm run publicar:homolog`: script que envia a imagem por ssh e reinicia os contêineres |
+| Produção | VM A1 de 1 OCPU e 6 GB, US East | Reais | `npm run publicar`, o mesmo script com outro destino |
 
 A homologação não custa nada a mais, porque cabe na cota de A1. Ela tem endereço próprio, o IP da segunda VM, e sequência de registro separada, então testes nunca gastam números reais.
 
@@ -250,25 +250,25 @@ O arquivo `docs/rastreabilidade.md` repete esta tabela e ganha as colunas de tes
 
 Todos têm data de 11/12/2026 e status **aceita**. ADR-001, ADR-003, ADR-006 e ADR-007 foram aceitos nas suas respostas da seção 12, e os outros cinco com a aprovação do TRD (Gate 3), no mesmo dia. No repositório, cada um vira um arquivo em `docs/adr/`. Os ADRs do v0.1 sobre Firebase ficam substituídos por estes.
 
-### ADR-001 · Oracle Cloud Always Free em São Paulo, com app próprio
+### ADR-001 · Oracle Cloud Always Free, com app próprio
 
 - **Contexto:** você escolheu o plano gratuito da Oracle. O plano dá 2 OCPU e 12 GB em VMs Arm, 200 GB de disco, 20 GB de Object Storage, 3.000 e-mails por mês e monitoramento, tudo na região escolhida no cadastro, que não muda depois.
-- **Decisão:** a POC é um app próprio, numa conta Oracle com região de origem São Paulo. As telas reaproveitam o código React do rede-social-eq, que continua no Firebase.
+- **Decisão:** a POC é um app próprio, numa conta Oracle, na região de origem da conta, US East (Ashburn) (corrigido em 13/12/2026; antes dizia São Paulo). As telas reaproveitam o código React do rede-social-eq, que continua no Firebase.
 - **Alternativas consideradas:** levar o rede-social-eq inteiro para a Oracle, que reescreveria login, feed e avisos fora do escopo da POC; manter o Firebase, que era o v0.1.
-- **Consequências:** custo zero de infraestrutura e todos os dados pessoais no Brasil. Em troca, a POC passa a ter servidor próprio para manter (atualizações, cópias, certificado), login novo e nenhum acordo de disponibilidade.
+- **Consequências:** custo zero de infraestrutura, com todos os dados pessoais na região US East (Ashburn), nos Estados Unidos (transferência internacional, ver §5). Em troca, a POC passa a ter servidor próprio para manter (atualizações, cópias, certificado), login novo e nenhum acordo de disponibilidade.
 
 ### ADR-002 · Página do registro montada no servidor
 
 - **Contexto:** buscadores acadêmicos e prévias de link leem as metatags do HTML. O app é uma SPA, que entrega o mesmo `index.html` para todo endereço.
 - **Decisão:** `/REQ/**` e `/revista/**` vão para rotas da API que devolvem HTML pronto com `citation_*` e Open Graph, sem React, com cache em memória de 5 minutos.
-- **Alternativas consideradas:** gerar páginas estáticas a cada publicação, que o Caddy serviria direto mas exige um passo a mais na publicação; pôr uma CDN na frente, que tiraria os dados do Brasil e sairia do plano gratuito.
+- **Alternativas consideradas:** gerar páginas estáticas a cada publicação, que o Caddy serviria direto mas exige um passo a mais na publicação; pôr uma CDN na frente, que espalharia os dados por mais países e sairia do plano gratuito.
 - **Consequências:** a página abre rápido e é indexada, e cada abertura passa pelo servidor, o que permite contar acessos sem nada no navegador.
 
 ### ADR-003 · PostgreSQL 18 na própria VM
 
 - **Contexto:** a POC precisa de transações, permissões por tabela e gatilhos para garantir imutabilidade. O plano gratuito oferece bancos gerenciados com limites fortes.
 - **Decisão:** PostgreSQL 18 num contêiner, com os dados num volume em bloco, `pg_dump` toda noite para o Object Storage e cópia semanal do volume. Acesso pelo Kysely, com migrações versionadas.
-- **Alternativas consideradas:** Autonomous Database gratuito, que para depois de 7 dias sem uso, pode ser apagado depois de 90 dias parado e não permite cópia manual; MySQL HeatWave gratuito, com cópia guardada só 1 dia e sem garantia de estar disponível em São Paulo; Drizzle no lugar do Kysely, também permissivo (Apache-2.0).
+- **Alternativas consideradas:** Autonomous Database gratuito, que para depois de 7 dias sem uso, pode ser apagado depois de 90 dias parado e não permite cópia manual; MySQL HeatWave gratuito, com cópia guardada só 1 dia e sem garantia de estar disponível na região; Drizzle no lugar do Kysely, também permissivo (Apache-2.0).
 - **Consequências:** controle total e cópias guardadas pelo tempo que você quiser. Em troca, atualizar o banco e testar a restauração passam a ser tarefas da equipe.
 
 ### ADR-004 · Histórico imutável no banco e publicação numa transação
@@ -318,7 +318,7 @@ Todos têm data de 11/12/2026 e status **aceita**. ADR-001, ADR-003, ADR-006 e A
 Seis escolhas são suas, porque mexem em custo, em risco ou no escopo. Em cada uma está o que eu sugiro.
 
 1. **App próprio ou o rede-social-eq inteiro na Oracle:** decidido, a POC é um app próprio, com as telas copiadas do rede-social-eq, que continua no Firebase. A migração do resto fica para depois, se a POC der certo.
-2. **Conta Oracle com região São Paulo:** decidido, a POC usa a conta Oracle que você já tem, com região de origem São Paulo. As VMs e bancos gratuitos só existem nessa região.
+2. **Conta Oracle e região:** decidido, a POC usa a conta Oracle que você já tem. Em 13/12/2026 você confirmou que a região de origem é a US East (Ashburn) e decidiu seguir nela, porque as VMs e bancos gratuitos só existem na região de origem. Os dados ficam nos Estados Unidos (ver §5).
 3. **Passar a conta para pagamento conforme o uso:** decidido, você passa a conta para pagamento conforme o uso no console, com alerta de orçamento em R$ 1. O custo fica em R$ 0 enquanto a POC usar só os recursos gratuitos. Contas pagas costumam ter mais prioridade para VM Arm, mas não confirmei se ficam livres da recuperação de VMs ociosas.
 4. **Domínio próprio:** decidido, a POC começa sem domínio e fica em R$ 0. O HTTPS usa certificado do Let's Encrypt para o IP, e não há e-mail até haver domínio. Se o e-mail fizer falta antes, uma conta Gmail só da POC pode enviar pelo SMTP do Google. Sugiro registrar um domínio antes de a POC sair do grupo fechado.
 5. **Banco na VM ou banco gerenciado da Oracle:** decidido, PostgreSQL na VM (ADR-003), com cópias guardadas e imutabilidade no banco. A manutenção fica com a equipe, porque o Autonomous Database gratuito para sozinho e não guarda cópias.
@@ -327,14 +327,14 @@ Seis escolhas são suas, porque mexem em custo, em risco ou no escopo. Em cada u
 ### Riscos do plano gratuito
 
 - **VM recuperada por ociosidade:** a Oracle pode recuperar uma VM gratuita quando CPU, rede e memória ficam abaixo de 20% por 7 dias. A produção mantém o banco com memória reservada acima disso, e a decisão 3 reduz o risco.
-- **Falta de capacidade em São Paulo:** criar a VM Arm pode falhar por um tempo. Vale criar as duas VMs logo depois de abrir a conta.
+- **Falta de capacidade de VM Arm:** criar a VM Arm pode falhar por um tempo. Vale criar as duas VMs logo depois de abrir a conta.
 - **Sem acordo de disponibilidade:** uma VM só, sem redundância. Se ela cair, a página do registro sai do ar até a VM voltar ou ser recriada a partir da cópia.
 - **Mudança de cota:** a Oracle cortou a cota Arm pela metade em 15/06/2026. A POC cabe com folga em 1 OCPU, mas a cota pode mudar de novo.
 
 ### Pendências
 
 - **Revista piloto (P5):** continua em aberto e precisa estar escolhida antes dos 90 dias de medição.
-- **Jurídico sobre a retirada (P4):** continua em aberto. Vale levar junto que agora login, avisos e logs ficam todos em São Paulo, e que a retirada tira o texto completo do ar e deixa só a página com o aviso.
+- **Jurídico sobre a retirada (P4):** continua em aberto. Vale levar junto que agora login, avisos e logs ficam todos nos Estados Unidos (transferência internacional, LGPD art. 33), e que a retirada tira o texto completo do ar e deixa só a página com o aviso.
 - **Conferir ao abrir a conta:** limite de A1 disponível na sua conta e se a conta deixa reservar o IP público das duas VMs, para o link do registro não mudar.
 
 Com o TRD aprovado e os ADRs aceitos, a próxima fase da pipeline é o esquema do banco (fase 4).

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Cópia noturna do banco da produção (TRD §1, ADR-003, docs/06-seguranca.md AM-025 e decisão 4).
-# pg_dump → criptografado com age para a SUA chave pública → Object Storage em São Paulo.
+# pg_dump → criptografado com age para a SUA chave pública → Object Storage da conta (US East).
 # O dump sem criptografia nunca toca o disco, e a VM só consegue criar objetos no bucket (política do IAM).
 # Quem roda: o timer req-copia.timer, toda noite. Manual: sudo /opt/req/app/infra/oracle/copia-banco.sh
 set -euo pipefail

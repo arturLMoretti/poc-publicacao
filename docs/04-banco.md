@@ -143,7 +143,7 @@ O banco guarda 23 grupos de dados pessoais, todos com finalidade no PRD; nenhum 
 | auditoria.ator\_id | Saber quem alterou dado pessoal ou revista | Legítimo interesse | 2 anos (decisão 2) | Guarda o nome das colunas, nunca os valores |
 | expurgos.alvo\_id | Refazer os expurgos depois de restaurar uma cópia | Obrigação legal (eliminação, art. 18, VI) | 60 dias, o dobro da guarda das cópias | Só o id, sem nome |
 
-Textos livres (seções do manuscrito, pareceres, pontos, motivos) não são campos de dado pessoal, mas podem conter. O ponto entra no RIPD (seção 6). Todo o banco fica no volume em bloco e nas cópias do Object Storage, em São Paulo, com a criptografia em repouso padrão da Oracle.
+Textos livres (seções do manuscrito, pareceres, pontos, motivos) não são campos de dado pessoal, mas podem conter. O ponto entra no RIPD (seção 6). Todo o banco fica no volume em bloco e nas cópias do Object Storage, na região US East (Ashburn), nos Estados Unidos, com a criptografia em repouso padrão da Oracle.
 
 ## 5. Exclusão e anonimização
 
