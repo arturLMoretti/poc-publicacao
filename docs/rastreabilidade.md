@@ -67,8 +67,8 @@ Status possíveis: pendente · em PR · no main.
 | RF-022 | Exportar metadados para depósito | Should | 5 | `api/test/publicacao.test.ts`, `app/test/publicacao.test.tsx` | #7 | no main |
 | RF-023 | Correção e retratação | Should | 6 | `api/test/correcao.test.ts`, `api/test/publico.test.ts`, `compartilhado/test/correcao.test.ts`, `app/test/correcao-retirada.test.tsx` | #8 | no main |
 | RF-024 | Compartilhar para divulgação | Should | 5 | `api/test/paginas-publicas.test.ts`, `api/test/pagina-js.test.ts` | #7 | no main |
-| RF-025 | Cartão de divulgação | Could | 9 | `app/test/cartao.test.tsx` | lote 9 | em PR |
-| RF-026 | Roteiro de revisão por seção | Could | 9 | `api/test/roteiro.test.ts`, `app/test/roteiro.test.tsx` | lote 9 | em PR |
+| RF-025 | Cartão de divulgação | Could | 9 | `app/test/cartao.test.tsx` | #11 | no main |
+| RF-026 | Roteiro de revisão por seção | Could | 9 | `api/test/roteiro.test.ts`, `app/test/roteiro.test.tsx` | #11 | no main |
 | RF-027 | Exportar a carta de resposta | Could | 4 | `api/test/segunda-rodada.test.ts`, `app/test/segunda-rodada.test.tsx` | #6 | no main |
 | RF-028 | Página pública da revista | Could | 5 | `api/test/paginas-publicas.test.ts`, `api/test/publico.test.ts`, `app/test/publicacao.test.tsx` | #7 | no main |
 | RF-029 | Acessar meus dados | Must | 8 | `api/test/meus-dados.test.ts`, `app/test/meus-dados.test.tsx` | #10 | no main |
