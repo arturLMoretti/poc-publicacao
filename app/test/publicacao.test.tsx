@@ -35,7 +35,7 @@ const versao = (mudar: object = {}) => ({
   declaracaoConflito: null, resumoSimples: null, secoes: [], autores, resumoMudancas: 'Mudanças fictícias.', hashSha256: 'a'.repeat(64), criadaEm: dia, ...mudar,
 })
 
-const publicada = { ...resumoPublicacao(42), titulo: 'Adsorção fictícia em zeólita', versao: 1, resumo: 'Resumo fictício.', palavrasChave: [], licenca: 'CC-BY-4.0', doi: null, secoes: [], versoes: [{ numero: 1, publicadaEm: dia, nota: null }], endereco: 'https://app.teste/REQ/2026.00042' }
+const publicada = { ...resumoPublicacao(42), titulo: 'Adsorção fictícia em zeólita', versao: 1, versaoAtual: 1, retratacao: null, retirada: null, resumo: 'Resumo fictício.', palavrasChave: [], licenca: 'CC-BY-4.0', doi: null, secoes: [], versoes: [{ numero: 1, publicadaEm: dia, nota: null }], endereco: 'https://app.teste/REQ/2026.00042' }
 
 afterEach(() => vi.unstubAllGlobals())
 

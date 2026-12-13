@@ -9,8 +9,9 @@ type Papel = 'autor' | 'editor' | 'revisor'
 
 export interface NovoEvento {
   tipo: string
-  papel: Papel
-  ator: string
+  // 'sistema' é o prazo que vence sozinho (rotina diária), sem pessoa por trás.
+  papel: Papel | 'sistema'
+  ator: string | null
   visivelPara: Papel[]
   numeroRevisor?: number | null
   versao?: number | null
