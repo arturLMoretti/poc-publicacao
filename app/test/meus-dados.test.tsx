@@ -76,7 +76,7 @@ describe('Meus dados', () => {
     preencher('O que precisa mudar na autoria', 'Faltou o segundo sobrenome fictício.')
     clicar('Enviar ao editor')
     expect(await screen.findByText('Pedido de correção enviado ao editor.')).toBeInTheDocument()
-    expect(pedidos.at(-1)?.corpo).toEqual({ registro: '2026.00042', descricao: 'Faltou o segundo sobrenome fictício.' })
+    expect(pedidos.find((p) => p.metodo === 'POST' && p.caminho === '/api/eu/correcao-autoria')?.corpo).toEqual({ registro: '2026.00042', descricao: 'Faltou o segundo sobrenome fictício.' })
   })
 
   it('mostra o erro do pedido de correção', async () => {

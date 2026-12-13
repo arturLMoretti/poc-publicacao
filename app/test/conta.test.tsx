@@ -16,7 +16,7 @@ describe('minha conta', () => {
     preencher('Senha nova', 'outra senha de teste longa')
     clicar('Trocar senha')
     expect(await screen.findByText('Senha trocada. As outras sessões foram encerradas.')).toHaveAttribute('role', 'status')
-    expect(pedidos.at(-1)?.corpo).toEqual({ senhaAtual: 'uma senha de teste bem longa', senhaNova: 'outra senha de teste longa' })
+    expect(pedidos.find((p) => p.metodo === 'POST' && p.caminho === '/api/eu/senha')?.corpo).toEqual({ senhaAtual: 'uma senha de teste bem longa', senhaNova: 'outra senha de teste longa' })
   })
 
   it('senha atual errada mostra a mensagem', async () => {

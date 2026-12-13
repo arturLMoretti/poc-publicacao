@@ -61,7 +61,7 @@ describe('trocar senha pelo link', () => {
     clicar('Trocar senha')
     expect(await screen.findByText('Senha trocada. As sessões abertas foram encerradas.')).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Entrar' })).toHaveAttribute('href', '/entrar')
-    expect(pedidos.at(-1)?.corpo).toEqual({ senha: 'outra senha de teste longa' })
+    expect(pedidos.find((p) => p.metodo === 'POST' && p.caminho === `/api/troca-senha/${TOKEN}`)?.corpo).toEqual({ senha: 'outra senha de teste longa' })
   })
 
   it('link usado ou vencido mostra o aviso', async () => {
