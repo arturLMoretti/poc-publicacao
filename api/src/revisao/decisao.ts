@@ -1,6 +1,7 @@
 // Visão do editor sobre a revisão e decisão da rodada (RF-008, RF-012; FL-011, FL-012). O editor vê nomes, conflitos
 // declarados e notas confidenciais; o autor só recebe os pareceres depois da decisão, numerados e sem nota.
 import type { z } from 'zod'
+import { REVISOR_REMOVIDO } from '@poc/compartilhado/meus-dados.ts'
 import type { ConviteEditor, ParecerLiberado, RevisaoEditor, RodadaDecidida, pedidoDecisao } from '@poc/compartilhado/revisao.ts'
 import type { Usuario } from '../autenticacao/sessao.ts'
 import type { Banco, Transacao } from '../banco.ts'
@@ -98,7 +99,7 @@ const iso = (d: Date | null) => d?.toISOString() ?? null
 function paraConviteEditor(c: LinhaConvite, p: Awaited<ReturnType<typeof liberados>>[number] | undefined): ConviteEditor {
   return {
     id: c.id,
-    revisor: { id: c.revisor_id, nome: c.nome ?? 'Conta excluída' },
+    revisor: { id: c.revisor_id, nome: c.nome ?? REVISOR_REMOVIDO },
     numeroRevisor: c.situacao === 'aceito' ? c.numero_revisor : null,
     // O banco só aceita as situações e alertas da lista (CHECK da migração 0005).
     situacao: c.situacao as ConviteEditor['situacao'],
