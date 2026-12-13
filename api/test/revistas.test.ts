@@ -160,7 +160,8 @@ describe('apagar revista', () => {
     expect(comManuscrito.statusCode).toBe(409)
     expect(comManuscrito.json().campos[0].mensagem).toMatch(/^Esta revista tem 1 manuscrito e não pode ser apagada/)
 
-    const registro = await dono.insertInto('registros').values({ ano: 2026, numero: randomInt(1, 99_999) }).returning('id').executeTakeFirstOrThrow()
+    // Ano que o contador nunca usa: os arquivos dividem o banco e o teste de 10 publicações confere a sequência do ano atual.
+    const registro = await dono.insertInto('registros').values({ ano: 9999, numero: randomInt(1, 99_999) }).returning('id').executeTakeFirstOrThrow()
     await dono.insertInto('publicacoes').values({ registro_id: registro.id, manuscrito_id: manuscritoId, revista_id: revista.id }).execute()
     const comPublicacao = await pedir(admin.cookie, 'DELETE', `/api/revistas/${revista.sigla}`)
     expect(comPublicacao.json().campos).toEqual([{
