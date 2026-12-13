@@ -1,0 +1,65 @@
+# Os três contêineres numa VM da Oracle (TRD §1 e §7, ADR-009). O mesmo arquivo serve à homologação e à produção.
+# Quem chama é o infra/oracle/publicar.sh, com --env-file /run/req/segredos.env (segredos lidos do OCI Vault).
+# Diferenças para o docker-compose.yml do desenvolvimento: banco sem porta publicada (AM-032), dados em
+# /srv/req-dados (na produção, um volume em bloco), certificado do Let's Encrypt e reinício automático (RNF-004).
+name: req
+
+x-log: &log
+  driver: json-file
+  options: { max-size: "10m", max-file: "5" }
+
+services:
+  banco:
+    image: postgres:18@sha256:64c8b0d31e4ab6ea665e8426ea406a94bf52de3c05b3a4a8bf713704eefa9328
+    restart: unless-stopped
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_SENHA:?carregue os segredos antes}
+      REQ_DONO_SENHA: ${REQ_DONO_SENHA:?carregue os segredos antes}
+    volumes:
+      # :Z dá ao contêiner o rótulo do SELinux (Oracle Linux 9 com SELinux ligado, AM-031).
+      - /srv/req-dados/banco:/var/lib/postgresql:Z
+      - ../banco-init.sh:/docker-entrypoint-initdb.d/01-papeis.sh:ro,z
+    shm_size: 256mb
+    security_opt: ["no-new-privileges:true"]
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "postgres"]
+      interval: 5s
+      retries: 20
+    logging: *log
+
+  api:
+    build: { context: ../.., dockerfile: api/Dockerfile }
+    image: req-api:${VERSAO:-local}
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: ${API_DATABASE_URL:?carregue os segredos antes}
+      ORIGEM_APP: https://${ENDERECO:?defina ENDERECO em /etc/req/req.conf}
+      SEGREDO_AUTH: ${SEGREDO_AUTH:?carregue os segredos antes}
+    read_only: true
+    tmpfs: [/tmp]
+    volumes:
+      - dados-exportacoes:/var/lib/req/exportacoes
+    security_opt: ["no-new-privileges:true"]
+    depends_on:
+      banco: { condition: service_healthy }
+    logging: *log
+
+  caddy:
+    build: { context: ../.., dockerfile: infra/Dockerfile.caddy }
+    image: req-caddy:${VERSAO:-local}
+    restart: unless-stopped
+    environment:
+      ENDERECO: ${ENDERECO:?defina ENDERECO em /etc/req/req.conf}
+      CERTIFICADO: letsencrypt
+    ports: ["80:80", "443:443"]
+    volumes:
+      - dados-caddy:/data
+      - config-caddy:/config
+    security_opt: ["no-new-privileges:true"]
+    depends_on: [api]
+    logging: *log
+
+volumes:
+  dados-caddy:
+  config-caddy:
+  dados-exportacoes:

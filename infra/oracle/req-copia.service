@@ -1,0 +1,9 @@
+# Cópia noturna do banco da produção (infra/oracle/copia-banco.sh). Instalação: docs/10-infra.md, passo 17.
+[Unit]
+Description=Cópia noturna do banco da POC para o Object Storage
+After=docker.service network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/opt/req/app/infra/oracle/copia-banco.sh

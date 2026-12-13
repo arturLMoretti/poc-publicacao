@@ -1,0 +1,70 @@
+#cloud-config
+# Preparo da VM da POC na criação (docs/10-infra.md, passo 6). Oracle Linux 9 Arm.
+# Cole este arquivo inteiro em "Cloud-init script" ao criar a VM. Ele não leva segredo nenhum.
+# O que faz (TRD §7, docs/06-seguranca.md AM-031):
+#   - ssh só com chave, sem senha e sem root;
+#   - atualizações de segurança automáticas (dnf-automatic);
+#   - Docker Engine e Docker Compose, OCI CLI (para ler o Vault e gravar as cópias) e age (cópias criptografadas);
+#   - firewall da VM com 80 e 443 abertas; o ssh continua só para o Bastion, pela Security List;
+#   - pastas /etc/req, /srv/req-dados e /opt/req.
+# Para conferir depois: sudo cloud-init status --long  e  sudo cat /var/log/req-preparo.log
+
+write_files:
+  - path: /etc/ssh/sshd_config.d/10-req.conf
+    permissions: "0600"
+    content: |
+      PasswordAuthentication no
+      KbdInteractiveAuthentication no
+      PermitRootLogin no
+      X11Forwarding no
+      AllowAgentForwarding no
+  - path: /etc/dnf/automatic.conf
+    permissions: "0644"
+    content: |
+      [commands]
+      upgrade_type = security
+      random_sleep = 0
+      download_updates = yes
+      apply_updates = yes
+      reboot = never
+
+      [emitters]
+      emit_via = stdio
+
+      [base]
+      debuglevel = 1
+  - path: /etc/docker/daemon.json
+    permissions: "0644"
+    content: |
+      {
+        "selinux-enabled": true,
+        "log-driver": "json-file",
+        "log-opts": { "max-size": "10m", "max-file": "5" },
+        "live-restore": true
+      }
+
+runcmd:
+  - |
+    set -eux
+    exec >>/var/log/req-preparo.log 2>&1
+    echo "Início do preparo: $(date -u)"
+    getenforce
+    dnf -y install dnf-automatic git jq oraclelinux-developer-release-el9 oracle-epel-release-el9
+    dnf -y install python39-oci-cli
+    dnf -y --enablerepo=ol9_developer_EPEL install age
+    dnf config-manager --add-repo https://download.docker.com/linux/rhel/docker-ce.repo
+    dnf -y install --allowerasing docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin
+    systemctl enable --now docker
+    systemctl enable --now dnf-automatic.timer
+    firewall-cmd --permanent --add-service=http
+    firewall-cmd --permanent --add-service=https
+    firewall-cmd --reload
+    install -d -m 0755 /opt/req
+    install -d -m 0750 /etc/req
+    install -d -m 0700 /srv/req-dados
+    systemctl restart sshd
+    echo "Preparo terminado: $(date -u)"
+    docker --version
+    docker compose version
+    oci --version
+    age --version

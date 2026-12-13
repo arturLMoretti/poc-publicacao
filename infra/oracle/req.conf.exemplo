@@ -1,0 +1,16 @@
+# /etc/req/req.conf na VM (docs/10-infra.md, passo 10). Não tem segredo: só endereços e identificadores.
+# Dono root, permissão 640. Os segredos ficam no OCI Vault e são lidos pelo carregar-segredos.sh.
+
+# homolog ou prod. A política do IAM só deixa a VM ler os segredos que começam com este nome (AM-026).
+AMBIENTE=homolog
+# IP público reservado da VM (sem domínio por enquanto).
+ENDERECO=
+# OCID do cofre (Vault) onde estão os segredos.
+VAULT_OCID=
+
+# Só na produção, para a cópia noturna (passos 16 e 17):
+# namespace do Object Storage (oci os ns get) e nome do bucket.
+NAMESPACE=
+BUCKET=
+# Chave pública do age (começa com age1). A chave privada fica só com você, fora da Oracle.
+CHAVE_AGE_PUBLICA=

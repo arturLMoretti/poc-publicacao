@@ -1,7 +1,22 @@
 # Proxy e HTTPS (TRD §1, docs/06-seguranca.md §3). Sem log de acesso: o Caddy não guarda IP (AM-022).
-# ENDERECO: no desenvolvimento, localhost (certificado interno do Caddy). Na VM, o IP público; o certificado
-# do Let's Encrypt para IP e o HSTS (só com domínio) entram com o script de publicação.
+# ENDERECO: no desenvolvimento, localhost. Na VM, o IP público (docs/10-infra.md).
+# CERTIFICADO: "local" (padrão) usa o certificado interno do Caddy; "letsencrypt" pede ao Let's Encrypt um
+# certificado para o IP, no perfil shortlived de 6 dias, que é o único que vale para IP (ADR-009).
+# O HSTS só entra quando houver domínio.
+(certificado-local) {
+	tls internal
+}
+
+(certificado-letsencrypt) {
+	tls {
+		issuer acme {
+			profile shortlived
+		}
+	}
+}
+
 {$ENDERECO:localhost} {
+	import certificado-{$CERTIFICADO:local}
 	encode zstd gzip
 
 	header {

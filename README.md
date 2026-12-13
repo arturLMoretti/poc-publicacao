@@ -10,7 +10,7 @@ App web para receber, revisar por pares, publicar e divulgar artigos, com regist
 | `app/` | Telas em React 19 + Vite, com o tema e os componentes copiados do rede-social-eq. |
 | `compartilhado/` | Esquemas zod, códigos de erro e os tipos do banco gerados pelo `kysely-codegen`, usados pela API e pelo app. |
 | `db/` | Migrações e teste de fumaça do banco. |
-| `infra/` | Caddyfile, imagem do Caddy com o app montado e o script que cria os papéis no banco de desenvolvimento. |
+| `infra/` | Caddyfile, imagem do Caddy com o app montado e o script que cria os papéis no banco. `infra/oracle/`: o que roda nas VMs da Oracle (passo a passo em `docs/10-infra.md`). |
 | `scripts/qualidade.mjs` | As metas de qualidade que barram a entrega (TRD §9). |
 
 ## Comandos do dia a dia
