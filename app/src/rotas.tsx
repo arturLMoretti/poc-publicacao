@@ -16,6 +16,7 @@ import { Inicio } from './Inicio'
 import { EditarRascunho } from './manuscritos/EditarRascunho'
 import { MeusManuscritos } from './manuscritos/MeusManuscritos'
 import { PaginaManuscrito } from './manuscritos/PaginaManuscrito'
+import { Publicar } from './publicacao/Publicar'
 import { Submeter } from './manuscritos/Submeter'
 import { VersaoFixa } from './manuscritos/VersaoFixa'
 import { Decidir } from './revisao/Decidir'
@@ -51,6 +52,7 @@ export function Rotas() {
             <Route path="/m/:id/reenviar" element={<Reenviar />} />
             <Route path="/m/:id/comparar" element={<Comparar />} />
             <Route path="/m/:id/cartas" element={<Cartas />} />
+            <Route path="/m/:id/publicar" element={<Publicar />} />
             <Route path="/r/:sigla/painel" element={<Painel />} />
             <Route path="/revisoes" element={<MinhasRevisoes />} />
             <Route path="/revisoes/:cid" element={<ResponderConvite />} />

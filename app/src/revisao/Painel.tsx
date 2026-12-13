@@ -7,6 +7,7 @@ import { Empty, EmptyHeader, EmptyTitle } from '@/components/ui/empty'
 import { EstadoDaLista, useLista } from '@/gestao/lista'
 import { SeloAtraso } from '@/manuscritos/MeusManuscritos'
 import { rotuloEtapa } from '@/manuscritos/textos'
+import { ExportarMetadados } from '@/publicacao/ExportarMetadados'
 import { textoParado } from './textos'
 
 const COLUNAS: Etapa[] = ['submetido', 'triagem', 'em_revisao', 'decisao_editor', 'revisao_autor', 'aceito', 'recusado', 'publicado']
@@ -21,6 +22,7 @@ export function Painel() {
         <h1 id="titulo-painel" className="text-xl font-semibold">Painel · {p.revista.nome}</h1>
         <Link to={`/r/${encodeURIComponent(p.revista.sigla)}`} className="text-sm underline">Página da revista</Link>
       </div>
+      <ExportarMetadados sigla={p.revista.sigla} />
       {p.manuscritos.length === 0 ? (
         <Empty className="py-10">
           <EmptyHeader>

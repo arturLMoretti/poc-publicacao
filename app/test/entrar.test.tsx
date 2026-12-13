@@ -45,7 +45,7 @@ describe('entrar', () => {
     preencher('Código', '123456')
     clicar('Confirmar')
     expect(await screen.findByRole('heading', { name: 'Publicações' })).toBeInTheDocument()
-    expect(pedidos.at(-2)?.corpo).toEqual({ codigo: '123456' })
+    expect(pedidos.find((p) => p.caminho === '/api/sessao/segundo-fator')?.corpo).toEqual({ codigo: '123456' })
   })
 
   it('mostra a mensagem de senha errada', async () => {
