@@ -43,7 +43,7 @@ Ao passar a conta para pagamento conforme o uso, a Oracle pode fazer uma verific
 
 ## 4. Mudança em relação ao ADR-009
 
-O ADR-009 diz que a imagem é montada no seu computador e enviada por ssh. Esta proposta monta as imagens na própria VM, a partir do código do GitHub, porque o repositório é público, as imagens base têm versão Arm e assim nada precisa atravessar o Bastion além do comando. O `publicar.sh` só aceita commit que já está no `main` com o CI todo verde. Se você preferir o jeito do ADR, o script muda; o resto do plano fica igual.
+O ADR-009 diz que a imagem é montada no seu computador e enviada por ssh. Esta proposta monta as imagens na própria VM, a partir do código do GitHub, porque o repositório é público, as imagens base têm versão Arm e assim nada precisa atravessar o Bastion além do comando. O `publicar.sh` só aceita commit que já está no `main` com o CI todo verde. Decidido pelo responsável em 13/12/2026: montar na VM.
 
 ## 5. Passo a passo
 
