@@ -1,9 +1,12 @@
 // Manuscrito (FL-002): etapa atual com quem está e o prazo, a linha do tempo do papel de quem abre e as versões
-// fixas. As abas Texto e Pareceres chegam com os lotes da revisão.
+// fixas. O editor tria, convida e decide daqui (FL-006, FL-007); o revisor abre o parecer; autor e editor leem
+// os pareceres depois da decisão (RF-012).
 import { Link, useLocation, useParams } from 'react-router'
 import { manuscrito as esquemaManuscrito, type Manuscrito } from '@poc/compartilhado/manuscritos.ts'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { EstadoDaLista, useLista } from '@/gestao/lista'
+import { AcoesEditor } from '@/revisao/AcoesEditor'
+import { Pareceres } from '@/revisao/Pareceres'
 import { caminhoDoManuscrito, SeloAtraso } from './MeusManuscritos'
 import { dataDia, linhaDaEtapa, rotuloEvento, rotuloPapel } from './textos'
 
@@ -14,7 +17,7 @@ function avisoDaNavegacao(estado: unknown): string | null {
 export function PaginaManuscrito() {
   const { id = '' } = useParams()
   const aviso = avisoDaNavegacao(useLocation().state)
-  const { itens: m, erro } = useLista(esquemaManuscrito, `/api/manuscritos/${encodeURIComponent(id)}`)
+  const { itens: m, erro, carregar } = useLista(esquemaManuscrito, `/api/manuscritos/${encodeURIComponent(id)}`)
   if (!m) return <EstadoDaLista erro={erro} carregando />
   return (
     <section aria-labelledby="titulo-manuscrito" className="space-y-4">
@@ -28,7 +31,11 @@ export function PaginaManuscrito() {
       {m.etapa === 'rascunho' ? (
         <Link to={caminhoDoManuscrito(m)} className="underline">Continuar o rascunho</Link>
       ) : (
-        <Abas m={m} />
+        <>
+          {m.meuPapel === 'editor' && <AcoesEditor m={m} recarregar={carregar} />}
+          {m.meuPapel === 'revisor' && <Link to={`/m/${m.id}/parecer`} className="underline">Abrir meu parecer</Link>}
+          <Abas m={m} />
+        </>
       )}
     </section>
   )
@@ -40,6 +47,7 @@ function Abas({ m }: { m: Manuscrito }) {
       <TabsList>
         <TabsTrigger value="linha">Linha do tempo</TabsTrigger>
         <TabsTrigger value="versoes">Versões</TabsTrigger>
+        {m.meuPapel !== 'revisor' && <TabsTrigger value="pareceres">Pareceres</TabsTrigger>}
       </TabsList>
       <TabsContent value="linha">
         <ol className="space-y-3">
@@ -62,6 +70,11 @@ function Abas({ m }: { m: Manuscrito }) {
           ))}
         </ul>
       </TabsContent>
+      {m.meuPapel !== 'revisor' && (
+        <TabsContent value="pareceres">
+          <Pareceres id={m.id} />
+        </TabsContent>
+      )}
     </Tabs>
   )
 }

@@ -22,7 +22,7 @@ export const MAX_AUTORES = 30
 export const chaveSecao = z.enum(MODELO_SECOES.map((s) => s.chave) as [string, ...string[]])
 export const ORCID = /^\d{4}-\d{4}-\d{4}-\d{3}[\dX]$/
 
-const textoOpcional = (maximo: number, erro: (tamanho: number) => string) =>
+export const textoOpcional = (maximo: number, erro: (tamanho: number) => string) =>
   z
     .string()
     .trim()
