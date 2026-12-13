@@ -18,6 +18,7 @@ import { MeusManuscritos } from './manuscritos/MeusManuscritos'
 import { PaginaManuscrito } from './manuscritos/PaginaManuscrito'
 import { Corrigir } from './publicacao/Corrigir'
 import { Publicar } from './publicacao/Publicar'
+import { Retirada } from './publicacao/Retirada'
 import { Retratar } from './publicacao/Retratar'
 import { Submeter } from './manuscritos/Submeter'
 import { VersaoFixa } from './manuscritos/VersaoFixa'
@@ -57,6 +58,7 @@ export function Rotas() {
             <Route path="/m/:id/publicar" element={<Publicar />} />
             <Route path="/m/:id/corrigir" element={<Corrigir />} />
             <Route path="/m/:id/retratar" element={<Retratar />} />
+            <Route path="/m/:id/retirada" element={<Retirada />} />
             <Route path="/r/:sigla/painel" element={<Painel />} />
             <Route path="/revisoes" element={<MinhasRevisoes />} />
             <Route path="/revisoes/:cid" element={<ResponderConvite />} />

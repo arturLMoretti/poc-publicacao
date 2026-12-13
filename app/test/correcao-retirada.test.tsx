@@ -1,13 +1,15 @@
-// Telas de correção e retratação (RF-023; FL-010): os links na página do manuscrito por papel, a correção partindo
-// da versão atual com a nota e a retratação com confirmação.
-import { screen } from '@testing-library/react'
+// Telas de correção, retratação e retirada (RF-023, RF-033; FL-005, FL-010): os links na página do manuscrito por
+// papel, a correção partindo da versão atual com a nota, a retratação com confirmação e os passos da retirada.
+import { screen, waitFor } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import { CONFIRME_AVISO, EXPLICACAO_RETIRADA } from '@poc/compartilhado/retirada.ts'
 import { NAO_PUBLICADO } from '@/publicacao/comum'
 import { CORRECAO_PUBLICADA, RETIRADA_NAO_MUDA } from '@/publicacao/Corrigir'
 import { RETRATADA } from '@/publicacao/Retratar'
 import { clicar, emRota, erro, logado, membro, preencher, revistaRq, simularApi } from './api-falsa'
 
 const ID = '00000000-0000-4000-8000-0000000000d1'
+const PEDIDO = '00000000-0000-4000-8000-0000000000d2'
 const SUFIXO = '2026.00042'
 const dia = '2026-12-13T15:00:00.000Z'
 const revista = { sigla: 'RQ', nome: revistaRq.nome }
@@ -29,6 +31,16 @@ const publicacao = (mudar: object = {}) => ({
   versoes: [{ numero: 1, publicadaEm: dia, nota: null }], endereco: `https://app.teste/REQ/${SUFIXO}`, ...mudar,
 })
 
+const pedido = (mudar: object = {}) => ({
+  id: PEDIDO, situacao: 'aberto', quemPediu: 'Ana Autora Fictícia', pedidoEm: dia, motivo: 'Erro fictício nos dados.', avisouCoautoresSemConta: true,
+  prazoManifestacao: '2026-12-28T15:00:00.000Z', prazoDecisao: '2027-01-12T15:00:00.000Z', decididoEm: null, motivoDecisao: null, ...mudar,
+})
+
+const estado = (mudar: object = {}) => ({
+  papel: 'autor', sufixo: SUFIXO, titulo: 'Adsorção fictícia em zeólita', situacaoPublicacao: 'normal', coautoresMembros: 1, coautoresSemConta: 1,
+  pedido: null, souQuemPediu: false, possoManifestar: false, minhaManifestacao: null, manifestacoes: null, ...mudar,
+})
+
 const rotaManuscrito = (papel: string, registro: string | null = SUFIXO) => ({ [`GET /api/manuscritos/${ID}`]: { corpo: manuscrito(papel, registro) } })
 
 afterEach(() => vi.unstubAllGlobals())
@@ -39,13 +51,19 @@ describe('links na página do manuscrito publicado', () => {
     emRota(`/m/${ID}`)
     expect(await screen.findByRole('link', { name: 'Corrigir a publicação' })).toHaveAttribute('href', `/m/${ID}/corrigir`)
     expect(screen.getByRole('link', { name: 'Retratar' })).toHaveAttribute('href', `/m/${ID}/retratar`)
+    expect(screen.getByRole('link', { name: 'Pedido de retirada' })).toHaveAttribute('href', `/m/${ID}/retirada`)
   })
 
-  it('o autor não vê corrigir nem retratar', async () => {
+  it('o autor vê só a retirada; o revisor não vê nada disso', async () => {
     simularApi({ ...comoMembro, ...rotaManuscrito('autor') })
+    const { unmount } = emRota(`/m/${ID}`)
+    expect(await screen.findByRole('link', { name: 'Retirada' })).toHaveAttribute('href', `/m/${ID}/retirada`)
+    expect(screen.queryByRole('link', { name: 'Corrigir a publicação' })).not.toBeInTheDocument()
+    unmount()
+    simularApi({ ...comoMembro, ...rotaManuscrito('revisor') })
     emRota(`/m/${ID}`)
     await screen.findByText(/Registro REQ\/2026\.00042/)
-    expect(screen.queryByRole('link', { name: 'Corrigir a publicação' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: 'Retirada' })).not.toBeInTheDocument()
   })
 })
 
@@ -122,5 +140,118 @@ describe('retratar (RF-023)', () => {
     clicar('Retratar')
     clicar('Confirmar a retratação')
     expect(await screen.findByText('Esta publicação já foi retratada.')).toBeInTheDocument()
+  })
+})
+
+describe('retirada (RF-033)', () => {
+  const caminho = `GET /api/publicacoes/${SUFIXO}/retirada`
+
+  it('o autor pede com motivo e confirma o aviso aos coautores sem conta', async () => {
+    let estadoAtual = estado()
+    const pedidos = simularApi({
+      ...comoMembro,
+      ...rotaManuscrito('autor'),
+      [caminho]: () => ({ corpo: estadoAtual }),
+      [`POST /api/publicacoes/${SUFIXO}/retirada`]: (corpo) => {
+        if (!(corpo as { avisouCoautoresSemConta: boolean }).avisouCoautoresSemConta) return { status: 400, corpo: erro('entrada_invalida', 'Confira.', [{ campo: 'avisouCoautoresSemConta', mensagem: CONFIRME_AVISO }]) }
+        estadoAtual = estado({ pedido: pedido(), souQuemPediu: true })
+        return { status: 201 }
+      },
+    })
+    emRota(`/m/${ID}/retirada`)
+    expect(await screen.findByText(EXPLICACAO_RETIRADA)).toBeInTheDocument()
+    expect(screen.getByText('1 coautor(es) com conta serão avisados e poderão se manifestar.')).toBeInTheDocument()
+    preencher('Motivo do pedido', 'Erro fictício nos dados.')
+    clicar('Pedir a retirada')
+    expect(await screen.findByText(CONFIRME_AVISO)).toBeInTheDocument()
+    screen.getByLabelText('Avisei os 1 coautor(es) que não têm conta na plataforma.').click()
+    clicar('Pedir a retirada')
+    expect(await screen.findByText('Aguardando a manifestação dos coautores')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Pedir a retirada' })).not.toBeInTheDocument()
+    expect(pedidos.filter((p) => p.metodo === 'POST').at(-1)?.corpo).toEqual({ motivo: 'Erro fictício nos dados.', avisouCoautoresSemConta: true })
+  })
+
+  it('o coautor se manifesta uma vez e depois vê a própria manifestação', async () => {
+    let estadoAtual = estado({ pedido: pedido(), possoManifestar: true, coautoresSemConta: 0 })
+    simularApi({
+      ...comoMembro,
+      ...rotaManuscrito('autor'),
+      [caminho]: () => ({ corpo: estadoAtual }),
+      [`POST /api/retiradas/${PEDIDO}/manifestacao`]: () => {
+        estadoAtual = estado({ pedido: pedido(), minhaManifestacao: 'Concordo.', coautoresSemConta: 0 })
+        return { status: 201 }
+      },
+    })
+    emRota(`/m/${ID}/retirada`)
+    expect(await screen.findByText(/Só o editor lê/)).toBeInTheDocument()
+    preencher('Manifestação', 'Concordo.')
+    clicar('Enviar a manifestação')
+    expect(await screen.findByText('Sua manifestação: Concordo.')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Enviar a manifestação' })).not.toBeInTheDocument()
+  })
+
+  it('o editor lê as manifestações e espera os coautores enquanto o pedido está aberto', async () => {
+    simularApi({
+      ...comoMembro,
+      ...rotaManuscrito('editor'),
+      [caminho]: { corpo: estado({ papel: 'editor', pedido: pedido(), manifestacoes: [{ nome: 'Beto Coautor Fictício', texto: 'Prefiro corrigir.', em: dia }] }) },
+    })
+    emRota(`/m/${ID}/retirada`)
+    expect(await screen.findByText('Prefiro corrigir.')).toBeInTheDocument()
+    expect(screen.getByText('Os coautores podem se manifestar até 28/12/2026.')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Aceitar a retirada' })).not.toBeInTheDocument()
+  })
+
+  it('o editor recusa com motivo', async () => {
+    let estadoAtual = estado({ papel: 'editor', pedido: pedido({ situacao: 'pronto_para_decisao' }), manifestacoes: [] })
+    const pedidos = simularApi({
+      ...comoMembro,
+      ...rotaManuscrito('editor'),
+      [caminho]: () => ({ corpo: estadoAtual }),
+      [`POST /api/retiradas/${PEDIDO}/decisao`]: (corpo) => {
+        const recusar = (corpo as { decisao: string }).decisao === 'recusar'
+        estadoAtual = estado({ papel: 'editor', manifestacoes: [], pedido: pedido(recusar ? { situacao: 'recusado', motivoDecisao: 'Cabe numa correção.' } : { situacao: 'aceito' }) })
+        return { corpo: null }
+      },
+    })
+    emRota(`/m/${ID}/retirada`)
+    expect(await screen.findByText('Nenhuma manifestação.')).toBeInTheDocument()
+    preencher('Motivo da recusa', 'Cabe numa correção.')
+    clicar('Recusar o pedido')
+    expect(await screen.findByText('Recusado')).toBeInTheDocument()
+    expect(screen.getByText('Cabe numa correção.')).toBeInTheDocument()
+    expect(pedidos.filter((p) => p.metodo === 'POST').at(-1)?.corpo).toEqual({ decisao: 'recusar', motivo: 'Cabe numa correção.' })
+
+  })
+
+  it('aceitar pede confirmação e mostra o link para a página com o aviso', async () => {
+    let estadoAtual = estado({ papel: 'editor', pedido: pedido({ situacao: 'pronto_para_decisao' }), manifestacoes: [] })
+    const pedidos = simularApi({
+      ...comoMembro,
+      ...rotaManuscrito('editor'),
+      [caminho]: () => ({ corpo: estadoAtual }),
+      [`POST /api/retiradas/${PEDIDO}/decisao`]: () => {
+        estadoAtual = estado({ papel: 'editor', situacaoPublicacao: 'retirada', manifestacoes: [], pedido: pedido({ situacao: 'aceito', decididoEm: dia }) })
+        return { corpo: null }
+      },
+    })
+    emRota(`/m/${ID}/retirada`)
+    await screen.findByRole('button', { name: 'Aceitar a retirada' })
+    clicar('Aceitar a retirada')
+    expect(screen.getByText(/O texto completo sai do ar de vez/)).toBeInTheDocument()
+    clicar('Confirmar a retirada')
+    expect(await screen.findByRole('link', { name: 'Ver a página do registro com o aviso' })).toHaveAttribute('href', `/REQ/${SUFIXO}`)
+    expect(pedidos.filter((p) => p.metodo === 'POST').at(-1)?.corpo).toEqual({ decisao: 'aceitar' })
+  })
+
+  it('sem pedido, o editor vê que não há o que decidir; publicação retirada não deixa pedir de novo', async () => {
+    simularApi({ ...comoMembro, ...rotaManuscrito('editor'), [caminho]: { corpo: estado({ papel: 'editor', manifestacoes: [] }) } })
+    const { unmount } = emRota(`/m/${ID}/retirada`)
+    expect(await screen.findByText('Nenhum pedido de retirada para esta publicação.')).toBeInTheDocument()
+    unmount()
+    simularApi({ ...comoMembro, ...rotaManuscrito('autor'), [caminho]: { corpo: estado({ situacaoPublicacao: 'retirada', pedido: pedido({ situacao: 'aceito', decididoEm: dia }) }) } })
+    emRota(`/m/${ID}/retirada`)
+    expect(await screen.findByText('Aceito: o texto completo saiu do ar e o registro continua')).toBeInTheDocument()
+    await waitFor(() => expect(screen.queryByRole('button', { name: 'Pedir a retirada' })).not.toBeInTheDocument())
   })
 })

@@ -4,7 +4,7 @@
 import type { Usuario } from '../autenticacao/sessao.ts'
 import type { Transacao } from '../banco.ts'
 import { ErroApi } from '../erros.ts'
-import { abrirComoAutor, abrirComoEditor } from '../manuscritos/acesso.ts'
+import { abrirComoAutor, abrirComoEditor, abrirManuscrito } from '../manuscritos/acesso.ts'
 
 function consultaPublicacao(trx: Transacao) {
   return trx
@@ -30,6 +30,27 @@ export async function abrirPublicacaoComo(trx: Transacao, usuario: Usuario, sufi
   const manuscritoId = await manuscritoDa(trx, sufixo)
   const m = papel === 'editor' ? await abrirComoEditor(trx, usuario, manuscritoId) : await abrirComoAutor(trx, usuario, manuscritoId)
   return { m, p: await travar(trx, sufixo) }
+}
+
+// Autor ou editor, para ler o pedido de retirada. Revisor e quem não tem papel recebem a mesma recusa.
+export async function abrirPublicacaoAutorOuEditor(trx: Transacao, usuario: Usuario, sufixo: string) {
+  const manuscritoId = await manuscritoDa(trx, sufixo)
+  const aberto = await abrirManuscrito(trx, usuario, manuscritoId, true)
+  if (aberto.papel === 'revisor') throw new ErroApi('sem_acesso')
+  return { m: aberto.manuscrito, papel: aberto.papel, p: await travar(trx, sufixo) }
+}
+
+// A publicação de um pedido de retirada, pelo id do pedido.
+export async function sufixoDaRetirada(trx: Transacao, retiradaId: string) {
+  const r = await trx
+    .selectFrom('retiradas as rt')
+    .innerJoin('publicacoes as p', 'p.id', 'rt.publicacao_id')
+    .innerJoin('registros as r', 'r.id', 'p.registro_id')
+    .select('r.sufixo')
+    .where('rt.id', '=', retiradaId)
+    .executeTakeFirst()
+  if (!r?.sufixo) throw new ErroApi('sem_acesso')
+  return r.sufixo
 }
 
 export const conflito = (campo: string, mensagem: string) => new ErroApi('conflito', [{ campo, mensagem }])

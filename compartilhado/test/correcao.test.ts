@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest'
 import { avisoDeRetirada, avisoDeRetratacao, entradaCorrecao, entradaRetratacao, frase, MAX_MOTIVO, notaDaCorrecao, secoesDoModelo } from '../src/correcao.ts'
 import { MODELO_SECOES } from '../src/manuscritos.ts'
 import { caminhoDaVersao, dataCurta } from '../src/publicacoes.ts'
+import { aguardandoCoautores, avisoDeRecusa, entradaDecisaoRetirada, entradaManifestacao, entradaRetirada } from '../src/retirada.ts'
 
 const mensagens = (r: { success: boolean; error?: { issues: { message: string }[] } }) => r.error?.issues.map((i) => i.message) ?? []
 
@@ -15,6 +16,8 @@ describe('frases dos avisos', () => {
     expect(notaDaCorrecao('2026-12-20T12:00:00.000Z', 'Tabela 2 corrigida')).toBe('Versão corrigida em 20/12/2026: Tabela 2 corrigida.')
     expect(avisoDeRetratacao({ em: '2026-12-21T12:00:00.000Z', motivo: 'Dados inconsistentes' })).toBe('Esta publicação foi retratada em 21/12/2026. Motivo: Dados inconsistentes.')
     expect(avisoDeRetirada({ em: '2026-12-22T12:00:00.000Z', motivo: 'Pedido do autor.' })).toBe('Retirado a pedido do autor em 22/12/2026. Motivo: Pedido do autor.')
+    expect(aguardandoCoautores('2026-12-28T12:00:00.000Z')).toBe('Os coautores podem se manifestar até 28/12/2026.')
+    expect(avisoDeRecusa('Título', 'Cabe numa correção.')).toBe('O editor recusou a retirada de "Título". Motivo: Cabe numa correção.')
     expect(caminhoDaVersao('2026.00042', 2)).toBe('/REQ/2026.00042.v2')
   })
 
@@ -44,5 +47,13 @@ describe('entradas', () => {
     const dois = [...correcao.autores, { ...correcao.autores[0], nome: 'Beto Coautor' }]
     expect(mensagens(entradaCorrecao.safeParse({ ...correcao, autores: dois }))).toEqual(['Só um autor pode ser o correspondente.'])
     expect(mensagens(entradaRetratacao.safeParse({ motivo: 'x'.repeat(MAX_MOTIVO + 1) }))).toEqual([`Use no máximo ${MAX_MOTIVO} caracteres no motivo.`])
+  })
+
+  it('retirada pede motivo e a confirmação; manifestação pede texto; recusa pede motivo', () => {
+    expect(mensagens(entradaRetirada.safeParse({ motivo: '', avisouCoautoresSemConta: false }))).toEqual(['Escreva o motivo do pedido.'])
+    expect(mensagens(entradaManifestacao.safeParse({ texto: ' ' }))).toEqual(['Escreva a sua manifestação.'])
+    expect(entradaDecisaoRetirada.safeParse({ decisao: 'aceitar' }).success).toBe(true)
+    expect(mensagens(entradaDecisaoRetirada.safeParse({ decisao: 'recusar', motivo: '' }))).toEqual(['Escreva o motivo da recusa.'])
+    expect(entradaDecisaoRetirada.safeParse({ decisao: 'apagar' }).success).toBe(false)
   })
 })
