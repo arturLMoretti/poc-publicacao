@@ -12,7 +12,7 @@ Projeto próprio, sem cliente externo · Versão atual: 0.0.0
 | 5 Regras IA | aprovado | Artur Lemes Moretti | 12/12/2026 | regras 1.0 aprovadas no chat; CLAUDE.md no commit inicial do repositório poc-publicacao |
 | 6 Segurança | aprovado | Artur Lemes Moretti | 12/12/2026 | 06-seguranca.md 1.0, 35 ameaças com controle e verificação; seis decisões aprovadas no chat ("Aprovo as seis") |
 | 7 Código | em andamento | | | plano 1.0 aprovado em 12/12/2026 (`docs/07-plano-implementacao.md`); os 11 lotes (0a, 0b e 1 a 9) no main (PRs #1 a #11): os 34 RFs implementados e testados |
-| 8 Revisão/CI | pendente | | | |
+| 8 Revisão/CI | em andamento | | | CI completo em PR: qualidade, gitleaks, Semgrep (regras de segurança) e SBOM, em todo PR e depois de cada merge na main |
 | 9 Entrega | pendente | | | |
 
 Status possíveis: pendente · em andamento · aguardando aprovação · aprovado.
