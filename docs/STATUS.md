@@ -11,7 +11,7 @@ Projeto próprio, sem cliente externo · Versão atual: 0.0.0
 | 4 Banco | aprovado | Artur Lemes Moretti | 12/12/2026 | esquema 1.0, seis decisões aprovadas |
 | 5 Regras IA | aprovado | Artur Lemes Moretti | 12/12/2026 | regras 1.0 aprovadas no chat; CLAUDE.md no commit inicial do repositório poc-publicacao |
 | 6 Segurança | aprovado | Artur Lemes Moretti | 12/12/2026 | 06-seguranca.md 1.0, 35 ameaças com controle e verificação; seis decisões aprovadas no chat ("Aprovo as seis") |
-| 7 Código | em andamento | | | plano 1.0 aprovado em 12/12/2026 (`docs/07-plano-implementacao.md`); lotes 0a, 0b e 1 a 7 no main (PRs #1 a #9); lote 8 (meus dados e excluir conta, RF-029 a RF-032) em PR |
+| 7 Código | em andamento | | | plano 1.0 aprovado em 12/12/2026 (`docs/07-plano-implementacao.md`); lotes 0a, 0b e 1 a 8 no main (PRs #1 a #10); lote 9 (cartão de divulgação e roteiro de revisão, RF-025 e RF-026), o último, em PR |
 | 8 Revisão/CI | pendente | | | |
 | 9 Entrega | pendente | | | |
 

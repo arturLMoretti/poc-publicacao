@@ -12,6 +12,7 @@ import { abrirManuscrito, type LinhaManuscrito } from '../manuscritos/acesso.ts'
 import { avisarEditores, conferirTodosEntregues, registrarEvento, resumir } from './comum.ts'
 import { conferenciaDe, pontosParaConferir } from './conferencia.ts'
 import { contar } from '../metricas/contar.ts'
+import { lerRoteiro } from '../revistas/roteiro.ts'
 
 type Leitor = Banco | Transacao
 type Secao = { chave: string; titulo: string; texto: string }
@@ -112,6 +113,8 @@ export async function lerParecer(banco: Banco, usuario: Usuario, id: string): Pr
     manuscrito: { id: m.id, titulo: m.titulo },
     pontos: semParecer(parecer ? await pontosDe(banco, [parecer.id]) : []),
     conferencia: await conferenciaDe(banco, { manuscritoId: m.id, rodada: convite.rodada, secoes: convite.secoes, numeroRevisor, parecerId: parecer?.id ?? null }),
+    // O que a revista pede para verificar em cada seção (RF-026); vazio quando não há roteiro.
+    roteiro: await lerRoteiro(banco, m.revista_id),
   }
 }
 

@@ -2,7 +2,7 @@
 // O autor nunca recebe id, nome, e-mail ou nota confidencial de revisor (RF-006): os esquemas do autor não têm esses campos.
 import { z } from 'zod'
 import { id } from './contas.ts'
-import { chaveSecao, manuscritoResumo, textoOpcional } from './manuscritos.ts'
+import { chaveSecao, manuscritoResumo, MODELO_SECOES, textoOpcional } from './manuscritos.ts'
 import { prazos } from './revistas.ts'
 
 const data = z.iso.datetime()
@@ -89,6 +89,24 @@ const camposParecer = {
 }
 
 // O que o revisor vê do próprio parecer, nota confidencial incluída.
+// ---------- roteiro de revisão por seção (RF-026; FL-012, FL-014) ----------
+// O admin escreve, para cada seção do modelo, o que o revisor deve verificar; o revisor vê ao lado da seção.
+export const MAX_ORIENTACAO = 2000
+export const orientacaoSecao = z.object({ secao: chaveSecao, orientacao: z.string() })
+export const roteiro = z.array(orientacaoSecao)
+// Orientação vazia tira a seção do roteiro.
+export const pedidoRoteiro = z.object({
+  secoes: z
+    .array(
+      z.object({
+        secao: chaveSecao,
+        orientacao: z.string().trim().max(MAX_ORIENTACAO, { error: `Use no máximo ${MAX_ORIENTACAO} caracteres em cada seção.` }),
+      }),
+    )
+    .max(MODELO_SECOES.length)
+    .refine((lista) => new Set(lista.map((s) => s.secao)).size === lista.length, { error: 'Cada seção aparece uma vez só.' }),
+})
+
 export const meuParecer = z.object({
   ...camposParecer,
   notaEditor: z.string().nullable(),
@@ -100,6 +118,7 @@ export const meuParecer = z.object({
   prazoParecerEm: data.nullable(),
   manuscrito: z.object({ id, titulo: z.string() }),
   pontos: z.array(ponto),
+  roteiro: roteiro.default([]),
 })
 
 // Parecer liberado ao autor depois da decisão: sem nome, sem id e sem nota confidencial.
@@ -175,3 +194,5 @@ export type RevisaoEditor = z.infer<typeof revisaoEditor>
 export type RodadaDecidida = z.infer<typeof rodadaDecidida>
 
 export const rotuloPonto = (numeroRevisor: number, numero: number) => `R${numeroRevisor}.${numero}`
+export type OrientacaoSecao = z.infer<typeof orientacaoSecao>
+export type PedidoRoteiro = z.output<typeof pedidoRoteiro>

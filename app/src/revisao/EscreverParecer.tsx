@@ -1,11 +1,12 @@
 // Parecer do revisor (RF-010, RF-011; FL-008): o texto da versão em revisão ao lado do formulário. Selecionar um
-// trecho preenche o ponto com a seção e o trecho. O rascunho é guardado ao sair de cada campo; entregar pede
+// trecho preenche o ponto com a seção e o trecho. Quando a revista tem roteiro (RF-026; FL-012), o que verificar
+// em cada seção aparece ao lado dela. O rascunho é guardado ao sair de cada campo; entregar pede
 // confirmação, porque depois disso o parecer não muda.
 import { useState } from 'react'
 import { Link, useParams } from 'react-router'
 import { versao as esquemaVersao, type Versao } from '@poc/compartilhado/manuscritos.ts'
 import { meuParecerConferido as meuParecer, type MeuParecerConferido as MeuParecer } from '@poc/compartilhado/carta.ts'
-import { ponto as esquemaPonto, type Recomendacao } from '@poc/compartilhado/revisao.ts'
+import { ponto as esquemaPonto, type OrientacaoSecao, type Recomendacao } from '@poc/compartilhado/revisao.ts'
 import { mensagemDeErro, pedir } from '@/api'
 import { Button } from '@/components/ui/button'
 import { ErroForm, Formulario, texto } from '@/conta/Formulario'
@@ -52,7 +53,7 @@ function Escrita({ parecer, recarregar }: { parecer: MeuParecer; recarregar: () 
   return (
     <div className="space-y-6">
       {parecer.conferencia && <Conferir id={parecer.manuscrito.id} versao={parecer.versao} conferencia={parecer.conferencia} recarregar={recarregar} />}
-      {v && <TextoDaVersao versao={v} aoSelecionar={setTrecho} />}
+      {v && <TextoDaVersao versao={v} roteiro={parecer.roteiro} aoSelecionar={setTrecho} />}
       <section aria-labelledby="titulo-pontos" className="space-y-3">
         <h2 id="titulo-pontos" className="font-medium">Pontos no texto</h2>
         <ListaPontos pontos={parecer.pontos} acao={(pt) => <TirarPonto id={parecer.manuscrito.id} numero={pt.numero} rotulo={pt.rotulo} aoTirar={recarregar} />} />
@@ -63,26 +64,37 @@ function Escrita({ parecer, recarregar }: { parecer: MeuParecer; recarregar: () 
   )
 }
 
-// Seleção dentro de uma seção vira o trecho do próximo ponto.
-function TextoDaVersao({ versao, aoSelecionar }: { versao: Versao; aoSelecionar: (t: Trecho) => void }) {
+// Seleção dentro de uma seção vira o trecho do próximo ponto. O roteiro da seção, se houver, fica ao lado.
+function TextoDaVersao({ versao, roteiro, aoSelecionar }: { versao: Versao; roteiro: OrientacaoSecao[]; aoSelecionar: (t: Trecho) => void }) {
   return (
     <article aria-label={`Texto da V${versao.numero}`} className="space-y-3 rounded-lg border border-border p-3">
       <p className="text-sm text-muted-foreground">Selecione um trecho e use o botão da seção para comentar.</p>
-      {versao.secoes.map((s) => (
-        <section key={s.chave}>
-          <h2 className="font-medium">{s.titulo}</h2>
-          <p className="whitespace-pre-line">{s.texto}</p>
-          <Button
-            size="sm"
-            variant="outline"
-            // Sem tirar o foco do texto, a seleção continua lá quando o clique chega.
-            onMouseDown={(e) => e.preventDefault()}
-            onClick={() => aoSelecionar({ secao: s.chave, trecho: window.getSelection()?.toString().trim() ?? '' })}
-          >
-            Comentar o trecho selecionado em {s.titulo}
-          </Button>
-        </section>
-      ))}
+      {versao.secoes.map((s) => {
+        const orientacao = roteiro.find((o) => o.secao === s.chave)?.orientacao
+        return (
+          <section key={s.chave} aria-label={s.titulo} className={orientacao ? 'grid gap-3 md:grid-cols-[2fr_1fr]' : undefined}>
+            <div>
+              <h2 className="font-medium">{s.titulo}</h2>
+              <p className="whitespace-pre-line">{s.texto}</p>
+              <Button
+                size="sm"
+                variant="outline"
+                // Sem tirar o foco do texto, a seleção continua lá quando o clique chega.
+                onMouseDown={(e) => e.preventDefault()}
+                onClick={() => aoSelecionar({ secao: s.chave, trecho: window.getSelection()?.toString().trim() ?? '' })}
+              >
+                Comentar o trecho selecionado em {s.titulo}
+              </Button>
+            </div>
+            {orientacao && (
+              <aside aria-label={`O que verificar em ${s.titulo}`} className="rounded-lg bg-muted p-3 text-sm">
+                <p className="font-medium">O que verificar</p>
+                <p className="whitespace-pre-line">{orientacao}</p>
+              </aside>
+            )}
+          </section>
+        )
+      })}
     </article>
   )
 }
