@@ -13,7 +13,11 @@ type Mudar = (mudanca: Partial<FormRascunho>) => void
 
 export const palavrasDe = (t: string) => t.split(',').map((p) => p.trim()).filter(Boolean)
 
-export function PassoTexto({ form, mudar }: { form: FormRascunho; mudar: Mudar }) {
+// Os campos do texto e da descrição servem também à nova versão da segunda rodada, que não mexe em autores e licença.
+type CamposTexto = Pick<FormRascunho, 'titulo' | 'secoes'>
+type CamposDescricao = Pick<FormRascunho, 'resumo' | 'palavrasTexto' | 'declaracaoConflito' | 'resumoSimples'>
+
+export function PassoTexto({ form, mudar }: { form: CamposTexto; mudar: (m: Partial<CamposTexto>) => void }) {
   const mudarSecao = (chave: string, texto: string) => mudar({ secoes: form.secoes.map((s) => (s.chave === chave ? { ...s, texto } : s)) })
   return (
     <div className="space-y-4">
@@ -25,9 +29,9 @@ export function PassoTexto({ form, mudar }: { form: FormRascunho; mudar: Mudar }
   )
 }
 
-export function PassoDados({ form, mudar }: { form: FormRascunho; mudar: Mudar }) {
+export function CamposDoResumo({ form, mudar }: { form: CamposDescricao; mudar: (m: Partial<CamposDescricao>) => void }) {
   return (
-    <div className="space-y-4">
+    <>
       <CampoLongo label="Resumo" rows={5} value={form.resumo ?? ''} onChange={(e) => mudar({ resumo: e.target.value })} />
       <Campo
         label="Palavras-chave"
@@ -35,8 +39,13 @@ export function PassoDados({ form, mudar }: { form: FormRascunho; mudar: Mudar }
         value={form.palavrasTexto}
         onChange={(e) => mudar({ palavrasTexto: e.target.value })}
       />
-      <Autores autores={form.autores} mudar={(autores) => mudar({ autores })} />
-      <Escolha label="Licença" opcoes={opcoesLicenca} value={form.licenca} onChange={(e) => mudar({ licenca: e.target.value })} />
+    </>
+  )
+}
+
+export function CamposFinais({ form, mudar }: { form: CamposDescricao; mudar: (m: Partial<CamposDescricao>) => void }) {
+  return (
+    <>
       <CampoLongo
         label="Declaração de conflito de interesses"
         value={form.declaracaoConflito ?? ''}
@@ -51,6 +60,17 @@ export function PassoDados({ form, mudar }: { form: FormRascunho; mudar: Mudar }
       <p className="text-sm text-muted-foreground">
         {(form.resumoSimples ?? '').length} de {MAX_RESUMO_SIMPLES} caracteres. Escreva para quem não é da área.
       </p>
+    </>
+  )
+}
+
+export function PassoDados({ form, mudar }: { form: FormRascunho; mudar: Mudar }) {
+  return (
+    <div className="space-y-4">
+      <CamposDoResumo form={form} mudar={mudar} />
+      <Autores autores={form.autores} mudar={(autores) => mudar({ autores })} />
+      <Escolha label="Licença" opcoes={opcoesLicenca} value={form.licenca} onChange={(e) => mudar({ licenca: e.target.value })} />
+      <CamposFinais form={form} mudar={mudar} />
     </div>
   )
 }
