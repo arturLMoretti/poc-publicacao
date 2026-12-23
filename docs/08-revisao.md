@@ -38,4 +38,4 @@ A revisão seguiu os nove itens da fase 8 e o checklist da seção 6 de `06-segu
 
 ## Veredito
 
-Aprovar com ajustes. Os ajustes dos itens 2, 4 (AM-014), 5 e 9 estão no PR desta revisão. AM-012 e AM-028 foram decididos em 23/12/2026 e entraram em PR próprio. O ponto das mensagens dos fluxos ainda espera a decisão do responsável.
+Aprovar com ajustes. Os ajustes dos itens 2, 4 (AM-014), 5 e 9 estão no PR desta revisão. AM-012 e AM-028 foram decididos em 23/12/2026 e entraram no main pelo PR #18. O ponto das mensagens dos fluxos ainda espera a decisão do responsável.
