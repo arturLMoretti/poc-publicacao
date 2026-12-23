@@ -1,6 +1,7 @@
 // Esquemas da revisão (RF-007 a RF-012, RF-016; FL-006, FL-007, FL-008, FL-011, FL-012), usados pela API e pelo app.
 // O autor nunca recebe id, nome, e-mail ou nota confidencial de revisor (RF-006): os esquemas do autor não têm esses campos.
 import { z } from 'zod'
+import { objetoEstrito } from './erros.ts'
 import { id } from './contas.ts'
 import { chaveSecao, manuscritoResumo, MODELO_SECOES, textoOpcional } from './manuscritos.ts'
 import { prazos } from './revistas.ts'
@@ -30,8 +31,8 @@ const motivo = (vazio: string) =>
 
 // ---------- triagem (RF-007) ----------
 export const pedidoTriagem = z.discriminatedUnion('acao', [
-  z.object({ acao: z.literal('receber') }),
-  z.object({ acao: z.literal('recusar'), motivo: motivo('Escreva o motivo da recusa. O autor vai ler esse texto.') }),
+  objetoEstrito({ acao: z.literal('receber') }),
+  objetoEstrito({ acao: z.literal('recusar'), motivo: motivo('Escreva o motivo da recusa. O autor vai ler esse texto.') }),
 ])
 
 // ---------- painel do editor (RF-016) ----------
@@ -50,7 +51,7 @@ export const candidato = z.object({
   alerta: alertaConflito.nullable(),
 })
 export const buscaCandidatos = z.object({ busca: z.string().trim().max(120).default('') })
-export const pedidoConviteRevisao = z.object({ revisorId: id })
+export const pedidoConviteRevisao = objetoEstrito({ revisorId: id })
 
 // ---------- pontos presos ao trecho (RF-011) ----------
 export const ponto = z.object({
@@ -63,7 +64,7 @@ export const ponto = z.object({
   texto: z.string(),
   versao: z.int(),
 })
-export const pedidoPonto = z.object({
+export const pedidoPonto = objetoEstrito({
   tipo: tipoPonto,
   secao: chaveSecao,
   trecho: z.string().trim().min(1, { error: 'Selecione ou escreva o trecho do texto.' }).max(2000, { error: 'Use um trecho de até 2000 caracteres.' }),
@@ -71,7 +72,7 @@ export const pedidoPonto = z.object({
 })
 
 // ---------- parecer (RF-010) ----------
-export const pedidoParecer = z.object({
+export const pedidoParecer = objetoEstrito({
   resumoTrabalho: textoOpcional(5000, (n) => `O resumo do trabalho tem ${n} caracteres. O limite é 5000.`),
   pontosMaiores: textoOpcional(10000, (n) => `Os pontos maiores têm ${n} caracteres. O limite é 10000.`),
   pontosMenores: textoOpcional(10000, (n) => `Os pontos menores têm ${n} caracteres. O limite é 10000.`),
@@ -95,10 +96,10 @@ export const MAX_ORIENTACAO = 2000
 export const orientacaoSecao = z.object({ secao: chaveSecao, orientacao: z.string() })
 export const roteiro = z.array(orientacaoSecao)
 // Orientação vazia tira a seção do roteiro.
-export const pedidoRoteiro = z.object({
+export const pedidoRoteiro = objetoEstrito({
   secoes: z
     .array(
-      z.object({
+      objetoEstrito({
         secao: chaveSecao,
         orientacao: z.string().trim().max(MAX_ORIENTACAO, { error: `Use no máximo ${MAX_ORIENTACAO} caracteres em cada seção.` }),
       }),
@@ -135,12 +136,12 @@ export const meuConvite = z.object({
   parecer: z.enum(['rascunho', 'entregue']).nullable(),
 })
 export const pedidoResposta = z.discriminatedUnion('aceitar', [
-  z.object({
+  objetoEstrito({
     aceitar: z.literal(true),
     temConflito: z.boolean({ error: 'Declare se você tem conflito de interesses.' }),
     descricaoConflito: textoOpcional(1000, () => 'Use no máximo 1000 caracteres na descrição do conflito.').optional(),
   }),
-  z.object({ aceitar: z.literal(false), motivo: motivo('Diga em poucas palavras por que recusa. Só o editor lê.') }),
+  objetoEstrito({ aceitar: z.literal(false), motivo: motivo('Diga em poucas palavras por que recusa. Só o editor lê.') }),
 ]).refine((r) => !r.aceitar || !r.temConflito || Boolean(r.descricaoConflito), {
   error: 'Descreva o conflito de interesses.',
   path: ['descricaoConflito'],
@@ -168,7 +169,7 @@ export const revisaoEditor = z.object({
 })
 
 // ---------- decisão (RF-012) ----------
-export const pedidoDecisao = z.object({
+export const pedidoDecisao = objetoEstrito({
   decisao: recomendacao,
   mensagem: z.string().trim().min(1, { error: 'Escreva a mensagem ao autor.' }).max(5000, { error: 'Use no máximo 5000 caracteres na mensagem.' }),
 })

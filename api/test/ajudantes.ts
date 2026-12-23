@@ -28,12 +28,17 @@ export function capturarLogs() {
   return { destino, texto: () => linhas.join('') }
 }
 
-export async function servidorDeTeste(banco: Banco, destinoLog?: Writable) {
+// Todo teste fala do mesmo endereço; o limite geral de 100 por minuto (AM-028) tem teste próprio em servidor.test.ts,
+// com um limite menor. Nos outros, o teto é alto para um arquivo com muitos pedidos não receber 429.
+const LIMITE_GERAL_DOS_TESTES = { max: 100_000, timeWindow: 60_000 }
+
+export async function servidorDeTeste(banco: Banco, destinoLog?: Writable, limiteGeral = LIMITE_GERAL_DOS_TESTES) {
   return criarServidor({
     config: { ORIGEM_APP: ORIGEM, NIVEL_LOG: destinoLog ? 'info' : 'silent', SEGREDO_AUTH: 'chave-so-de-teste-'.repeat(3) },
     banco,
     destinoLog,
     senhaVazada: async (senha) => senha.includes('vazada'),
+    limiteGeral,
   })
 }
 

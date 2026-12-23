@@ -16,6 +16,7 @@ const statusPorCodigo: Record<CodigoErro, number> = {
   origem_recusada: 403,
   tipo_nao_aceito: 415,
   muitas_tentativas: 429,
+  grande_demais: 413,
   erro_interno: 500,
 }
 
@@ -43,6 +44,7 @@ const codigosFastify: Record<string, CodigoErro> = {
   FST_ERR_CTP_EMPTY_JSON_BODY: 'entrada_invalida',
   FST_ERR_CTP_INVALID_JSON_BODY: 'entrada_invalida',
   FST_ERR_RATE_LIMIT_EXCEEDED: 'muitas_tentativas',
+  FST_ERR_CTP_BODY_TOO_LARGE: 'grande_demais',
 }
 
 export function tratarErro(erro: FastifyError, pedido: FastifyRequest, resposta: FastifyReply) {

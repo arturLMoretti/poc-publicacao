@@ -2,6 +2,7 @@
 // Quatro passos fixos: o autor pede com motivo; os coautores membros têm 15 dias para se manifestar; o editor decide
 // em até 30 dias do pedido; se aceito, o texto sai do ar e a página fica com os metadados e o aviso.
 import { z } from 'zod'
+import { objetoEstrito } from './erros.ts'
 import { id } from './contas.ts'
 import { textoObrigatorio } from './correcao.ts'
 import { dataCurta, situacaoPublicacao } from './publicacoes.ts'
@@ -10,15 +11,15 @@ export const DIAS_MANIFESTACAO = 15
 export const DIAS_DECISAO = 30
 const data = z.iso.datetime()
 
-export const entradaRetirada = z.object({
+export const entradaRetirada = objetoEstrito({
   motivo: textoObrigatorio('Escreva o motivo do pedido.', 'no motivo'),
   // Coautores sem conta não recebem aviso (decisão 2 dos fluxos): quem pede confirma que os avisou.
   avisouCoautoresSemConta: z.boolean(),
 })
-export const entradaManifestacao = z.object({ texto: textoObrigatorio('Escreva a sua manifestação.', 'na manifestação') })
+export const entradaManifestacao = objetoEstrito({ texto: textoObrigatorio('Escreva a sua manifestação.', 'na manifestação') })
 export const entradaDecisaoRetirada = z.discriminatedUnion('decisao', [
-  z.object({ decisao: z.literal('aceitar') }),
-  z.object({ decisao: z.literal('recusar'), motivo: textoObrigatorio('Escreva o motivo da recusa.', 'no motivo') }),
+  objetoEstrito({ decisao: z.literal('aceitar') }),
+  objetoEstrito({ decisao: z.literal('recusar'), motivo: textoObrigatorio('Escreva o motivo da recusa.', 'no motivo') }),
 ])
 
 export const situacaoRetirada = z.enum(['aberto', 'pronto_para_decisao', 'aceito', 'recusado'])

@@ -2,6 +2,7 @@
 // do autor, as cinco checagens da carta e a conferência da nova versão pelo revisor. As checagens são funções puras
 // para o app mostrar os avisos enquanto o autor escreve e a API conferir de novo no envio.
 import { z } from 'zod'
+import { objetoEstrito } from './erros.ts'
 import { chaveSecao, rascunho, rascunhoSalvo, secao } from './manuscritos.ts'
 import { atendimento, marca, marcas, meuParecer, ponto, recomendacao, rotuloPonto } from './revisao.ts'
 
@@ -20,7 +21,7 @@ export const MAX_RESUMO_MUDANCAS = 5000
 const vazioVira = (t: string) => (t === '' ? null : t)
 
 // Resposta a um ponto. Em "alterei", o autor aponta a seção e o trecho da nova versão.
-export const pedidoResposta = z.object({
+export const pedidoResposta = objetoEstrito({
   ponto: z.string().regex(/^R\d+\.\d+$/),
   acao: acaoResposta,
   texto: z.string().trim().max(5000, { error: 'Use no máximo 5000 caracteres na resposta.' }).transform(vazioVira).nullable(),
@@ -29,21 +30,19 @@ export const pedidoResposta = z.object({
 })
 
 // O texto da nova versão (os autores e a licença ficam como na versão enviada) e as respostas, guardados juntos.
-export const pedidoCarta = z
-  .object({
-    texto: rascunho.omit({ licenca: true, autores: true }),
-    respostas: z.array(pedidoResposta).max(500),
+export const pedidoCarta = objetoEstrito({
+  texto: rascunho.omit({ licenca: true, autores: true }),
+  respostas: z.array(pedidoResposta).max(500),
+}).superRefine((c, ctx) => {
+  c.respostas.forEach((r, i) => {
+    if (r.acao === 'discordo' && !r.texto) ctx.addIssue({ code: 'custom', path: ['respostas', i, 'texto'], message: `Explique por que você discorda de ${r.ponto}.` })
+    if (r.acao === 'alterei' && (!r.secao || !r.trecho)) {
+      ctx.addIssue({ code: 'custom', path: ['respostas', i, 'trecho'], message: `Escolha a seção e o trecho da nova versão que você alterou em ${r.ponto}.` })
+    }
   })
-  .superRefine((c, ctx) => {
-    c.respostas.forEach((r, i) => {
-      if (r.acao === 'discordo' && !r.texto) ctx.addIssue({ code: 'custom', path: ['respostas', i, 'texto'], message: `Explique por que você discorda de ${r.ponto}.` })
-      if (r.acao === 'alterei' && (!r.secao || !r.trecho)) {
-        ctx.addIssue({ code: 'custom', path: ['respostas', i, 'trecho'], message: `Escolha a seção e o trecho da nova versão que você alterou em ${r.ponto}.` })
-      }
-    })
-  })
+})
 
-export const pedidoReenvio = z.object({
+export const pedidoReenvio = objetoEstrito({
   resumoMudancas: z
     .string()
     .trim()
@@ -92,7 +91,7 @@ export const ROTULO_MARCA = new Map<Marca, string>([
   ['parcial', 'Parcialmente atendido'],
   ['nao_atendido', 'Não atendido'],
 ])
-export const pedidoAtendimento = z.object({ marca })
+export const pedidoAtendimento = objetoEstrito({ marca })
 
 export const pontoConferido = ponto.extend({ resposta: resposta.nullable(), marca: marca.nullable(), trechoMudou: z.boolean() })
 export const conferencia = z.object({

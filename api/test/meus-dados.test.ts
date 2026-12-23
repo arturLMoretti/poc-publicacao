@@ -119,6 +119,16 @@ describe('corrigir meus dados (RF-030)', () => {
     expect(v1.autores).toEqual(expect.arrayContaining([expect.objectContaining({ nome: 'Ana Autora Fictícia', afiliacao: 'Instituto Novo Fictício', orcid: null })]))
   })
 
+  it('campo a mais no PATCH /api/eu, como papel, recebe 400 e nada muda (AM-012)', async () => {
+    const p = await membro()
+    const antes = (await dados(p)).perfil
+    const r = await pedir(p.cookie, 'PATCH', '/api/eu', { nome: 'Nome Trocado Fictício', afiliacao: '', orcid: '', papel: 'admin' })
+    expect(r.statusCode).toBe(400)
+    expect(r.json()).toMatchObject({ codigo: 'entrada_invalida', campos: [{ campo: 'corpo', mensagem: 'Campo não aceito: papel.' }] })
+    expect((await dados(p)).perfil).toEqual(antes)
+    expect(antes.papel).toBe('membro')
+  })
+
   it('depois de publicada, a autoria não muda pelo perfil; o nome vazio é recusado', async () => {
     const p = await pub.publicada()
     expect(mensagens(await pedir(p.autor.cookie, 'PATCH', '/api/eu', { nome: ' ', afiliacao: '', orcid: '' })).length).toBeGreaterThan(0)
