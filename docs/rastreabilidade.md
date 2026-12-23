@@ -16,8 +16,8 @@ Status possíveis: pendente · em PR · no main.
 | AM-022 | Log sem cookie, token, e-mail, nome ou texto | `api/test/log.test.ts` | #1 | no main |
 | AM-022 (fase 8) | Erro no log só com código e nome, sem mensagem, pilha ou detalhe do banco | `api/test/log.test.ts` | revisão da fase 8 (PR #14) | no main |
 | AM-014 (fase 8) | Sem sessão, o app apaga o que guardou no navegador | `app/test/conta.test.tsx` | revisão da fase 8 (PR #14) | no main |
-| AM-012 | Corpo de pedido com campo desconhecido recebe 400 (por exemplo `papel` no `PATCH /api/eu`); todo corpo da API é estrito no OpenAPI | `api/test/meus-dados.test.ts`, `api/test/servidor.test.ts`, `api/test/revistas.test.ts` | decisão de 23/12/2026 | em PR |
-| AM-028 | Limite geral de 100 pedidos por minuto por endereço (429) e corpo de até 2 MB (413) | `api/test/servidor.test.ts` | decisão de 23/12/2026 | em PR |
+| AM-012 | Corpo de pedido com campo desconhecido recebe 400 (por exemplo `papel` no `PATCH /api/eu`); todo corpo da API é estrito no OpenAPI | `api/test/meus-dados.test.ts`, `api/test/servidor.test.ts`, `api/test/revistas.test.ts` | decisão de 23/12/2026 (PR #18) | no main |
+| AM-028 | Limite geral de 100 pedidos por minuto por endereço (429) e corpo de até 2 MB (413) | `api/test/servidor.test.ts` | decisão de 23/12/2026 (PR #18) | no main |
 | AM-033 | Imagens e ações fixadas pelo digest ou commit; API sem root e só leitura | `docker-compose.yml`, `api/Dockerfile`, `.github/workflows/qualidade.yml` | #1 | no main |
 | TRD §4 | Login, convites, troca de senha e segundo fator (API e telas) | `api/test/sessao.test.ts`, `api/test/convites.test.ts`, `api/test/troca-senha.test.ts`, `api/test/segundo-fator.test.ts`, `app/test/entrar.test.tsx`, `app/test/links.test.tsx`, `app/test/conta.test.tsx`, `app/test/gestao.test.tsx`, `app/test/sessao.test.tsx` | #2 | no main |
 | AM-001 | Limite de 5 tentativas em 15 min por e-mail e por endereço; mesma mensagem para e-mail inexistente e senha errada | `api/test/sessao.test.ts`, `api/test/limite.test.ts` | #2 | no main |

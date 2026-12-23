@@ -30,12 +30,12 @@ A revisão seguiu os nove itens da fase 8 e o checklist da seção 6 de `06-segu
 
 ## Para decidir
 
-1. ~~**AM-012, esquemas estritos**~~: decidido em 23/12/2026 (recusar com 400) e feito. Ver a tabela de controles.
-2. ~~**AM-028, limite geral**~~: decidido em 23/12/2026 (ligar) e feito. Ver a tabela de controles.
+1. ~~**AM-012, esquemas estritos**~~: decidido em 23/12/2026 (recusar com 400) e no main pelo PR #18. Ver a tabela de controles.
+2. ~~**AM-028, limite geral**~~: decidido em 23/12/2026 (ligar) e no main pelo PR #18. Ver a tabela de controles.
 3. **Mensagens dos fluxos:** atualizar os fluxos com os textos do app, ou ajustar o app aos fluxos. As duas telas que fazem diferente:
    - Parecer sem conexão: o fluxo guarda o rascunho no aparelho; o app não salva sem rede.
    - Decisão para o autor: o fluxo mostra "Seu manuscrito foi aceito…" e "…não foi aceito nesta revista…"; o app mostra só a etapa "Aceito" ou "Recusado" e a linha do tempo.
 
 ## Veredito
 
-Aprovar com ajustes. Os ajustes dos itens 2, 4 (AM-014), 5 e 9 estão no PR desta revisão. AM-012 e AM-028 foram decididos em 23/12/2026 e entraram em PR próprio. O ponto das mensagens dos fluxos ainda espera a decisão do responsável.
+Aprovar com ajustes. Os ajustes dos itens 2, 4 (AM-014), 5 e 9 estão no PR desta revisão. AM-012 e AM-028 foram decididos em 23/12/2026 e estão no main desde o PR #18. O ponto das mensagens dos fluxos ainda espera a decisão do responsável.
