@@ -3,6 +3,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { z } from 'zod'
 import type { FastifyInstance } from 'fastify'
 import { ErroApi } from '../src/erros.ts'
+import { LIMITE_CORPO, LIMITE_GERAL } from '../src/servidor.ts'
 import { bancoDeTeste, ORIGEM, servidorDeTeste } from './ajudantes.ts'
 
 const banco = bancoDeTeste()
@@ -98,3 +99,69 @@ describe('proteção contra CSRF (AM-018)', () => {
     expect(r.json().codigo).toBe('tipo_nao_aceito')
   })
 })
+
+describe('corpo e quantidade de pedidos (AM-028)', () => {
+  it('corpo acima de 2 MB recebe 413', async () => {
+    const payload = JSON.stringify({ titulo: 'x'.repeat(2 * 1024 * 1024), autores: [] })
+    const r = await app.inject({ method: 'POST', url: '/api/teste/eco', headers: json, payload })
+    expect(r.statusCode).toBe(413)
+    expect(r.json()).toEqual({ codigo: 'grande_demais', mensagem: 'O conteúdo enviado é grande demais.' })
+  })
+
+  it('corpo entre 1 MB e 2 MB passa do limite padrão do Fastify', async () => {
+    const titulo = 'x'.repeat(1.5 * 1024 * 1024)
+    const r = await app.inject({ method: 'POST', url: '/api/teste/eco', headers: json, payload: { titulo, autores: [] } })
+    expect(r.statusCode).toBe(200)
+  })
+
+  it('o padrão da API é 100 pedidos por minuto e 2 MB de corpo', () => {
+    expect(LIMITE_GERAL).toEqual({ max: 100, timeWindow: 60_000 })
+    expect(LIMITE_CORPO).toBe(2 * 1024 * 1024)
+  })
+
+  it('passar do limite geral devolve 429 só para aquele endereço', async () => {
+    const limitado = await servidorDeTeste(banco, undefined, { max: 3, timeWindow: 60_000 })
+    try {
+      const saude = (remoteAddress: string) => limitado.inject({ method: 'GET', url: '/api/saude', remoteAddress })
+      for (let i = 0; i < 3; i += 1) expect((await saude('203.0.113.1')).statusCode).toBe(200)
+      const barrado = await saude('203.0.113.1')
+      expect(barrado.statusCode).toBe(429)
+      expect(barrado.json()).toEqual({ codigo: 'muitas_tentativas', mensagem: 'Muitas tentativas. Espere alguns minutos e tente de novo.' })
+      expect((await saude('203.0.113.2')).statusCode).toBe(200)
+    } finally {
+      await limitado.close()
+    }
+  })
+})
+
+describe('esquemas de entrada estritos (AM-012)', () => {
+  it('campo desconhecido no corpo recebe 400 com o nome do campo', async () => {
+    const r = await app.inject({ method: 'POST', url: '/api/sessao', headers: json, payload: { email: 'pessoa@exemplo.test', senha: 'x', papel: 'admin' } })
+    expect(r.statusCode).toBe(400)
+    expect(r.json()).toMatchObject({ codigo: 'entrada_invalida', campos: [{ campo: 'corpo', mensagem: 'Campo não aceito: papel.' }] })
+  })
+
+  // Toda rota com corpo, inclusive as que vierem depois: o OpenAPI gerado dos esquemas zod precisa dizer que só os
+  // campos conhecidos entram, em cada objeto do corpo.
+  it('todo corpo de pedido da API recusa campo desconhecido', async () => {
+    const documento = app.swagger() as { paths: Record<string, Record<string, { requestBody?: { content: Record<string, { schema: unknown }> } }>> }
+    const frouxos: string[] = []
+    for (const [caminho, metodos] of Object.entries(documento.paths)) {
+      if (caminho.startsWith('/api/teste/')) continue
+      for (const [metodo, operacao] of Object.entries(metodos)) {
+        const esquema = operacao.requestBody?.content['application/json']?.schema
+        if (esquema) frouxos.push(...objetosAbertos(esquema).map((onde) => `${metodo.toUpperCase()} ${caminho} ${onde}`))
+      }
+    }
+    expect(frouxos).toEqual([])
+  })
+})
+
+// Caminhos, dentro de um JSON Schema, dos objetos que aceitam propriedade a mais.
+function objetosAbertos(esquema: unknown, onde = '#'): string[] {
+  if (Array.isArray(esquema)) return esquema.flatMap((item, i) => objetosAbertos(item, `${onde}/${i}`))
+  if (typeof esquema !== 'object' || esquema === null) return []
+  const no = esquema as Record<string, unknown>
+  const aqui = no.type === 'object' && no.additionalProperties !== false ? [onde] : []
+  return [...aqui, ...Object.entries(no).flatMap(([chave, valor]) => objetosAbertos(valor, `${onde}/${chave}`))]
+}

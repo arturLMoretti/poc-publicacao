@@ -1,6 +1,7 @@
 // Métricas de uso sem cookie (ADR-008; fluxos, seção Analytics): contagens por dia e por tipo de evento, sem IP,
 // sem cookie e sem id de pessoa. O painel junta as contagens da revista para medir as metas do PRD (seção 2).
 import { z } from 'zod'
+import { objetoEstrito } from './erros.ts'
 
 export const tiposMetrica = [
   'manuscrito_submetido',
@@ -25,8 +26,8 @@ export type Origem = (typeof origens)[number]
 
 // Eventos que a página pública manda pelo script: copiar uma citação e compartilhar o endereço.
 export const eventoPublico = z.discriminatedUnion('evento', [
-  z.strictObject({ evento: z.literal('citacao_copiada'), registro: z.string().regex(/^\d{4}\.\d{5}$/), detalhe: z.enum(['abnt', 'apa']) }),
-  z.strictObject({ evento: z.literal('link_compartilhado'), registro: z.string().regex(/^\d{4}\.\d{5}$/), detalhe: z.enum(['menu', 'copiar']) }),
+  objetoEstrito({ evento: z.literal('citacao_copiada'), registro: z.string().regex(/^\d{4}\.\d{5}$/), detalhe: z.enum(['abnt', 'apa']) }),
+  objetoEstrito({ evento: z.literal('link_compartilhado'), registro: z.string().regex(/^\d{4}\.\d{5}$/), detalhe: z.enum(['menu', 'copiar']) }),
 ])
 export type EventoPublico = z.infer<typeof eventoPublico>
 
@@ -55,4 +56,4 @@ export const percentual = (parte: number, total: number) => (total === 0 ? null 
 
 // Pergunta ao autor quando o manuscrito chega a Publicado ou Recusado (PRD seção 2, meta de transparência).
 export const PERGUNTA_TRANSPARENCIA = 'Você soube em que pé estava o artigo durante o processo?'
-export const pedidoTransparencia = z.strictObject({ resposta: z.enum(['sim', 'nao']) })
+export const pedidoTransparencia = objetoEstrito({ resposta: z.enum(['sim', 'nao']) })

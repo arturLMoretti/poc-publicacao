@@ -1,5 +1,6 @@
 // Esquemas das rotas de manuscritos (RF-001, RF-002, RF-003, RF-005, RF-006; FL-001, FL-002), usados pela API e pelo app.
 import { z } from 'zod'
+import { objetoEstrito } from './erros.ts'
 import { id } from './contas.ts'
 import { licenca, sigla } from './revistas.ts'
 
@@ -32,7 +33,7 @@ export const textoOpcional = (maximo: number, erro: (tamanho: number) => string)
 
 export const titulo = z.string().trim().min(1, { error: 'Escreva o título.' }).max(300, { error: 'Use no máximo 300 caracteres no título.' })
 
-export const autorRascunho = z.object({
+export const autorRascunho = objetoEstrito({
   nome: z.string().trim().min(2, { error: 'Escreva o nome de cada autor.' }).max(120, { error: 'Nome de autor longo demais.' }),
   afiliacao: textoOpcional(200, () => 'Use no máximo 200 caracteres na afiliação.'),
   orcid: z
@@ -46,13 +47,13 @@ export const autorRascunho = z.object({
   eu: z.boolean(),
 })
 
-export const secaoRascunho = z.object({
+export const secaoRascunho = objetoEstrito({
   chave: chaveSecao,
   texto: z.string().max(MAX_SECAO, { error: `Use no máximo ${MAX_SECAO} caracteres por seção.` }),
 })
 
 // O rascunho aceita campos vazios; a lista do que falta só é cobrada no envio.
-export const rascunho = z.object({
+export const rascunho = objetoEstrito({
   titulo,
   resumo: textoOpcional(3000, () => 'Use no máximo 3000 caracteres no resumo.'),
   palavrasChave: z
@@ -71,9 +72,9 @@ export const rascunho = z.object({
     .refine((lista) => lista.filter((a) => a.eu).length <= 1, { error: 'Só uma pessoa da lista pode ser você.' }),
 })
 
-export const pedidoNovoManuscrito = z.object({ sigla, titulo })
+export const pedidoNovoManuscrito = objetoEstrito({ sigla, titulo })
 // RF-002: sem a confirmação marcada não há envio.
-export const pedidoSubmeter = z.object({
+export const pedidoSubmeter = objetoEstrito({
   cienciaDadosPublicos: z.literal(true, { error: 'Marque a confirmação do aviso de dados públicos.' }),
 })
 

@@ -20,6 +20,7 @@ import { PASTA_EXPORTACOES_PADRAO } from './conta/exportacao.ts'
 import { enviarErro, tratarErro } from './erros.ts'
 import { opcoesLog } from './log.ts'
 import { CachePaginas } from './publico/cache.ts'
+import { hashToken } from './autenticacao/tokens.ts'
 import { exigirOrigem } from './origem.ts'
 import { rotasAvisos } from './rotas/avisos.ts'
 import { rotasMetricas } from './rotas/metricas.ts'
@@ -46,14 +47,21 @@ export type OpcoesServidor = {
   senhaVazada?: VerificadorVazamento
   // Pasta dos arquivos de exportação (RF-031, AM-023), fora de qualquer pasta servida.
   pastaExportacoes?: string
+  // Nos testes, um limite geral menor para chegar ao 429 sem mandar 100 pedidos.
+  limiteGeral?: { max: number; timeWindow: number }
 }
+
+// AM-028: corpo de até 2 MB e no máximo 100 pedidos por minuto por endereço em toda a API. Login, senha atual e
+// métricas públicas têm, além deste, o limite próprio de autenticacao/limite.ts.
+export const LIMITE_CORPO = 2 * 1024 * 1024
+export const LIMITE_GERAL = { max: 100, timeWindow: 60_000 }
 
 // Só o salto imediato (o Caddy) é confiável para dizer o endereço de quem pediu; o resto do X-Forwarded-For é ignorado.
 const confiarNoCaddy = (_endereco: string, salto: number) => salto === 0
 
-export async function criarServidor({ config, banco, destinoLog, senhaVazada = senhaVazadaNoHibp, pastaExportacoes = PASTA_EXPORTACOES_PADRAO }: OpcoesServidor) {
+export async function criarServidor({ config, banco, destinoLog, senhaVazada = senhaVazadaNoHibp, pastaExportacoes = PASTA_EXPORTACOES_PADRAO, limiteGeral = LIMITE_GERAL }: OpcoesServidor) {
   const logger = destinoLog ? { ...opcoesLog(config.NIVEL_LOG), stream: destinoLog } : opcoesLog(config.NIVEL_LOG)
-  const app = Fastify({ logger, trustProxy: confiarNoCaddy }).withTypeProvider<ZodTypeProvider>()
+  const app = Fastify({ logger, trustProxy: confiarNoCaddy, bodyLimit: LIMITE_CORPO }).withTypeProvider<ZodTypeProvider>()
 
   app.setValidatorCompiler(validatorCompiler)
   app.setSerializerCompiler(serializerCompiler)
@@ -68,8 +76,8 @@ export async function criarServidor({ config, banco, destinoLog, senhaVazada = s
     transform: jsonSchemaTransform,
   })
   await app.register(cookie)
-  // O plugin fica desligado por padrão; o limite de login é o de autenticacao/limite.ts. Contagem só em memória, sem gravar IP.
-  await app.register(rateLimit, { global: false })
+  // Contagem só em memória e por hash do endereço: o IP não fica guardado nem no contador (como em limite.ts).
+  await app.register(rateLimit, { ...limiteGeral, keyGenerator: (pedido) => hashToken(pedido.ip) })
   exigirOrigem(app, config.ORIGEM_APP)
 
   const ctx: ContextoApi = {

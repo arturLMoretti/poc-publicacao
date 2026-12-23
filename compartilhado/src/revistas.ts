@@ -1,5 +1,6 @@
 // Esquemas das rotas de revistas (RF-034, FL-014), usados pela API e pelo app.
 import { z } from 'zod'
+import { objetoEstrito } from './erros.ts'
 import { email, id } from './contas.ts'
 
 export const SIGLA = /^[A-Z0-9]{2,12}$/
@@ -27,12 +28,12 @@ const textoOpcional = (maximo: number) =>
     .transform((t) => (t === '' ? null : t))
     .nullable()
 
-export const dadosRevista = z.object({
+export const dadosRevista = objetoEstrito({
   nome: z.string().trim().min(2, { error: 'Escreva o nome da revista.' }).max(200, { error: 'Use no máximo 200 caracteres.' }),
   descricao: textoOpcional(2000),
   area: textoOpcional(120),
   licencaPadrao: licenca,
-  prazos,
+  prazos: objetoEstrito(prazos.shape),
 })
 export const editores = z
   .array(id)
@@ -42,9 +43,9 @@ export const editores = z
 export const pedidoCriarRevista = dadosRevista.extend({ sigla, editores })
 export const pedidoEditarRevista = dadosRevista
 // Quem sai da lista de editores com manuscritos em andamento precisa de alguém que assuma (RF-034).
-export const pedidoEditores = z.object({
+export const pedidoEditores = objetoEstrito({
   editores,
-  substitutos: z.array(z.object({ sai: id, assume: id })).max(20).default([]),
+  substitutos: z.array(objetoEstrito({ sai: id, assume: id })).max(20).default([]),
 })
 
 export const situacaoRevista = z.enum(['ativa', 'encerrada'])
@@ -69,7 +70,7 @@ export const revista = z.object({
 
 export const papelNaRevista = z.enum(['revisor', 'autor'])
 export const membroRevista = z.object({ usuarioId: id, nome: z.string(), email: z.string(), papel: papelNaRevista, adicionadoEm: z.iso.datetime() })
-export const pedidoMembroRevista = z.object({ email, papel: papelNaRevista })
+export const pedidoMembroRevista = objetoEstrito({ email, papel: papelNaRevista })
 
 export type Revista = z.infer<typeof revista>
 export type MembroRevista = z.infer<typeof membroRevista>

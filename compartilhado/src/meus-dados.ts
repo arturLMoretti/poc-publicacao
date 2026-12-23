@@ -1,6 +1,7 @@
 // Meus dados (RF-029 a RF-032; FL-017, FL-018): o que a plataforma guarda do titular, corrigir, exportar e excluir.
 // Os esquemas valem para a API e o app. Nada aqui traz dado de outra pessoa além do nome dos coautores da própria autoria.
 import { z } from 'zod'
+import { objetoEstrito } from './erros.ts'
 import { nome, pedidoSenhaAtual } from './contas.ts'
 import { autorRascunho, etapa } from './manuscritos.ts'
 import { revistaPublica, situacaoPublicacao, sufixoRegistro } from './publicacoes.ts'
@@ -17,7 +18,7 @@ export const perfil = z.object({
 })
 
 // RF-030: o perfil se corrige a qualquer momento; a autoria de manuscrito não publicado segue o perfil.
-export const pedidoPerfil = z.object({ nome, afiliacao: autorRascunho.shape.afiliacao, orcid: autorRascunho.shape.orcid })
+export const pedidoPerfil = objetoEstrito({ nome, afiliacao: autorRascunho.shape.afiliacao, orcid: autorRascunho.shape.orcid })
 
 export const autoria = z.object({
   manuscritoId: z.uuid(),
@@ -57,7 +58,7 @@ export const meusDados = z.object({
 })
 
 // RF-030, critério 2: depois de publicada, a autoria se corrige por pedido ao editor, que publica a correção (RF-023).
-export const pedidoCorrecaoAutoria = z.object({
+export const pedidoCorrecaoAutoria = objetoEstrito({
   registro: sufixoRegistro,
   descricao: z.string().trim().min(10, { error: 'Diga o que precisa mudar na autoria.' }).max(2000, { error: 'Use no máximo 2000 caracteres.' }),
 })

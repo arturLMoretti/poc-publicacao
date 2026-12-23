@@ -140,7 +140,15 @@ const CAMPOS_TEXTO: { campo: CampoTexto; rotulo: string; maximo: number }[] = [
 const SEM_RECOMENDACAO = [{ valor: '', nome: 'Escolha depois' }, ...opcoesRecomendacao]
 
 function CamposParecer({ parecer, aoEntregar }: { parecer: MeuParecer; aoEntregar: () => Promise<void> }) {
-  const [campos, setCampos] = useState<Campos>(() => ({ ...parecer }))
+  // Só os campos do parecer vão para a API: o resto do objeto (pontos, prazo, manuscrito) seria recusado (AM-012).
+  const [campos, setCampos] = useState<Campos>(() => ({
+    resumoTrabalho: parecer.resumoTrabalho,
+    pontosMaiores: parecer.pontosMaiores,
+    pontosMenores: parecer.pontosMenores,
+    pontosFortes: parecer.pontosFortes,
+    recomendacao: parecer.recomendacao,
+    notaEditor: parecer.notaEditor,
+  }))
   const [salvoEm, setSalvoEm] = useState(parecer.salvoEm)
   const [erro, setErro] = useState<string[] | null>(null)
   async function salvar(novos = campos) {

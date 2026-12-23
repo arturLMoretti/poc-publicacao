@@ -24,18 +24,18 @@ A revisão seguiu os nove itens da fase 8 e o checklist da seção 6 de `06-segu
 |---|---|---|
 | AM-014 | faltava | O resumo das mudanças da carta ficava no navegador depois de sair. Agora, sem sessão (saiu, excluiu a conta ou a sessão venceu), o app apaga o que guardou com o prefixo `poc:`. Teste em `app/test/conta.test.tsx` |
 | AM-022 | parcial | Corrigido no item 5 |
-| AM-012 | parcial | Os esquemas de entrada descartam campo desconhecido em vez de recusar. `papel` no `PATCH /api/eu` não passa, mas a resposta é 200, não 400 como o documento pede, e falta o teste. Para decidir |
-| AM-028 | parcial | Não há o limite geral de 100 pedidos por minuto por endereço; só login, exclusão de conta e métricas públicas têm limite. O corpo fica no padrão do Fastify (1 MB), menor que os 2 MB do documento. Faltam os testes de 429 e 413. Para decidir |
+| AM-012 | resolvido | Decidido pelo responsável em 23/12/2026. Os corpos de pedido usam `objetoEstrito` (`compartilhado/src/erros.ts`), que recusa campo desconhecido com 400 e diz qual campo; `papel` no `PATCH /api/eu` dá 400 e nada muda. Testes em `api/test/meus-dados.test.ts` e `api/test/servidor.test.ts`, que também confere no OpenAPI que todo corpo da API é estrito |
+| AM-028 | resolvido | Decidido pelo responsável em 23/12/2026. `@fastify/rate-limit` ligado em toda a API com 100 pedidos por minuto por endereço (contado pelo hash do endereço, só em memória); os limites próprios de login, senha atual e métricas continuam. Corpo de até 2 MB, e acima disso 413 com o código `grande_demais`. Testes de 429 e 413 em `api/test/servidor.test.ts` |
 | AM-025 a AM-032 | fora do código | Servidor, cópias e ambientes: entram no checklist da publicação na Oracle |
 
 ## Para decidir
 
-1. **AM-012, esquemas estritos:** trocar `z.object` por `z.strictObject` nos corpos de pedido e testar `papel` no `PATCH /api/eu` com 400. Muda a resposta da API para quem manda campo a mais.
-2. **AM-028, limite geral:** ligar o `@fastify/rate-limit` com 100 pedidos por minuto por endereço e testar 429 e 413. Muda o comportamento da API em produção.
+1. ~~**AM-012, esquemas estritos**~~: decidido em 23/12/2026 (recusar com 400) e feito. Ver a tabela de controles.
+2. ~~**AM-028, limite geral**~~: decidido em 23/12/2026 (ligar) e feito. Ver a tabela de controles.
 3. **Mensagens dos fluxos:** atualizar os fluxos com os textos do app, ou ajustar o app aos fluxos. As duas telas que fazem diferente:
    - Parecer sem conexão: o fluxo guarda o rascunho no aparelho; o app não salva sem rede.
    - Decisão para o autor: o fluxo mostra "Seu manuscrito foi aceito…" e "…não foi aceito nesta revista…"; o app mostra só a etapa "Aceito" ou "Recusado" e a linha do tempo.
 
 ## Veredito
 
-Aprovar com ajustes. Os ajustes dos itens 2, 4 (AM-014), 5 e 9 estão no PR desta revisão. Os três pontos acima esperam a decisão do responsável.
+Aprovar com ajustes. Os ajustes dos itens 2, 4 (AM-014), 5 e 9 estão no PR desta revisão. AM-012 e AM-028 foram decididos em 23/12/2026 e entraram em PR próprio. O ponto das mensagens dos fluxos ainda espera a decisão do responsável.

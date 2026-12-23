@@ -108,7 +108,11 @@ describe('admin cria e muda revistas', () => {
   it('muda os dados sem mudar a sigla', async () => {
     const editor = await criarPessoa(banco)
     const { sigla } = await criarRevista([editor.id])
-    const novos = { ...dados('Nome Novo'), descricao: 'Sobre a revista.', licencaPadrao: 'CC0-1.0', prazos: { ...PRAZOS_PADRAO, parecer: 30 }, sigla: 'OUTRA' }
+    const novos = { ...dados('Nome Novo'), descricao: 'Sobre a revista.', licencaPadrao: 'CC0-1.0', prazos: { ...PRAZOS_PADRAO, parecer: 30 } }
+    // A sigla não é campo da edição: mandá-la é recusado e nada muda (AM-012; antes ela era ignorada).
+    const comSigla = await pedir(admin.cookie, 'PATCH', `/api/revistas/${sigla}`, { ...novos, sigla: 'OUTRA' })
+    expect(comSigla.statusCode).toBe(400)
+    expect(comSigla.json().campos).toEqual([{ campo: 'corpo', mensagem: 'Campo não aceito: sigla.' }])
     const r = await pedir(admin.cookie, 'PATCH', `/api/revistas/${sigla}`, novos)
     expect(r.statusCode).toBe(200)
     expect(r.json()).toMatchObject({ sigla, nome: 'Nome Novo', descricao: 'Sobre a revista.', licencaPadrao: 'CC0-1.0', prazos: { parecer: 30 } })

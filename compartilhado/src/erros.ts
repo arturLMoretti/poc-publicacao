@@ -15,6 +15,7 @@ export const codigosErro = [
   'origem_recusada',
   'tipo_nao_aceito',
   'muitas_tentativas',
+  'grande_demais',
   'erro_interno',
 ] as const
 
@@ -51,5 +52,15 @@ export const mensagensErro: Record<CodigoErro, string> = {
   origem_recusada: 'Pedido recusado.',
   tipo_nao_aceito: 'Pedido recusado.',
   muitas_tentativas: 'Muitas tentativas. Espere alguns minutos e tente de novo.',
+  // Corpo acima de 2 MB (AM-028). Não há texto nos fluxos para este caso.
+  grande_demais: 'O conteúdo enviado é grande demais.',
   erro_interno: 'Algo deu errado. Tente de novo em instantes.',
+}
+
+// Esquema de entrada que recusa campo desconhecido em vez de descartá-lo (AM-012): quem manda `papel` no
+// PATCH /api/eu recebe 400, não um 200 que ignora o campo. Vale só para o que chega; as respostas seguem z.object.
+export function objetoEstrito<Forma extends z.core.$ZodLooseShape>(forma: Forma) {
+  return z.strictObject(forma, {
+    error: (problema) => (problema.code === 'unrecognized_keys' ? `Campo não aceito: ${problema.keys.join(', ')}.` : undefined),
+  })
 }

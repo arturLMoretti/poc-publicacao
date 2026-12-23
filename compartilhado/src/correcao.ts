@@ -1,6 +1,7 @@
 // Correção e retratação de uma publicação (RF-023; FL-010), usadas pela API, pelas páginas públicas e pelo app.
 // A correção é uma versão publicada nova, com a nota do que mudou; a retratação mantém a página com aviso e motivo.
 import { z } from 'zod'
+import { objetoEstrito } from './erros.ts'
 import { autorRascunho, MAX_AUTORES, MODELO_SECOES, rascunho } from './manuscritos.ts'
 import { dataCurta } from './publicacoes.ts'
 
@@ -27,7 +28,7 @@ export const entradaCorrecao = rascunho
       .refine((lista) => lista.filter((a) => a.correspondente).length <= 1, { error: 'Só um autor pode ser o correspondente.' }),
   })
 
-export const entradaRetratacao = z.object({ motivo: textoObrigatorio('Escreva o motivo da retratação.', 'no motivo') })
+export const entradaRetratacao = objetoEstrito({ motivo: textoObrigatorio('Escreva o motivo da retratação.', 'no motivo') })
 
 export type EntradaCorrecao = z.infer<typeof entradaCorrecao>
 

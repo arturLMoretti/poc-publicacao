@@ -1,6 +1,7 @@
 // Avisos do sino (RF-017; FL-002, FL-007, FL-011): o que pede ação de alguém e os lembretes de prazo.
 import { z } from 'zod'
 import { id } from './contas.ts'
+import { objetoEstrito } from './erros.ts'
 
 export const MAX_AVISOS = 50
 
@@ -22,8 +23,8 @@ export const contagemAvisos = listaAvisos.pick({ naoLidos: true })
 
 // Marca como lidos os avisos da lista ou, com todos, os que a pessoa ainda não leu.
 export const marcarLidos = z.union([
-  z.object({ ids: z.array(id).min(1).max(MAX_AVISOS) }).strict(),
-  z.object({ todos: z.literal(true) }).strict(),
+  objetoEstrito({ ids: z.array(id).min(1).max(MAX_AVISOS) }),
+  objetoEstrito({ todos: z.literal(true) }),
 ])
 
 // Texto dos lembretes 2 dias antes do prazo (FL-002 e FL-012). Se a rotina perdeu um dia, o lembrete sai na véspera.
