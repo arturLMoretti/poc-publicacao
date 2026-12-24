@@ -43,6 +43,7 @@ Status possíveis: pendente · em PR · no main.
 | AM-011 | Editor que submete não tria o próprio manuscrito; outro editor tria | `api/test/revisao.test.ts` | #5 | no main |
 | AM-019 | Tabela de transições de etapa, com um teste por transição proibida; parecer entregue travado no banco | `api/test/revisao.test.ts` | #5 | no main |
 | Decisão C | Comando do primeiro admin (convite de uso único por 7 dias) | `api/test/primeiro-admin.test.ts` | #2 | no main |
+| FL-001 (sem conexão) | Rascunho do novo manuscrito guardado no aparelho nos passos 2 e 3 quando falta conexão ou a API não responde, e mandado à API quando a conexão volta; Enviar desabilitado sem conexão; chave com o id de quem escreve e o prefixo `poc:`, apagada quando a sessão acaba (AM-014) | `app/test/rascunho-manuscrito.test.tsx` | PR deste ajuste | em PR |
 
 ## Requisitos do PRD
 
