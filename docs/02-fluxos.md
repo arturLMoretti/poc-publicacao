@@ -2,9 +2,9 @@
 
 11/12/2026 · Artur Lemes Moretti
 
-Cópia do Claude Doc https://claude.ai/artifact/CG9bMaUjudpKCPQWe3tCm4, que é a versão principal. Copiada em 12/12/2026.
+Cópia do Claude Doc https://claude.ai/artifact/CG9bMaUjudpKCPQWe3tCm4, que é a versão principal. Copiada em 24/12/2026.
 
-Versão 1.0 da fase 2, aprovada por Artur em 11/12/2026 (Gate 2). São 18 fluxos (FL-001 a FL-018) que cobrem os 34 requisitos do PRD 0.2, organizados por perfil: autor, editor, revisor, admin, leitor público e conta. Os fluxos partem das telas que o app rede-social-eq já tem (Novo artigo, Atividade, Gestão, Jornal) e servem de base para o TRD (fase 3).
+Versão 1.1 da fase 2, de 24/12/2026. A 1.0 foi aprovada por Artur em 11/12/2026 (Gate 2); a 1.1 alinha 14 textos com o app depois da revisão do código e acrescenta as mensagens de erro de pedido recusado. São 18 fluxos (FL-001 a FL-018) que cobrem os 34 requisitos do PRD 0.2, organizados por perfil: autor, editor, revisor, admin, leitor público e conta. Os fluxos partem das telas que o app rede-social-eq já tem (Novo artigo, Atividade, Gestão, Jornal) e servem de base para o TRD (fase 3).
 
 ## Mapa
 
@@ -45,10 +45,13 @@ Cada fluxo lista só o que foge deste padrão.
 | --- | --- | --- |
 | Carregando | Esqueleto da tela, como o Jornal já faz; botão de ação desabilitado enquanto envia | Botão: "Enviando…" |
 | Sem conexão | Faixa no topo. Rascunhos continuam salvos no aparelho; ações que mudam a etapa (submeter, entregar parecer, decidir, publicar) ficam desabilitadas | "Sem conexão com a internet. Seu rascunho está guardado e as ações voltam quando a conexão voltar." |
-| Sem permissão ou inexistente | A mesma tela para os dois casos, para não revelar que um manuscrito existe | "Você não tem acesso a esta página." Botão "Voltar ao Jornal" |
+| Sem permissão ou inexistente | A mesma tela para os dois casos, para não revelar que um manuscrito existe | "Você não tem acesso a esta página." Botão "Voltar ao início" |
 | Sessão encerrada | Tela interna leva a /entrar e volta ao endereço depois do login | "Entre para continuar." |
 | Erro inesperado | Mensagem com nova tentativa; o erro vai para o relatório que o app já envia | "Algo deu errado. Tente de novo em instantes." Botão "Tentar de novo" |
 | Prazo vencido | Selo vermelho na etapa, com texto, não só cor (RNF-008) | "Atrasado há N dias" |
+| Campo a mais no pedido | A API recusa campo que o pedido não aceita (erro 400, AM-012); o texto vai junto do campo | "Campo não aceito: {campos}." |
+| Pedido grande demais | Corpo acima de 2 MB é recusado (erro 413, AM-028) | "O conteúdo enviado é grande demais." |
+| Muitos pedidos | Mais de 100 pedidos por minuto do mesmo endereço (erro 429, AM-028); usa o texto das tentativas de login | "Muitas tentativas. Espere alguns minutos e tente de novo." |
 
 Nos diagramas, retângulo é tela ou ação, losango é condição e o texto depois de "Erro:" é a mensagem mostrada.
 
@@ -307,10 +310,10 @@ flowchart TD
 | Situação | Texto |
 | --- | --- |
 | Painel vazio | "Nenhum manuscrito na revista {nome} ainda." |
-| Dias parados | "Parado há {N} dias · prazo de triagem: 7 dias" |
-| Editor é autor | "Você é autor deste manuscrito. A triagem fica com outro editor da revista." |
+| Dias parados | "Parado há {N} dias"; no dia em que chegou à etapa, "Nesta etapa desde hoje". O atraso aparece no selo |
+| Editor é autor | Na linha do manuscrito no painel: "· você é autor, outro editor cuida deste" |
 | Recusa sem motivo | "Escreva o motivo da recusa. O autor vai ler esse texto." |
-| Confirmar recusa | "Recusar '{título}' na triagem? O autor recebe o motivo e o manuscrito sai do fluxo." |
+| Confirmar recusa | "O autor lê o motivo. A recusa não pode ser desfeita." Botão "Confirmar a recusa" |
 
 ### FL-007 · Convidar revisores
 
@@ -342,19 +345,19 @@ O autor nunca vê quem foi convidado; vê só "Revisor 1", "Revisor 2" e "um con
 
 | Tela | Carregando | Vazio | Erro | Sem conexão | Sem permissão |
 | --- | --- | --- | --- | --- | --- |
-| Convidar revisores | Esqueleto da lista de membros | Nenhum membro encontrado | Autor ou já convidado | Enviar desabilitado | Só editores da revista |
+| Convidar revisores | Esqueleto da lista de membros | Nenhum revisor da revista com esse nome | Autor ou já convidado | Enviar desabilitado | Só editores da revista |
 | Lista de convites | Esqueleto | "Nenhum revisor convidado ainda." | Padrão | Última lista guardada | Padrão |
 
 **Mensagens ao usuário**
 
 | Situação | Texto |
 | --- | --- |
-| Busca vazia | "Nenhum membro encontrado com esse nome." |
+| Busca vazia | "Nenhum revisor da revista com esse nome." |
 | Autor escolhido | "Autores do manuscrito não podem revisá-lo." |
 | Já convidado | "{Nome} já foi convidado nesta rodada." |
-| Possível conflito | "{Nome} está no grupo {grupo} com um dos autores. Pode haver conflito de interesses." |
+| Possível conflito | Alerta ao lado do nome: "Mesma afiliação de um autor", "Já assinou um trabalho com um autor" ou "Mesma afiliação e coautoria anterior com um autor" |
 | Convite enviado | "Convite enviado a {nome}. Prazo para aceitar: {data}." |
-| Convite recusado | "{Nome} recusou o convite. Motivo: {motivo}." |
+| Convite recusado | Aviso no sino: "{Nome} recusou o convite para revisar '{título}'. Motivo: {motivo}". Na lista de convites: "Motivo da recusa: {motivo}" |
 | Cancelar convite | "Cancelar o convite de {nome}? Se houver rascunho de parecer, ele é descartado." |
 
 ### FL-008 · Decidir a rodada
@@ -396,6 +399,7 @@ Na rodada 2 em diante, a tela mostra a comparação entre versões e a marca de 
 | Mensagem vazia | "Escreva a mensagem ao autor." |
 | Confirmar | "Enviar a decisão '{decisão}' ao autor? Os pareceres são liberados sem os nomes dos revisores." |
 | Nota confidencial | "Nota confidencial ao editor (o autor não vê)" |
+| Decisão enviada | "Decisão enviada. O autor já pode ler a decisão e os pareceres." |
 
 ### FL-009 · Publicar e emitir o registro
 
@@ -559,8 +563,8 @@ O roteiro por seção é Could no PRD: sem roteiro configurado, a coluna lateral
 | Salvo sem conexão | "Salvo neste aparelho. Enviamos quando a conexão voltar." |
 | Sem recomendação | "Escolha uma recomendação para entregar o parecer." |
 | Nota confidencial | "Nota confidencial ao editor (o autor não vê)" |
-| Confirmar | "Entregar o parecer? Depois de entregue ele não pode ser alterado." |
-| Entregue | "Parecer entregue. O editor foi avisado." |
+| Confirmar | "Depois de entregue, o parecer não muda. O editor recebe agora." Botão "Confirmar a entrega" |
+| Entregue | "Parecer entregue em {data}. Ele não pode mais ser alterado." |
 | Lembrete | "Faltam 2 dias para entregar o parecer de '{título}'." |
 | Falha | "Não conseguimos entregar. Seu rascunho está guardado; tente de novo." |
 
@@ -730,8 +734,8 @@ flowchart TD
 
 | Situação | Texto |
 | --- | --- |
-| Sem publicações | "Esta revista ainda não publicou artigos." |
-| Não encontrada | "Não encontramos esta revista." |
+| Sem publicações | "Ainda não há publicações nesta revista." |
+| Não encontrada | "Não encontramos esta revista ou esta página da lista. Confira o endereço." |
 | Encerrada | "Revista encerrada em {data}. As publicações continuam disponíveis." |
 
 ## Meus dados e conta
@@ -810,10 +814,10 @@ Se a pessoa era editora com manuscritos em andamento, a exclusão segue e o admi
 | --- | --- |
 | Explicação | "Ao excluir a conta, apagamos seu perfil, seus rascunhos e os manuscritos não publicados. Pareceres que você entregou ficam como 'Revisor removido', sem seu nome. Artigos já publicados continuam no ar com seu nome." |
 | Tem publicações | "Você é autor de {N} publicações. Elas continuam publicadas depois da exclusão. Para tirá-las do ar, peça a retirada antes de excluir." |
-| Confirmar | "Excluir sua conta? Esta ação não pode ser desfeita." |
+| Confirmar | Caixa "Entendo que a exclusão não pode ser desfeita.", marcada junto com a senha |
 | Senha incorreta | "Senha incorreta." |
 | Falha | "Não conseguimos excluir a conta. Nada foi apagado; tente de novo." |
-| Aviso ao editor | "Um manuscrito da revista {nome} foi removido porque o autor excluiu a conta." |
+| Aviso ao editor | "Um manuscrito em avaliação foi apagado porque o autor excluiu a conta." |
 
 ## Analytics
 
