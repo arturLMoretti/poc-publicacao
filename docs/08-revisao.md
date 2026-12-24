@@ -15,7 +15,7 @@ A revisão seguiu os nove itens da fase 8 e o checklist da seção 6 de `06-segu
 | 5 | Dados pessoais ou segredos em log, código ou testes | ajuste feito | `api/src/index.ts`, `rotas/publicas.ts` e `rotas/meus-dados.ts` gravavam o erro inteiro no log (`{ err }`), com mensagem, pilha e o detalhe do PostgreSQL, que pode trazer e-mail ou texto | `resumoDoErro()` em `api/src/erros.ts`: só código e nome, como o tratamento único já fazia; gitleaks limpo; testes só com dados fictícios |
 | 6 | Dependências e licenças | ok | 94 pacotes de produção na lista permitida; `npm audit --omit=dev` sem falhas; Semgrep só no CI, com a exceção anotada no CLAUDE.md | nenhuma |
 | 7 | Trecho que parece copiado | ok | nenhum cabeçalho de licença, comentário de outro projeto ou estilo destoante; os `eslint-disable` têm motivo na mesma linha | nenhuma |
-| 8 | Mensagens iguais às do fluxo | decidido em 24/12/2026 | Na conferência de 24/12, 24 textos das tabelas de mensagens e dos estados comuns diferiam, mais os três erros novos de AM-012 e AM-028 | caso a caso: 10 ajustes no app e 14 textos atualizados nos fluxos 1.1 (PR desta decisão) |
+| 8 | Mensagens iguais às do fluxo | decidido em 24/12/2026 | Na conferência de 24/12, 24 textos das tabelas de mensagens e dos estados comuns diferiam, mais os três erros novos de AM-012 e AM-028 | caso a caso: 10 ajustes no app e 14 textos atualizados nos fluxos 1.1 (PR #21, no main) |
 | 9 | Docs atualizados | ajuste feito | três trechos falavam em repositório privado; STATUS dizia que o CI estava em PR | `06-seguranca.md`, `07-plano-implementacao.md`, `STATUS.md` e `rastreabilidade.md` |
 
 ## Controles (item 4)
@@ -36,4 +36,4 @@ A revisão seguiu os nove itens da fase 8 e o checklist da seção 6 de `06-segu
 
 ## Veredito
 
-Aprovar com ajustes. Os ajustes dos itens 2, 4 (AM-014), 5 e 9 estão no PR desta revisão. AM-012 e AM-028 foram decididos em 23/12/2026 e estão no main desde o PR #18. O ponto das mensagens dos fluxos foi decidido em 24/12/2026 e está no PR dessa decisão.
+Aprovar com ajustes. Os ajustes dos itens 2, 4 (AM-014), 5 e 9 estão no PR desta revisão. AM-012 e AM-028 foram decididos em 23/12/2026 e estão no main desde o PR #18. O ponto das mensagens dos fluxos foi decidido em 24/12/2026 e está no main desde o PR #21.
