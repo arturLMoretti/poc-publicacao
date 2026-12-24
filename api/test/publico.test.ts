@@ -110,7 +110,7 @@ describe('página do registro', () => {
 })
 
 describe('página da revista e sitemap', () => {
-  const revista = { sigla: 'RFT', nome: 'Revista Fictícia', descricao: 'Primeira linha.\nSegunda linha.', situacao: 'ativa' }
+  const revista = { sigla: 'RFT', nome: 'Revista Fictícia', descricao: 'Primeira linha.\nSegunda linha.', situacao: 'ativa', encerrada_em: null }
 
   it('mostra a descrição em parágrafos e "Carregar mais" quando há próxima página', () => {
     const pagina = paginaDaRevista(revista, { itens: [base], proxima: 2 }, 'https://app.teste')
@@ -119,6 +119,13 @@ describe('página da revista e sitemap', () => {
     expect(pagina).toContain('REQ/2026.00042 · 13 de dezembro de 2026')
     expect(pagina).toContain('<a href="/revista/RFT?pagina=2">Carregar mais</a>')
     expect(pagina).not.toContain('Ainda não há publicações')
+    expect(pagina).not.toContain('Revista encerrada')
+  })
+
+  it('revista encerrada mostra a data do encerramento (FL-016)', () => {
+    const encerrada = { ...revista, situacao: 'encerrada', encerrada_em: new Date('2026-12-22T15:00:00Z') }
+    const pagina = paginaDaRevista(encerrada, { itens: [base], proxima: null }, 'https://app.teste')
+    expect(pagina).toContain('Revista encerrada em 22 de dezembro de 2026. As publicações continuam disponíveis.')
   })
 
   it('o sitemap lista registros e revistas com a data da última mudança', () => {

@@ -1,9 +1,17 @@
 // Textos da revisão: nomes de recomendação, tipo de ponto, seção e alerta de conflito, e há quantos dias algo está parado.
 import { MODELO_SECOES } from '@poc/compartilhado/manuscritos.ts'
-import { ROTULO_RECOMENDACAO, type Candidato, type Recomendacao, type TipoPonto } from '@poc/compartilhado/revisao.ts'
+import { ROTULO_RECOMENDACAO, type Candidato, type ConviteEditor, type Recomendacao, type TipoPonto } from '@poc/compartilhado/revisao.ts'
+import { dataCurta } from '@/gestao/lista'
 
 export const rotuloRecomendacao = (r: Recomendacao | null) => (r ? (ROTULO_RECOMENDACAO.get(r) ?? r) : 'Sem recomendação')
 export const opcoesRecomendacao = [...ROTULO_RECOMENDACAO].map(([valor, nome]) => ({ valor, nome }))
+
+// Frase ao autor quando a decisão encerra a avaliação (FL-003). Revisão menor ou maior tem a linha do reenvio.
+const FRASES_DA_DECISAO = new Map<Recomendacao, string>([
+  ['aceitar', 'Seu manuscrito foi aceito. O editor vai publicá-lo e emitir o registro.'],
+  ['recusar', 'Seu manuscrito não foi aceito nesta revista. Veja a mensagem do editor e os pareceres.'],
+])
+export const fraseDaDecisao = (r: Recomendacao | null) => (r ? (FRASES_DA_DECISAO.get(r) ?? null) : null)
 
 const TIPOS = new Map<TipoPonto, string>([
   ['maior', 'Ponto maior'],
@@ -34,3 +42,10 @@ export const textoParado = (desde: string, agora = Date.now()) => {
 }
 
 export const horaCurta = (iso: string) => new Date(iso).toLocaleTimeString('pt-BR', { timeZone: 'America/Sao_Paulo', hour: '2-digit', minute: '2-digit' })
+
+// "Convite enviado a {nome}. Prazo para aceitar: {data}." (FL-007), a partir do convite pendente que acabou de nascer.
+export function textoConviteEnviado(convites: ConviteEditor[], revisorId: string) {
+  const c = convites.find((x) => x.revisor.id === revisorId && x.situacao === 'pendente')
+  if (!c) return 'Convite enviado.'
+  return c.prazoAceiteEm ? `Convite enviado a ${c.revisor.nome}. Prazo para aceitar: ${dataCurta(c.prazoAceiteEm)}.` : `Convite enviado a ${c.revisor.nome}.`
+}

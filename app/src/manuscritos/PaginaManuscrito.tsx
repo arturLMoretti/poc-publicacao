@@ -4,29 +4,26 @@
 // duas versões ou mais, todos comparam as versões e leem as cartas de resposta (RF-004, RF-027). Depois de publicado,
 // o editor corrige ou retrata, autor e editor abrem a retirada e o autor gera o cartão de divulgação (RF-023, RF-025,
 // RF-033).
-import { Link, useLocation, useParams } from 'react-router'
+import { Link, useParams } from 'react-router'
 import { manuscrito as esquemaManuscrito, type Manuscrito } from '@poc/compartilhado/manuscritos.ts'
 import { caminhoDoRegistro, codigoDe } from '@poc/compartilhado/publicacoes.ts'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { EstadoDaLista, useLista } from '@/gestao/lista'
 import { PerguntaTransparencia } from '@/metricas/PerguntaTransparencia'
 import { AcoesEditor } from '@/revisao/AcoesEditor'
+import { AvisoDaNavegacao, useAvisoDaNavegacao } from '@/estados'
 import { Pareceres } from '@/revisao/Pareceres'
 import { caminhoDoManuscrito, SeloAtraso } from './MeusManuscritos'
 import { dataDia, linhaDaEtapa, rotuloEvento, rotuloPapel } from './textos'
 
-function avisoDaNavegacao(estado: unknown): string | null {
-  return typeof estado === 'object' && estado !== null && 'aviso' in estado && typeof estado.aviso === 'string' ? estado.aviso : null
-}
-
 export function PaginaManuscrito() {
   const { id = '' } = useParams()
-  const aviso = avisoDaNavegacao(useLocation().state)
+  const aviso = useAvisoDaNavegacao()
   const { itens: m, erro, carregar } = useLista(esquemaManuscrito, `/api/manuscritos/${encodeURIComponent(id)}`)
   if (!m) return <EstadoDaLista erro={erro} carregando />
   return (
     <section aria-labelledby="titulo-manuscrito" className="space-y-4">
-      {aviso && <p role="status" className="rounded-lg border border-border p-3">{aviso}</p>}
+      <AvisoDaNavegacao aviso={aviso} />
       <div className="space-y-1">
         <h1 id="titulo-manuscrito" className="text-xl font-semibold">{m.titulo}</h1>
         <p className="text-muted-foreground">{m.revista.nome}</p>
@@ -117,7 +114,7 @@ function Abas({ m }: { m: Manuscrito }) {
       </TabsContent>
       {m.meuPapel !== 'revisor' && (
         <TabsContent value="pareceres">
-          <Pareceres id={m.id} />
+          <Pareceres id={m.id} autor={m.meuPapel === 'autor'} />
         </TabsContent>
       )}
     </Tabs>

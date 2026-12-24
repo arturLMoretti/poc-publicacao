@@ -1,5 +1,6 @@
 // Responder ao convite de revisão (RF-009; FL-007): antes de aceitar, a pessoa vê título, resumo e prazos; para
-// aceitar, declara se tem conflito de interesses; para recusar, diz o motivo, que só o editor lê.
+// aceitar, declara se tem ou não conflito de interesses (escolha explícita, sem opção marcada de antemão); para
+// recusar, diz o motivo, que só o editor lê.
 import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
 import { meuConvite, type MeuConvite } from '@poc/compartilhado/revisao.ts'
@@ -37,7 +38,7 @@ export function ResponderConvite() {
 
 function Responder({ convite: c }: { convite: MeuConvite }) {
   const navegar = useNavigate()
-  const [conflito, setConflito] = useState(false)
+  const [conflito, setConflito] = useState<boolean | null>(null)
   const [recusar, setRecusar] = useState(false)
   return (
     <div className="space-y-4">
@@ -46,14 +47,22 @@ function Responder({ convite: c }: { convite: MeuConvite }) {
         botao="Aceitar o convite"
         aoEnviar={async (dados) => {
           const descricao = texto(dados, 'descricaoConflito')
-          await pedir(meuConvite, 'POST', `/api/revisoes/${c.id}/resposta`, { aceitar: true, temConflito: conflito, ...(conflito ? { descricaoConflito: descricao } : {}) })
-          await navegar(`/m/${c.manuscrito.id}/parecer`)
+          // Sem escolha, temConflito não vai e a API devolve "Declare se você tem conflito de interesses."
+          const aceito = await pedir(meuConvite, 'POST', `/api/revisoes/${c.id}/resposta`, { aceitar: true, temConflito: conflito ?? undefined, ...(conflito ? { descricaoConflito: descricao } : {}) })
+          await navegar(`/m/${c.manuscrito.id}/parecer`, { state: { aviso: textoConviteAceito(aceito.prazoParecerEm) } })
         }}
       >
-        <label className="flex items-start gap-2">
-          <input type="checkbox" checked={conflito} onChange={(e) => setConflito(e.target.checked)} className="mt-1" />
-          <span>Tenho conflito de interesses com este trabalho ou com os autores.</span>
-        </label>
+        <fieldset className="space-y-2">
+          <legend className="text-sm">Declare se você tem conflito de interesses com os autores ou o tema. O editor vê essa declaração.</legend>
+          <label className="flex items-start gap-2">
+            <input type="radio" name="declaracao" checked={conflito === false} onChange={() => setConflito(false)} className="mt-1" />
+            <span>Não tenho conflito de interesses</span>
+          </label>
+          <label className="flex items-start gap-2">
+            <input type="radio" name="declaracao" checked={conflito === true} onChange={() => setConflito(true)} className="mt-1" />
+            <span>Tenho conflito de interesses (descreva)</span>
+          </label>
+        </fieldset>
         {conflito && <CampoLongo label="Descreva o conflito" name="descricaoConflito" maxLength={1000} />}
       </Formulario>
       {recusar ? (
@@ -72,3 +81,6 @@ function Responder({ convite: c }: { convite: MeuConvite }) {
     </div>
   )
 }
+
+// "Convite aceito. O prazo do parecer é {data}." (FL-011)
+export const textoConviteAceito = (prazo: string | null) => (prazo ? `Convite aceito. O prazo do parecer é ${dataCurta(prazo)}.` : 'Convite aceito.')

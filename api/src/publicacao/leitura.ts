@@ -60,7 +60,7 @@ async function pagina(consulta: ReturnType<typeof consultaPublicacoes>, numero: 
 export const listarPublicacoes = (banco: Banco, numero: number) => pagina(consultaPublicacoes(banco), numero)
 
 export async function lerRevistaPublica(banco: Banco, sigla: string) {
-  return banco.selectFrom('revistas').select(['id', 'sigla', 'nome', 'descricao', 'situacao']).where('sigla', '=', sigla).executeTakeFirst()
+  return banco.selectFrom('revistas').select(['id', 'sigla', 'nome', 'descricao', 'situacao', 'encerrada_em']).where('sigla', '=', sigla).executeTakeFirst()
 }
 
 export const listarDaRevista = (banco: Banco, revistaId: string, numero: number) => pagina(consultaPublicacoes(banco).where('p.revista_id', '=', revistaId), numero)

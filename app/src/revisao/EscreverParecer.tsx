@@ -1,28 +1,33 @@
 // Parecer do revisor (RF-010, RF-011; FL-008): o texto da versão em revisão ao lado do formulário. Selecionar um
 // trecho preenche o ponto com a seção e o trecho. Quando a revista tem roteiro (RF-026; FL-012), o que verificar
-// em cada seção aparece ao lado dela. O rascunho é guardado ao sair de cada campo; entregar pede
-// confirmação, porque depois disso o parecer não muda.
+// em cada seção aparece ao lado dela. O rascunho é guardado ao sair de cada campo, ou neste aparelho quando falta
+// conexão (rascunhoParecer.ts); entregar pede confirmação, porque depois disso o parecer não muda.
 import { useState } from 'react'
 import { Link, useParams } from 'react-router'
 import { versao as esquemaVersao, type Versao } from '@poc/compartilhado/manuscritos.ts'
 import { meuParecerConferido as meuParecer, type MeuParecerConferido as MeuParecer } from '@poc/compartilhado/carta.ts'
 import { ponto as esquemaPonto, type OrientacaoSecao, type Recomendacao } from '@poc/compartilhado/revisao.ts'
-import { mensagemDeErro, pedir } from '@/api'
+import { pedir } from '@/api'
 import { Button } from '@/components/ui/button'
 import { ErroForm, Formulario, texto } from '@/conta/Formulario'
 import { semCorpo } from '@/conta/sessao'
 import { dataCurta, EstadoDaLista, useLista } from '@/gestao/lista'
 import { CampoLongo, Escolha } from '@/revistas/campos'
 import { Conferir } from '@/carta/Conferir'
+import { AvisoDaNavegacao, useAvisoDaNavegacao } from '@/estados'
+import { Confirmacao } from './Confirmacao'
 import { ListaPontos, ParecerLido } from './ParecerLido'
+import { esquecerParecer, useRascunhoParecer, type Campos } from './rascunhoParecer'
 import { horaCurta, opcoesRecomendacao, opcoesSecao, opcoesTipo } from './textos'
 
 export function EscreverParecer() {
   const { id = '' } = useParams()
+  const aviso = useAvisoDaNavegacao()
   const { itens: p, erro, carregar } = useLista(meuParecer, `/api/manuscritos/${encodeURIComponent(id)}/parecer`)
   if (!p) return <EstadoDaLista erro={erro} carregando />
   return (
     <section aria-labelledby="titulo-parecer" className="space-y-4">
+      <AvisoDaNavegacao aviso={aviso} />
       <Link to={`/m/${id}`} className="text-sm underline">Voltar ao manuscrito</Link>
       <h1 id="titulo-parecer" className="text-xl font-semibold">Parecer · {p.manuscrito.titulo}</h1>
       <p className="text-sm text-muted-foreground">
@@ -126,7 +131,6 @@ function TirarPonto({ id, numero, rotulo, aoTirar }: { id: string; numero: numbe
   )
 }
 
-type Campos = Pick<MeuParecer, 'resumoTrabalho' | 'pontosMaiores' | 'pontosMenores' | 'pontosFortes' | 'recomendacao' | 'notaEditor'>
 type CampoTexto = Exclude<keyof Campos, 'recomendacao'>
 
 const CAMPOS_TEXTO: { campo: CampoTexto; rotulo: string; maximo: number }[] = [
@@ -134,39 +138,20 @@ const CAMPOS_TEXTO: { campo: CampoTexto; rotulo: string; maximo: number }[] = [
   { campo: 'pontosMaiores', rotulo: 'Pontos maiores', maximo: 10000 },
   { campo: 'pontosMenores', rotulo: 'Pontos menores', maximo: 10000 },
   { campo: 'pontosFortes', rotulo: 'Pontos fortes', maximo: 5000 },
-  { campo: 'notaEditor', rotulo: 'Nota confidencial ao editor (o autor não lê)', maximo: 5000 },
+  { campo: 'notaEditor', rotulo: 'Nota confidencial ao editor (o autor não vê)', maximo: 5000 },
 ]
 
 const SEM_RECOMENDACAO = [{ valor: '', nome: 'Escolha depois' }, ...opcoesRecomendacao]
 
 function CamposParecer({ parecer, aoEntregar }: { parecer: MeuParecer; aoEntregar: () => Promise<void> }) {
-  // Só os campos do parecer vão para a API: o resto do objeto (pontos, prazo, manuscrito) seria recusado (AM-012).
-  const [campos, setCampos] = useState<Campos>(() => ({
-    resumoTrabalho: parecer.resumoTrabalho,
-    pontosMaiores: parecer.pontosMaiores,
-    pontosMenores: parecer.pontosMenores,
-    pontosFortes: parecer.pontosFortes,
-    recomendacao: parecer.recomendacao,
-    notaEditor: parecer.notaEditor,
-  }))
-  const [salvoEm, setSalvoEm] = useState(parecer.salvoEm)
-  const [erro, setErro] = useState<string[] | null>(null)
-  async function salvar(novos = campos) {
-    setErro(null)
-    try {
-      setSalvoEm((await pedir(meuParecer, 'PUT', `/api/manuscritos/${parecer.manuscrito.id}/parecer`, novos)).salvoEm)
-    } catch (e) {
-      setErro(mensagemDeErro(e))
-      throw e
-    }
-  }
+  const { campos, setCampos, salvar, salvoEm, noAparelho, erro, conectado } = useRascunhoParecer(parecer)
   const mudar = (campo: keyof Campos, valor: string) => setCampos({ ...campos, [campo]: valor || null })
   return (
     <section aria-labelledby="titulo-campos" className="space-y-3">
       <h2 id="titulo-campos" className="font-medium">Parecer</h2>
       {CAMPOS_TEXTO.map(({ campo, rotulo, maximo }) => (
         // eslint-disable-next-line security/detect-object-injection -- campo vem da lista fixa CAMPOS_TEXTO
-        <CampoLongo key={campo} label={rotulo} rows={4} maxLength={maximo} value={campos[campo] ?? ''} onChange={(e) => mudar(campo, e.target.value)} onBlur={() => void salvar().catch(() => undefined)} />
+        <CampoLongo key={campo} label={rotulo} rows={4} maxLength={maximo} value={campos[campo] ?? ''} onChange={(e) => mudar(campo, e.target.value)} onBlur={() => void salvar(campos).catch(() => undefined)} />
       ))}
       <Escolha
         label="Recomendação"
@@ -179,29 +164,41 @@ function CamposParecer({ parecer, aoEntregar }: { parecer: MeuParecer; aoEntrega
           void salvar(novos).catch(() => undefined)
         }}
       />
-      {salvoEm && <p role="status" className="text-sm text-muted-foreground">Salvo às {horaCurta(salvoEm)}</p>}
+      <LinhaSalvo noAparelho={noAparelho} salvoEm={salvoEm} />
       {erro && <ErroForm mensagens={erro} />}
-      <Entregar id={parecer.manuscrito.id} antes={salvar} depois={aoEntregar} />
+      <Entregar id={parecer.manuscrito.id} conectado={conectado} antes={() => salvar(campos)} depois={aoEntregar} />
     </section>
   )
 }
 
-function Entregar({ id, antes, depois }: { id: string; antes: () => Promise<void>; depois: () => Promise<void> }) {
+function LinhaSalvo({ noAparelho, salvoEm }: { noAparelho: boolean; salvoEm: string | null }) {
+  if (noAparelho) return <p role="status" className="text-sm text-muted-foreground">Salvo neste aparelho. Enviamos quando a conexão voltar.</p>
+  return salvoEm ? <p role="status" className="text-sm text-muted-foreground">Salvo às {horaCurta(salvoEm)}</p> : null
+}
+
+interface PropsEntregar {
+  id: string
+  conectado: boolean
+  antes: () => Promise<void>
+  depois: () => Promise<void>
+}
+
+// Entregar muda a etapa, por isso fica desabilitado sem conexão (estados comuns dos fluxos).
+function Entregar({ id, conectado, antes, depois }: PropsEntregar) {
   const [confirmar, setConfirmar] = useState(false)
-  if (!confirmar) return <Button onClick={() => setConfirmar(true)}>Entregar o parecer</Button>
+  if (!confirmar) return <Button disabled={!conectado} onClick={() => setConfirmar(true)}>Entregar o parecer</Button>
   return (
-    <div className="space-y-2 rounded-lg border border-border p-3">
-      <p>Depois de entregue, o parecer não muda. O editor recebe agora.</p>
-      <Formulario
-        botao="Confirmar a entrega"
-        aoEnviar={async () => {
-          await antes()
-          await pedir(meuParecer, 'POST', `/api/manuscritos/${id}/parecer/entregar`)
-          await depois()
-        }}
-      >
-        {null}
-      </Formulario>
-    </div>
+    <Confirmacao
+      pergunta="Depois de entregue, o parecer não muda. O editor recebe agora."
+      botao="Confirmar a entrega"
+      falha="Não conseguimos entregar. Seu rascunho está guardado; tente de novo."
+      aoConfirmar={async () => {
+        await antes()
+        await pedir(meuParecer, 'POST', `/api/manuscritos/${id}/parecer/entregar`)
+        esquecerParecer(id)
+        await depois()
+      }}
+      aoVoltar={() => setConfirmar(false)}
+    />
   )
 }
