@@ -11,7 +11,8 @@ import { Button, buttonVariants } from '@/components/ui/button'
 import { Campo, ErroForm, Formulario, texto } from '@/conta/Formulario'
 import { dataCurta, EstadoDaLista, useLista } from '@/gestao/lista'
 import { CampoLongo } from '@/revistas/campos'
-import { rotuloAlerta } from './textos'
+import { Confirmacao } from './Confirmacao'
+import { rotuloAlerta, textoConviteEnviado } from './textos'
 
 const ETAPAS_DE_CONVITE = ['triagem', 'em_revisao', 'decisao_editor']
 
@@ -86,16 +87,12 @@ function linhaConvite(c: ConviteEditor) {
 }
 
 function ItemConvite({ convite: c, aoCancelar }: { convite: ConviteEditor; aoCancelar: () => Promise<void> }) {
-  const [erro, setErro] = useState<string[] | null>(null)
+  const [confirmar, setConfirmar] = useState(false)
   const emAberto = c.situacao === 'pendente' || (c.situacao === 'aceito' && !c.parecer)
   async function cancelar() {
-    setErro(null)
-    try {
-      await pedir(revisaoEditor, 'DELETE', `/api/revisoes/${c.id}`)
-      await aoCancelar()
-    } catch (e) {
-      setErro(mensagemDeErro(e))
-    }
+    await pedir(revisaoEditor, 'DELETE', `/api/revisoes/${c.id}`)
+    setConfirmar(false)
+    await aoCancelar()
   }
   const partes = [c.numeroRevisor ? `Revisor ${c.numeroRevisor}` : null, SITUACOES.get(c.situacao), linhaConvite(c), rotuloAlerta(c.alerta)]
   return (
@@ -105,11 +102,18 @@ function ItemConvite({ convite: c, aoCancelar }: { convite: ConviteEditor; aoCan
           <p className="truncate">{c.revisor.nome}</p>
           <p className="text-sm text-muted-foreground">{partes.filter(Boolean).join(' · ')}</p>
         </div>
-        {emAberto && <Button size="sm" variant="outline" onClick={() => void cancelar()} aria-label={`Cancelar o convite de ${c.revisor.nome}`}>Cancelar</Button>}
+        {emAberto && !confirmar && <Button size="sm" variant="outline" onClick={() => setConfirmar(true)} aria-label={`Cancelar o convite de ${c.revisor.nome}`}>Cancelar</Button>}
       </div>
       {c.temConflito && <p className="text-sm">Conflito declarado: {c.descricaoConflito}</p>}
       {c.motivoRecusa && <p className="text-sm">Motivo da recusa: {c.motivoRecusa}</p>}
-      {erro && <ErroForm mensagens={erro} />}
+      {emAberto && confirmar && (
+        <Confirmacao
+          pergunta={`Cancelar o convite de ${c.revisor.nome}? Se houver rascunho de parecer, ele é descartado.`}
+          botao="Confirmar o cancelamento"
+          aoConfirmar={cancelar}
+          aoVoltar={() => setConfirmar(false)}
+        />
+      )}
     </li>
   )
 }
@@ -119,11 +123,14 @@ const listaCandidatos = z.array(candidato)
 function BuscarCandidatos({ id, aoConvidar }: { id: string; aoConvidar: () => Promise<void> }) {
   const [achados, setAchados] = useState<Candidato[] | null>(null)
   const [erro, setErro] = useState<string[] | null>(null)
+  const [enviado, setEnviado] = useState<string | null>(null)
   async function convidar(revisorId: string) {
     setErro(null)
+    setEnviado(null)
     try {
-      await pedir(revisaoEditor, 'POST', `/api/manuscritos/${id}/convites`, { revisorId })
+      const revisao = await pedir(revisaoEditor, 'POST', `/api/manuscritos/${id}/convites`, { revisorId })
       setAchados(null)
+      setEnviado(textoConviteEnviado(revisao.convites, revisorId))
       await aoConvidar()
     } catch (e) {
       setErro(mensagemDeErro(e))
@@ -137,6 +144,7 @@ function BuscarCandidatos({ id, aoConvidar }: { id: string; aoConvidar: () => Pr
       >
         <Campo label="Nome do revisor" name="busca" />
       </Formulario>
+      {enviado && <p role="status" className="text-sm">{enviado}</p>}
       {achados?.length === 0 && <p className="text-sm text-muted-foreground">Nenhum revisor da revista com esse nome.</p>}
       <ul className="divide-y divide-border">
         {achados?.map((c) => <ItemCandidato key={c.id} candidato={c} aoConvidar={convidar} />)}

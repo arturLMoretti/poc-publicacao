@@ -8,6 +8,7 @@ interface RevistaPublica {
   nome: string
   descricao: string | null
   situacao: string
+  encerrada_em: Date | null
 }
 
 interface Lista {
@@ -20,7 +21,7 @@ const item = (p: PublicacaoResumo) =>
 
 export function paginaDaRevista(r: RevistaPublica, lista: Lista, origem: string) {
   const endereco = new URL(caminhoDaRevista(r.sigla), origem).toString()
-  const encerrada = r.situacao === 'encerrada' ? h`<p class="faixa">Esta revista foi encerrada. As publicações continuam disponíveis.</p>` : null
+  const encerrada = r.encerrada_em ? h`<p class="faixa">Revista encerrada em ${dataPorExtenso(r.encerrada_em.toISOString())}. As publicações continuam disponíveis.</p>` : null
   const vazia = lista.itens.length === 0 ? h`<p>Ainda não há publicações nesta revista.</p>` : null
   const mais = lista.proxima ? h`<p><a href="${caminhoDaRevista(r.sigla)}?pagina=${lista.proxima}">Carregar mais</a></p>` : null
   return documento({

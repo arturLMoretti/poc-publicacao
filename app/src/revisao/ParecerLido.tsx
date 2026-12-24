@@ -27,7 +27,7 @@ export function ParecerLido({ parecer, nota }: { parecer: ParecerLiberado; nota?
       })}
       {nota && (
         <section className="rounded-md bg-muted p-2">
-          <h4 className="text-sm font-medium">Nota confidencial ao editor</h4>
+          <h4 className="text-sm font-medium">Nota confidencial ao editor (o autor não vê)</h4>
           <p className="whitespace-pre-line text-sm">{nota}</p>
         </section>
       )}

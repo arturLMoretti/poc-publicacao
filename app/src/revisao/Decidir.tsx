@@ -1,15 +1,17 @@
 // Decisão do editor (RF-012; FL-012): os pareceres lado a lado, com as notas confidenciais, e a mensagem ao autor
-// já com os pontos dos revisores. Decidir com convites em aberto cancela esses convites.
+// já com os pontos dos revisores. Decidir com convites em aberto cancela esses convites. A decisão não volta atrás,
+// por isso o envio pede confirmação com o texto do fluxo.
 import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
 import { manuscrito as esquemaManuscrito } from '@poc/compartilhado/manuscritos.ts'
-import { revisaoEditor, type RevisaoEditor } from '@poc/compartilhado/revisao.ts'
+import { revisaoEditor, type Recomendacao, type RevisaoEditor } from '@poc/compartilhado/revisao.ts'
 import { pedir } from '@/api'
 import { Formulario, texto } from '@/conta/Formulario'
 import { EstadoDaLista, useLista } from '@/gestao/lista'
 import { CampoLongo, Escolha } from '@/revistas/campos'
+import { Confirmacao } from './Confirmacao'
 import { ParecerLido } from './ParecerLido'
-import { opcoesRecomendacao } from './textos'
+import { opcoesRecomendacao, rotuloRecomendacao } from './textos'
 
 // Começo da mensagem: os pontos de cada revisor, para o editor ajustar.
 export function mensagemInicial(r: RevisaoEditor) {
@@ -41,20 +43,37 @@ export function Decidir() {
   )
 }
 
+interface Pedido {
+  decisao: Recomendacao
+  mensagem: string
+}
+
 function FormDecisao({ id, revisao, semParecer }: { id: string; revisao: RevisaoEditor; semParecer: boolean }) {
   const navegar = useNavigate()
   const [mensagem] = useState(() => mensagemInicial(revisao))
+  const [aConfirmar, setAConfirmar] = useState<Pedido | null>(null)
   const opcoes = semParecer ? opcoesRecomendacao.filter((o) => o.valor === 'recusar') : opcoesRecomendacao
+  async function enviar(pedido: Pedido) {
+    await pedir(esquemaManuscrito, 'POST', `/api/manuscritos/${id}/decisao`, pedido)
+    await navegar(`/m/${id}`, { state: { aviso: 'Decisão enviada. O autor já pode ler a decisão e os pareceres.' } })
+  }
   return (
-    <Formulario
-      botao="Enviar a decisão ao autor"
-      aoEnviar={async (dados) => {
-        await pedir(esquemaManuscrito, 'POST', `/api/manuscritos/${id}/decisao`, { decisao: texto(dados, 'decisao'), mensagem: texto(dados, 'mensagem') })
-        await navegar(`/m/${id}`, { state: { aviso: 'Decisão enviada. O autor já pode ler a decisão e os pareceres.' } })
-      }}
-    >
-      <Escolha label="Decisão" name="decisao" defaultValue={opcoes[0]?.valor} opcoes={opcoes} />
-      <CampoLongo label="Mensagem ao autor" name="mensagem" rows={8} defaultValue={mensagem} maxLength={5000} />
-    </Formulario>
+    <div className="space-y-3">
+      <Formulario
+        botao="Enviar a decisão ao autor"
+        aoEnviar={async (dados) => setAConfirmar({ decisao: texto(dados, 'decisao') as Recomendacao, mensagem: texto(dados, 'mensagem') })}
+      >
+        <Escolha label="Decisão" name="decisao" defaultValue={opcoes[0]?.valor} opcoes={opcoes} onChange={() => setAConfirmar(null)} />
+        <CampoLongo label="Mensagem ao autor" name="mensagem" rows={8} defaultValue={mensagem} maxLength={5000} onChange={() => setAConfirmar(null)} />
+      </Formulario>
+      {aConfirmar && (
+        <Confirmacao
+          pergunta={`Enviar a decisão '${rotuloRecomendacao(aConfirmar.decisao)}' ao autor? Os pareceres são liberados sem os nomes dos revisores.`}
+          botao="Confirmar e enviar"
+          aoConfirmar={() => enviar(aConfirmar)}
+          aoVoltar={() => setAConfirmar(null)}
+        />
+      )}
+    </div>
   )
 }

@@ -1,6 +1,6 @@
 // Estados comuns a todas as telas (docs/02-fluxos.md, "Estados comuns a todas as telas").
 import { useEffect, useState } from 'react'
-import { Link } from 'react-router'
+import { Link, useLocation } from 'react-router'
 import { Button, buttonVariants } from '@/components/ui/button'
 import { Empty, EmptyHeader, EmptyTitle } from '@/components/ui/empty'
 import { mensagensErro } from '@poc/compartilhado/erros.ts'
@@ -64,3 +64,14 @@ export function FaixaSemConexao() {
   )
 }
 
+
+// Confirmação que a tela anterior manda junto com a navegação (por exemplo "Manuscrito enviado…").
+export function useAvisoDaNavegacao(): string | null {
+  const estado: unknown = useLocation().state
+  return typeof estado === 'object' && estado !== null && 'aviso' in estado && typeof estado.aviso === 'string' ? estado.aviso : null
+}
+
+export function AvisoDaNavegacao({ aviso }: { aviso: string | null }) {
+  if (!aviso) return null
+  return <p role="status" className="rounded-lg border border-border p-3">{aviso}</p>
+}

@@ -148,7 +148,7 @@ describe('página da revista (RF-028; FL-016)', () => {
     expect((await pedir(admin.cookie, 'POST', `/api/revistas/${vazia.sigla}/encerrar`)).statusCode).toBe(200)
     const encerrada = await abrir(`/revista/${vazia.sigla}?pagina=1`)
     expect(encerrada.statusCode).toBe(200)
-    expect(encerrada.body).toContain('Esta revista foi encerrada. As publicações continuam disponíveis.')
+    expect(encerrada.body).toMatch(/Revista encerrada em \d{1,2} de [a-zç]+ de \d{4}\. As publicações continuam disponíveis\./)
   })
 
   it('mostra 20 por página e "Carregar mais" leva às mais antigas; página além da última dá 404', async () => {
