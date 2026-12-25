@@ -155,7 +155,8 @@ describe('tela do cartão de divulgação', () => {
     abrir()
     expect(await screen.findByRole('img', { name: `Prévia do post quadrado: ${dados.titulo}` })).toHaveAttribute('width', '1080')
     expect(screen.getByRole('img', { name: `Prévia do story: ${dados.titulo}` })).toHaveAttribute('height', '1920')
-    expect(falso.escritos.some((e) => e.texto.includes('Registro REQ/2026.00042'))).toBe(true)
+    // O canvas aparece antes do useEffect desenhar: espera o desenho dos dois formatos antes de conferir o texto.
+    await waitFor(() => expect(falso.escritos.filter((e) => e.texto.includes('Registro REQ/2026.00042')).length).toBeGreaterThanOrEqual(2))
     expect(falso.escritos.some((e) => e.texto.includes(AUTORA))).toBe(false)
     clicar('Baixar post quadrado')
     clicar('Baixar story')
