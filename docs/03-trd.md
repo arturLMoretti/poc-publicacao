@@ -214,7 +214,7 @@ As cinco primeiras linhas barram a entrega: o código só vai para homologação
 | Entregas com falha e tempo de correção | Bug crítico corrigido em até 1 dia útil. Acima de 15% de entregas com correção ou volta é sinal de alerta, olhando a evolução mês a mês | Registro de cada publicação feito pelo script, cruzado com a lista de incidentes | Revisão mensal |
 | Ritmo de entrega | Tempo da mudança até produção, frequência de entrega e retrabalho, sem meta | Registro de cada publicação feito pelo script | Revisão mensal |
 
-Cobertura alta não garante bons testes. Por isso, na revisão de cada mudança, quem revisa olha as linhas que ficaram sem teste, e não só a porcentagem. As metas servem para achar problemas e são revistas depois dos 3 primeiros meses de uso, com os números reais da POC. Sem CI, o próprio script de publicação aplica as metas; se o repositório da POC passar a usar GitHub Actions, os mesmos comandos rodam lá.
+Cobertura alta não garante bons testes. Por isso, na revisão de cada mudança, quem revisa olha as linhas que ficaram sem teste, e não só a porcentagem. As metas servem para achar problemas e são revistas depois dos 3 primeiros meses de uso, com os números reais da POC. Os mesmos comandos rodam no CI do GitHub Actions em todo PR e depois de cada merge, e o script de publicação só aceita commit do `main` com o CI todo verde.
 
 ## 10. Rastreabilidade
 
