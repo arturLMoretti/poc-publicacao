@@ -76,7 +76,7 @@ Impacto: **Alto** quebra sigilo, permanência ou conta; **Médio** expõe dado p
 | --- | --- | --- | --- | --- | --- |
 | AM-028 | Todos | Indisponibilidade: excesso de pedidos ou corpo enorme derruba a API ou a página pública | Médio | `@fastify/rate-limit` geral (100 pedidos por minuto por endereço) e mais apertado em login e rotas que gravam; `bodyLimit` de 2 MB; tamanho máximo por seção no zod; tempo limite no Caddy; cache de 5 minutos na página do registro | Teste: passar do limite devolve 429; corpo grande devolve 413 |
 | AM-029 | FL-015 | Indisponibilidade: o certificado para o IP, de 6 dias, não renova e a página fica fora | Médio | Caddy renova sozinho; a checagem do APM a cada 10 minutos falha também com certificado vencido e manda alerta (TRD §8) | Checklist: alarme configurado; teste mensal do alarme |
-| AM-030 | Servidor | Indisponibilidade: VM cai, disco enche, VM é recuperada por ociosidade ou dados são apagados de propósito | Alto | Reinício automático; alarmes de disco, memória e cópia que não rodou; cópia noturna e semanal fora da VM; restauração refaz os expurgos (esquema §5) | Restauração mensal registrada em `docs/incidentes.md` |
+| AM-030 | Servidor | Indisponibilidade: VM cai, disco enche, VM é recuperada por ociosidade ou dados são apagados de propósito | Alto | Reinício automático; alarmes de disco, memória e cópia que não rodou; cópia noturna e semanal fora da VM; restauração refaz os expurgos (esquema §5) | Restauração mensal anotada no registro de incidentes (seção 5) |
 
 ### 2.6 Servidor e cadeia de software (TRD §7, ADR-009)
 
@@ -130,7 +130,7 @@ MASVS (mobile) não se aplica, porque não há app nativo.
 | Prazo para avisar o controlador | Imediato. Em até 24 horas você decide se o incidente atingiu dados pessoais |
 | Comunicação à ANPD e titulares | Responsabilidade do controlador: até 3 dias úteis depois de saber que o incidente atingiu dados pessoais, se houver risco ou dano relevante (Resolução CD/ANPD nº 15/2024). Vazamento da identidade de revisor, de manuscrito em avaliação ou de e-mails conta como risco relevante para esta POC |
 | Primeiros passos | 1) Conter: tirar o app do ar ou fechar a rota afetada; encerrar todas as sessões; trocar senhas do banco e segredos do Vault. 2) Guardar evidências: logs, `auditoria`, `eventos`, sessões do Bastion. 3) Avaliar quem e quais dados foram atingidos. 4) Comunicar, se for o caso. 5) Corrigir com teste que reproduz a falha. 6) Registrar |
-| Registro do incidente | Fora do repositório, que é público desde 13/12/2026: num documento privado do responsável (proposta: um Google Doc "Registro de incidentes" na pasta da POC no Drive, que não é compartilhada), com data, o que aconteceu, dados atingidos (por tipo e quantidade, sem nomes), decisão de comunicar e correção. Mantido por no mínimo 5 anos |
+| Registro do incidente | Fora do repositório, que é público desde 13/12/2026: no Google Doc privado "Registro de incidentes · POC de publicação e divulgação científica", criado em 25/12/2026 na pasta da POC no Drive do responsável, que não é compartilhada. Cada registro tem data, o que aconteceu, dados atingidos (por tipo e quantidade, sem nomes), decisão de comunicar e correção. Mantido por no mínimo 5 anos |
 | Treino | Uma vez antes de sair do grupo fechado: simular a troca de todos os segredos e a restauração da cópia na homologação |
 
 ## 6. Checklist do revisor (fase 8)
