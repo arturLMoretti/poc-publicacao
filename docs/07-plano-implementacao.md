@@ -76,7 +76,7 @@ Sugiro aprovar as duas; entram nos lotes 0b e 2.
 
 **D. O que substitui o Jornal.** Os fluxos citam telas que "já existem" no rede-social-eq (Jornal, Novo artigo, Atividade, Gestão), mas o TRD 0.2 tornou a POC um app próprio, sem essas telas. Sugiro: a tela inicial vira a lista das publicações de todas as revistas (é onde o RF-018 diz que a publicação aparece); o "rascunho de artigo" da decisão 4 dos fluxos vira o manuscrito em rascunho, guardado em Meus manuscritos; Atividade vira o sino de avisos; e a Gestão fica só com Pessoas, Convites e Revistas. Sem posts, comentários, stories ou mensagens.
 
-**E. Checagem automática no GitHub.** O TRD diz que, sem CI, o script de publicação aplica as metas. Sugiro ligar o GitHub Actions no repositório privado para rodar `npm run qualidade` e os testes em cada PR. Custa R$ 0 dentro dos 2.000 minutos mensais do plano gratuito para repositório privado, usa só dados fictícios e você vê o resultado no próprio PR. Em 13/12/2026 o repositório ficou público, e o GitHub Actions segue sem custo.
+**E. Checagem automática no GitHub.** O TRD diz que, sem CI, o script de publicação aplica as metas. Sugiro ligar o GitHub Actions no repositório para rodar `npm run qualidade` e os testes em cada PR. Custa R$ 0, usa só dados fictícios e você vê o resultado no próprio PR. Quando o plano foi aprovado, o repositório era privado e o CI contaria nos 2.000 minutos mensais do plano gratuito; desde 13/12/2026 ele é público, e o GitHub Actions segue sem custo.
 
 ## 6. Divergências e ajustes que vou fazer sem mudar o escopo
 
